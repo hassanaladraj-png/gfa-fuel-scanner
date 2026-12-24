@@ -2545,10 +2545,7 @@ Analyze this aviation fuel uplift receipt from any country/supplier and return O
             els.oneTapOutlookBtn.disabled = false;
             syncSettingsToUi();
           }
-          return;
-        }
-
-        // MODE B (Default Zero-Setup on iPhone): Immediate Native Share -> Outlook (Receipt JPG Only, Blank Body)
+        // MODE B (Default Zero-Setup on iPhone): Immediate Native Share -> Outlook (Receipt JPG + Subject, Blank Body)
         const canShareFile = Boolean(
           navigator.share &&
           (!navigator.canShare || navigator.canShare({ files: [payload.file] }))
@@ -2556,12 +2553,15 @@ Analyze this aviation fuel uplift receipt from any country/supplier and return O
 
         if (canShareFile) {
           try {
-            // Pass ONLY the receipt file so iOS Safari/Outlook leaves the email body completely blank
+            // Pass title for the Subject line and a single blank space for text so iOS/Outlook
+            // fills in the Subject without copying it into the email body
             await navigator.share({
-              files: [payload.file]
+              files: [payload.file],
+              title: subject,
+              text: ' '
             });
             logCurrentReceipt('Opened in Outlook');
-            showToast(`Receipt (${payload.fileName}) sent to Outlook with blank body!`, 'success');
+            showToast(`Receipt (${payload.fileName}) & Subject ${subject} sent to Outlook!`, 'success');
             return;
           } catch (err) {
             if (err && err.name === 'AbortError') return;
