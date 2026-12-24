@@ -117,6 +117,23 @@
   <!-- ==================== MAIN WORKFLOW CONTAINER ==================== -->
   <main class="max-w-2xl mx-auto px-4 pt-5 space-y-5">
 
+    <!-- ONE-TIME QUICK API KEY BAR (Shown only until key is saved privately on device) -->
+    <section id="quickKeyCard" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-4 shadow-sm space-y-2.5">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h2 class="text-xs sm:text-sm font-extrabold text-amber-950">One-Time Setup: Paste Your Gemini API Key</h2>
+          <p class="text-[11px] text-amber-900 mt-0.5">Saved privately on your iPhone only (never stored in GitHub).</p>
+        </div>
+        <span class="shrink-0 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-200 text-amber-950">Private</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <input id="quickApiKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="Paste AQ... or AIza... key here" class="flex-1 rounded-xl border border-amber-300 bg-white px-3 py-2.5 text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500">
+        <button id="quickSaveKeyBtn" type="button" class="shrink-0 px-4 py-2.5 rounded-xl bg-cockpit-900 hover:bg-slate-800 text-amber-400 font-bold text-xs sm:text-sm transition cursor-pointer">
+          Save Key
+        </button>
+      </div>
+    </section>
+
     <!-- STEP 1: CAPTURE / UPLOAD RECEIPT CARD -->
     <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
       <div class="flex items-center justify-between gap-2">
@@ -430,6 +447,7 @@
           1-Tap Outlook
         </span>
       </div>
+
       <!-- Compact Read-Only Email Preview Card -->
       <div class="rounded-xl bg-slate-800/90 border border-slate-700 divide-y divide-slate-700/80 text-xs sm:text-sm overflow-hidden">
         <div id="summaryToRow" role="button" tabindex="0" title="Tap to copy recipient email if needed" class="p-3 flex items-center justify-between gap-2 hover:bg-slate-800 transition cursor-pointer">
@@ -513,7 +531,29 @@
             <select id="settingAiModel" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
               <option value="gemini-helium">Gemini Helium — Fast &amp; Smart (Default)</option>
               <option value="gemini-3-flash-preview">Gemini 3 Flash — High-Speed Vision</option>
+              <option value="gemini-2.5-flash">Gemini 2.5 Flash — Fast &amp; Reliable</option>
               <option value="gemini-2.5-pro">Gemini 2.5 Pro — Deep Reasoning</option>
+            </select>
+          </div>
+
+          <!-- Gemini API Key Field (Stored privately on device only — never in GitHub code) -->
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="settingApiKey" class="block text-xs font-bold uppercase tracking-wider text-slate-600">Gemini API Key (AQ. or AIza)</label>
+              <button id="testApiKeyBtn" type="button" class="text-[11px] font-bold text-amber-700 hover:text-amber-800 underline cursor-pointer">
+                Test API Key
+              </button>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="settingApiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your AQ... or AIza... key" class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <button id="toggleApiKeyVisBtn" type="button" class="shrink-0 px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-300 transition cursor-pointer">
+                Show
+              </button>
+            </div>
+            <p class="mt-1 text-[11px] text-slate-500">Stored locally in your iPhone browser so GitHub never flags a secret.</p>
+            <p id="apiKeyTestResult" class="hidden mt-1.5 text-xs font-medium rounded-lg px-2.5 py-1.5 border"></p>
+          </div>
+
           <div class="pt-2 border-t border-slate-200 space-y-2.5">
             <div>
               <label for="settingPowerAutomateUrl" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">1-Tap Direct Work Outlook (Power Automate URL)</label>
@@ -546,11 +586,10 @@
           </h4>
           <ol class="list-decimal list-inside space-y-1.5 leading-relaxed">
             <li>Create a new GitHub repository (e.g., <code class="bg-slate-200 px-1 rounded">gfa-fuel-scanner</code>).</li>
-            <li>Upload this single file named <code class="bg-slate-200 px-1 rounded">index.html</code>.</li>
+            <li>Upload this single file named <code class="bg-slate-200 px-1 rounded">index.html</code> (contains zero secrets, so GitHub accepts it right away).</li>
             <li>In GitHub: go to <strong>Settings &rarr; Pages &rarr; Deploy from branch (main)</strong> and copy your live URL.</li>
-            <li>Open that URL in <strong>Safari on your iPhone</strong>.</li>
-            <li>Tap the <strong>Share icon</strong> (square with up-arrow) &rarr; tap <strong>Add to Home Screen</strong>.</li>
-            <li>Open the app from your Home Screen, paste your Gemini API key once in Settings, and you're ready to fly!</li>
+            <li>Open that URL in <strong>Safari on your iPhone</strong>, tap <strong>Share &rarr; Add to Home Screen</strong>.</li>
+            <li>Open the app from your <strong>Home Screen icon</strong>, paste your Gemini API key once in the top bar (or Settings), and you're ready to fly!</li>
           </ol>
         </div>
       </div>
@@ -597,9 +636,10 @@
   <!-- ==================== APPLICATION SCRIPT ==================== -->
   <script>
     /**
-     * Gulf Air Fuel Receipt Scanner (Single-File PWA)
-     * ------------------------------------------------
-     * 1. Gemini Vision AI extraction (Gemini Helium primary + automatic Gemini 3 Flash fallback).
+     * Gulf Air Fuel Receipt Scanner (Single-File PWA — GitHub-Safe, Zero Embedded Secrets)
+     * ------------------------------------------------------------------------------------
+     * 1. Gemini Vision AI extraction supporting both AQ. and AIza keys (stored privately
+     *    in device localStorage so GitHub Push Protection never blocks commits).
      * 2. Universal fuel conversion: USG -> Liters (3.78541), kg/m3 -> SG auto-conversion,
      *    and nearest whole KG rounding.
      * 3. On-device automatic document edge finding + interactive 4-corner perspective crop
@@ -615,9 +655,9 @@
       // 1. CONFIGURATION, MODELS & PERSISTENT SETTINGS
       // =========================================================================
 
-      // Leave empty when running inside Preview (auto-injected at runtime).
-      // For GitHub Pages hosting, paste your API key inside the app's Settings screen.
-      const DEFAULT_GEMINI_API_KEY = "";
+      // Intentionally blank so GitHub Secret Scanning never flags or blocks your repo.
+      // Paste your Gemini API key once inside the app on your iPhone (saved locally).
+      const DEFAULT_GEMINI_API_KEY = '';
 
       const STORAGE_KEYS = {
         SETTINGS: 'gfa_fuel_scanner_settings_v4',
@@ -633,22 +673,22 @@
         'gemini-helium': {
           label: 'Gemini Helium',
           shortLabel: 'Gemini Helium',
-          fallbacks: ['gemini-3-flash-preview']
+          fallbacks: ['gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-2.5-pro']
         },
         'gemini-3-flash-preview': {
           label: 'Gemini 3 Flash',
           shortLabel: 'Gemini 3 Flash',
-          fallbacks: []
+          fallbacks: ['gemini-2.5-flash', 'gemini-2.5-pro']
         },
         'gemini-2.5-pro': {
           label: 'Gemini 2.5 Pro',
           shortLabel: 'Gemini 2.5 Pro',
-          fallbacks: ['gemini-3-flash-preview']
+          fallbacks: ['gemini-2.5-flash', 'gemini-3-flash-preview']
         },
         'gemini-2.5-flash': {
           label: 'Gemini 2.5 Flash',
           shortLabel: 'Gemini 2.5 Flash',
-          fallbacks: ['gemini-3-flash-preview']
+          fallbacks: ['gemini-3-flash-preview', 'gemini-2.5-pro']
         }
       };
 
@@ -673,6 +713,7 @@
             const parsed = JSON.parse(current);
             const merged = { ...DEFAULT_SETTINGS, ...parsed };
             if (!AI_MODELS[merged.aiModel]) merged.aiModel = 'gemini-helium';
+            merged.apiKey = String(merged.apiKey || '').trim();
             return merged;
           }
 
@@ -683,7 +724,8 @@
               const migrated = {
                 ...DEFAULT_SETTINGS,
                 ...legacyParsed,
-                aiModel: 'gemini-helium'
+                aiModel: 'gemini-helium',
+                apiKey: String(legacyParsed.apiKey || '').trim()
               };
               localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(migrated));
               return migrated;
@@ -743,11 +785,11 @@
       let settings = loadSettings();
 
       const state = {
-        sourceImage: null,       // HTMLImageElement of loaded receipt
-        sourceBase64: null,      // Compressed JPEG base64 sent to Gemini Vision
-        rotationDeg: 0,          // 0, 90, 180, 270
-        editorMode: 'crop',      // 'crop' (adjust 4-corner document border) | 'stamp' (cropped preview + KG stamp)
-        unit: 'L',               // 'L' | 'USG'
+        sourceImage: null,         // HTMLImageElement of loaded receipt
+        sourceBase64: null,        // Compressed JPEG base64 sent to Gemini Vision
+        rotationDeg: 0,            // 0, 90, 180, 270
+        editorMode: 'crop',        // 'crop' (adjust 4-corner document border) | 'stamp' (cropped preview + KG stamp)
+        unit: 'L',                 // 'L' | 'USG'
         stampEnabled: true,
         stampBackdrop: true,
         stampColor: '#1e3a8a',
@@ -795,6 +837,10 @@
         historyCountDot: document.getElementById('historyCountDot'),
         openSettingsBtn: document.getElementById('openSettingsBtn'),
         toastContainer: document.getElementById('toastContainer'),
+
+        quickKeyCard: document.getElementById('quickKeyCard'),
+        quickApiKeyInput: document.getElementById('quickApiKeyInput'),
+        quickSaveKeyBtn: document.getElementById('quickSaveKeyBtn'),
 
         activeModelBadge: document.getElementById('activeModelBadge'),
         resetAllBtn: document.getElementById('resetAllBtn'),
@@ -866,6 +912,9 @@
         settingUsgFactor: document.getElementById('settingUsgFactor'),
         settingAiModel: document.getElementById('settingAiModel'),
         settingApiKey: document.getElementById('settingApiKey'),
+        toggleApiKeyVisBtn: document.getElementById('toggleApiKeyVisBtn'),
+        testApiKeyBtn: document.getElementById('testApiKeyBtn'),
+        apiKeyTestResult: document.getElementById('apiKeyTestResult'),
         settingPowerAutomateUrl: document.getElementById('settingPowerAutomateUrl'),
         copyFlowSchemaBtn: document.getElementById('copyFlowSchemaBtn'),
         saveSettingsBtn: document.getElementById('saveSettingsBtn'),
@@ -884,14 +933,14 @@
       // =========================================================================
 
       /**
-       * Formats a JS Date into aviation uppercase UTC DDMMMYY (e.g. 24DEC26).
+       * Formats a Date object (or current time) into uppercase UTC DDMMMYY (e.g. 24DEC26).
        */
       function formatUtcDate(dateObj) {
-        const d = dateObj instanceof Date ? dateObj : new Date();
-        const day = String(d.getUTCDate()).padStart(2, '0');
-        const mon = MONTHS_UTC[d.getUTCMonth()];
-        const yr = String(d.getUTCFullYear()).slice(-2);
-        return `${day}${mon}${yr}`;
+        const d = dateObj || new Date();
+        const dd = String(d.getUTCDate()).padStart(2, '0');
+        const mmm = MONTHS_UTC[d.getUTCMonth()];
+        const yy = String(d.getUTCFullYear()).slice(-2);
+        return `${dd}${mmm}${yy}`;
       }
 
       /**
@@ -1103,7 +1152,11 @@
           ictx.fillRect(0, 0, 180, 180);
           ictx.fillStyle = '#f59e0b';
           ictx.beginPath();
-          ictx.roundRect(24, 24, 132, 132, 28);
+          if (typeof ictx.roundRect === 'function') {
+            ictx.roundRect(24, 24, 132, 132, 28);
+          } else {
+            ictx.rect(24, 24, 132, 132);
+          }
           ictx.fill();
           ictx.fillStyle = '#0f172a';
           ictx.font = '800 38px Inter, system-ui, sans-serif';
@@ -2082,7 +2135,7 @@
           // Immediately auto-detect receipt edges and perspective-crop if clear
           runAutoEdgeDetection(true, false);
 
-          // Scroll gently to canvas if needed and trigger AI reading
+          // Trigger AI receipt extraction
           analyzeReceiptWithGemini();
         };
 
@@ -2109,14 +2162,14 @@
       }
 
       // =========================================================================
-      // 6. GEMINI VISION AI ENGINE (GEMINI HELIUM + AUTOMATIC FLASH FALLBACK)
+      // 6. GEMINI VISION AI ENGINE (AQ. & AIza AUTH + AUTOMATIC MODEL FALLBACK)
       // =========================================================================
 
       /**
-       * Returns the active Gemini API key (user-saved key in Settings or runtime default).
+       * Returns the active Gemini API key saved locally on the device.
        */
       function getActiveApiKey() {
-        return (settings.apiKey || DEFAULT_GEMINI_API_KEY || '').trim();
+        return String(settings.apiKey || DEFAULT_GEMINI_API_KEY || '').trim();
       }
 
       /**
@@ -2132,59 +2185,92 @@
       }
 
       /**
-       * Calls the Gemini REST API for a specific model with vision payload and JSON output.
+       * Calls the Gemini REST API for a specific model with vision (or text test) payload.
+       * Supports both Google AQ. Authentication Keys (AI Studio & Vertex Express) and AIza keys.
        */
       async function callGeminiVision(modelId, promptText, base64Data, apiKey) {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(apiKey)}`;
         const generationConfig = {
-          temperature: 0.1,
-          responseMimeType: 'application/json'
+          temperature: 0.1
         };
+        if (base64Data) {
+          generationConfig.responseMimeType = 'application/json';
+        }
         if (modelId === 'gemini-helium') {
           generationConfig.thinkingConfig = { thinkingLevel: 'MEDIUM' };
         }
 
+        const parts = [{ text: promptText }];
+        if (base64Data) {
+          parts.push({
+            inlineData: {
+              mimeType: 'image/jpeg',
+              data: base64Data
+            }
+          });
+        }
+
         const body = {
-          contents: [{
-            role: 'user',
-            parts: [
-              { text: promptText },
-              {
-                inlineData: {
-                  mimeType: 'image/jpeg',
-                  data: base64Data
-                }
-              }
-            ]
-          }],
+          contents: [{ role: 'user', parts }],
           generationConfig
         };
 
-        const response = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body)
-        });
-
-        if (!response.ok) {
-          let errMsg = `HTTP ${response.status}`;
-          try {
-            const errJson = await response.json();
-            if (errJson && errJson.error && errJson.error.message) {
-              errMsg = errJson.error.message;
+        // Primary endpoint: Native Google AI Studio Gemini API (x-goog-api-key supports AQ. & AIza)
+        const endpoints = [
+          {
+            url: `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent`,
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': apiKey
             }
-          } catch (e) {}
-          const err = new Error(errMsg);
-          err.status = response.status;
-          throw err;
+          }
+        ];
+
+        // If key starts with AQ., also allow automatic fallback to Vertex AI Express Mode endpoint
+        if (apiKey && apiKey.startsWith('AQ.')) {
+          endpoints.push({
+            url: `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+            headers: {
+              'Content-Type': 'application/json'
+            }
+          });
         }
 
-        const data = await response.json();
-        const rawText = extractTextFromGeminiResponse(data);
-        if (!rawText) throw new Error('Empty AI response.');
+        let lastErr = null;
+        for (const ep of endpoints) {
+          try {
+            const response = await fetch(ep.url, {
+              method: 'POST',
+              headers: ep.headers,
+              body: JSON.stringify(body)
+            });
 
-        const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
-        return JSON.parse(cleaned);
+            if (!response.ok) {
+              let errMsg = `HTTP ${response.status}`;
+              try {
+                const errJson = await response.json();
+                if (errJson && errJson.error && errJson.error.message) {
+                  errMsg = errJson.error.message;
+                }
+              } catch (e) {}
+              const err = new Error(errMsg);
+              err.status = response.status;
+              lastErr = err;
+              continue;
+            }
+
+            const data = await response.json();
+            const rawText = extractTextFromGeminiResponse(data);
+            if (!rawText) throw new Error('Empty AI response.');
+
+            if (!base64Data) return { ok: true, text: rawText };
+            const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+            return JSON.parse(cleaned);
+          } catch (err) {
+            lastErr = err;
+          }
+        }
+
+        throw lastErr || new Error('Gemini API request failed.');
       }
 
       /**
@@ -2321,10 +2407,21 @@
       async function analyzeReceiptWithGemini() {
         if (!state.sourceBase64) return;
 
+        const apiKey = getActiveApiKey();
+        if (!apiKey) {
+          els.quickKeyCard.classList.remove('hidden');
+          setAiBanner(
+            'warning',
+            'Paste Your Gemini API Key Above to Auto-Read Receipts',
+            'Your photo is loaded & auto-cropped! Paste your key once at the top (saved privately on your iPhone) and tap Re-Scan AI.',
+            true
+          );
+          return;
+        }
+
         const selectedModelId = AI_MODELS[settings.aiModel] ? settings.aiModel : 'gemini-helium';
         const modelInfo = AI_MODELS[selectedModelId];
         const modelQueue = [selectedModelId, ...(modelInfo.fallbacks || [])];
-        const apiKey = getActiveApiKey();
 
         els.scanningModelLabel.textContent = `Reading Receipt with ${modelInfo.label}...`;
         els.scanningOverlay.classList.remove('hidden');
@@ -2360,22 +2457,12 @@ Analyze this aviation fuel uplift receipt from any country/supplier and return O
         }
 
         els.scanningOverlay.classList.add('hidden');
-        const needsKey = !apiKey && window.self === window.top;
-        if (needsKey) {
-          setAiBanner(
-            'warning',
-            'Add Your Gemini API Key in Settings',
-            'Photo loaded & cropped! Tap the gear icon (top right) to paste your Gemini API key once, or fill Flight # & Fuel manually below.',
-            true
-          );
-        } else {
-          setAiBanner(
-            'warning',
-            'AI Auto-Read Unavailable — Manual Entry Ready',
-            `Your receipt is cropped and ready. Enter Flight #, Date & Fuel below (${lastError ? lastError.message : 'network error'}).`,
-            true
-          );
-        }
+        setAiBanner(
+          'warning',
+          'AI Auto-Read Unavailable — Manual Entry Ready',
+          `Your receipt is cropped and ready. Enter Flight #, Date & Fuel below (${lastError ? lastError.message : 'network error'}).`,
+          true
+        );
       }
 
       // =========================================================================
@@ -2406,8 +2493,7 @@ Analyze this aviation fuel uplift receipt from any country/supplier and return O
        * - Mode A (Power Automate URL set in Settings): sends To + Subject + Blank Body + JPG
        *   directly from 523712@gulfair.com in 1 single tap.
        * - Mode B (Default zero-setup on iPhone Safari / Home Screen PWA): invokes native
-       *   navigator.share({ files, title }) immediately (no pre-share clipboard call that
-       *   could cancel iOS Safari's user gesture) so Outlook receives BOTH the cropped JPG
+       *   navigator.share({ files, title }) immediately so Outlook receives BOTH the cropped JPG
        *   and the formatted Subject together (body left blank).
        * - Mode C (Desktop / iframe Preview fallback): downloads JPG and opens Outlook compose.
        */
@@ -2463,7 +2549,6 @@ Analyze this aviation fuel uplift receipt from any country/supplier and return O
         }
 
         // MODE B (Default Zero-Setup on iPhone): Immediate Native Share -> Outlook (Picture + Subject, Blank Body)
-        // Must invoke navigator.share() directly on tap with NO clipboard write beforehand so iOS Safari preserves activation.
         const canShareFile = Boolean(
           navigator.share &&
           (!navigator.canShare || navigator.canShare({ files: [payload.file] }))
@@ -2543,7 +2628,9 @@ Analyze this aviation fuel uplift receipt from any country/supplier and return O
       function syncSettingsToUi() {
         const modelInfo = AI_MODELS[settings.aiModel] || AI_MODELS['gemini-helium'];
         const hasDirectSend = Boolean((settings.powerAutomateUrl || '').trim());
+        const hasKey = Boolean(getActiveApiKey());
 
+        els.quickKeyCard.classList.toggle('hidden', hasKey);
         els.activeModelBadge.textContent = modelInfo.shortLabel;
         els.settingRecipient.value = settings.recipientEmail;
         els.settingSender.value = settings.senderEmail;
@@ -2689,6 +2776,25 @@ Analyze this aviation fuel uplift receipt from any country/supplier and return O
       // =========================================================================
       // 9. EVENT LISTENERS
       // =========================================================================
+
+      // --- Quick One-Time API Key Save Bar ---
+      if (els.quickSaveKeyBtn && els.quickApiKeyInput) {
+        els.quickSaveKeyBtn.addEventListener('click', () => {
+          const val = els.quickApiKeyInput.value.trim();
+          if (!val) {
+            showToast('Please paste your Gemini API key first.', 'warning');
+            return;
+          }
+          settings.apiKey = val;
+          saveSettings(settings);
+          els.quickApiKeyInput.value = '';
+          syncSettingsToUi();
+          showToast('API key saved privately on your device!', 'success');
+          if (state.sourceBase64) {
+            analyzeReceiptWithGemini();
+          }
+        });
+      }
 
       // --- Photo Capture & Upload (Camera, Photo Library, Keyboard & Drag-Drop) ---
       els.cameraInput.addEventListener('change', (e) => {
@@ -2895,6 +3001,7 @@ Analyze this aviation fuel uplift receipt from any country/supplier and return O
       // --- Settings Modal Listeners ---
       function openSettings() {
         syncSettingsToUi();
+        if (els.apiKeyTestResult) els.apiKeyTestResult.classList.add('hidden');
         els.settingsModal.classList.remove('hidden');
       }
       function closeSettings() {
@@ -2907,6 +3014,50 @@ Analyze this aviation fuel uplift receipt from any country/supplier and return O
       els.settingsModal.addEventListener('click', (e) => {
         if (e.target === els.settingsModal) closeSettings();
       });
+
+      if (els.toggleApiKeyVisBtn && els.settingApiKey) {
+        els.toggleApiKeyVisBtn.addEventListener('click', () => {
+          const isHidden = els.settingApiKey.type === 'password';
+          els.settingApiKey.type = isHidden ? 'text' : 'password';
+          els.toggleApiKeyVisBtn.textContent = isHidden ? 'Hide' : 'Show';
+        });
+      }
+
+      if (els.testApiKeyBtn && els.settingApiKey && els.apiKeyTestResult) {
+        els.testApiKeyBtn.addEventListener('click', async () => {
+          const testKey = els.settingApiKey.value.trim();
+          const selectedModel = AI_MODELS[els.settingAiModel.value] ? els.settingAiModel.value : 'gemini-helium';
+          const queue = [selectedModel, ...(AI_MODELS[selectedModel].fallbacks || [])];
+
+          if (!testKey) {
+            els.apiKeyTestResult.textContent = 'Please paste a Gemini API key first.';
+            els.apiKeyTestResult.className = 'mt-1.5 text-xs font-medium rounded-lg px-2.5 py-1.5 border bg-rose-50 border-rose-200 text-rose-800';
+            return;
+          }
+
+          els.testApiKeyBtn.disabled = true;
+          els.apiKeyTestResult.textContent = 'Testing API key connection...';
+          els.apiKeyTestResult.className = 'mt-1.5 text-xs font-medium rounded-lg px-2.5 py-1.5 border bg-amber-50 border-amber-200 text-amber-900';
+
+          let lastErr = null;
+          for (const m of queue) {
+            try {
+              await callGeminiVision(m, 'Reply with OK.', null, testKey);
+              const label = (AI_MODELS[m] && AI_MODELS[m].label) || m;
+              els.apiKeyTestResult.textContent = `Connected! Your key works with ${label}. Tap Save Settings.`;
+              els.apiKeyTestResult.className = 'mt-1.5 text-xs font-medium rounded-lg px-2.5 py-1.5 border bg-emerald-50 border-emerald-200 text-emerald-800';
+              els.testApiKeyBtn.disabled = false;
+              return;
+            } catch (err) {
+              lastErr = err;
+            }
+          }
+
+          els.apiKeyTestResult.textContent = `Connection failed: ${lastErr ? lastErr.message : 'Check API key restrictions.'}`;
+          els.apiKeyTestResult.className = 'mt-1.5 text-xs font-medium rounded-lg px-2.5 py-1.5 border bg-rose-50 border-rose-200 text-rose-800';
+          els.testApiKeyBtn.disabled = false;
+        });
+      }
 
       els.copyFlowSchemaBtn.addEventListener('click', () => {
         const schema = JSON.stringify({
@@ -2930,7 +3081,7 @@ Analyze this aviation fuel uplift receipt from any country/supplier and return O
           senderEmail: els.settingSender.value.trim() || DEFAULT_SETTINGS.senderEmail,
           usgToLiter: Number.isFinite(factorVal) && factorVal > 0 ? factorVal : DEFAULT_SETTINGS.usgToLiter,
           aiModel: AI_MODELS[els.settingAiModel.value] ? els.settingAiModel.value : 'gemini-helium',
-          apiKey: els.settingApiKey.value.trim(),
+          apiKey: els.settingApiKey ? els.settingApiKey.value.trim() : '',
           powerAutomateUrl: els.settingPowerAutomateUrl.value.trim()
         };
         saveSettings(settings);
