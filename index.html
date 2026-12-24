@@ -101,7 +101,7 @@
           <span id="historyCountDot" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-amber-500 text-slate-950 text-[10px] font-bold flex items-center justify-center">0</span>
         </button>
 
-        <button id="openSettingsBtn" type="button" aria-label="Settings and GitHub Guide" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 transition cursor-pointer">
+        <button id="openSettingsBtn" type="button" aria-label="Settings and Setup Guide" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 transition cursor-pointer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -137,7 +137,7 @@
         </button>
       </div>
 
-      <!-- Accessible File Inputs (sr-only instead of display:none for 100% iOS Safari / Preview reliability) -->
+      <!-- Accessible File Inputs (sr-only for 100% iPhone Safari / Preview reliability) -->
       <input id="cameraInput" type="file" accept="image/*" capture="environment" class="sr-only">
       <input id="galleryInput" type="file" accept="image/*" class="sr-only">
 
@@ -218,9 +218,9 @@
           <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Generated Email Subject</span>
           <span id="liveSubjectPreview" class="block font-mono font-bold text-base sm:text-lg text-amber-400 truncate">GFA---/DDMMMYY</span>
         </div>
-        <button id="quickCopySubjectTopBtn" type="button" class="shrink-0 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-100 transition cursor-pointer">
-          Copy
-        </button>
+        <span class="shrink-0 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-slate-800 text-emerald-400 border border-slate-700">
+          Auto-Filled
+        </span>
       </div>
 
       <!-- Fuel KG Conversion Subsection -->
@@ -416,78 +416,60 @@
       </div>
     </section>
 
-    <!-- STEP 4: OUTLOOK EMAIL HANDOFF (OPTION A — NATIVE iPHONE SHARE) -->
+    <!-- STEP 4: SINGLE-BUTTON OUTLOOK SEND -->
     <section class="bg-cockpit-900 text-white rounded-2xl shadow-xl border border-slate-800 p-4 sm:p-5 space-y-4">
-      <div class="flex items-center gap-2.5">
-        <span class="w-7 h-7 rounded-lg bg-amber-500 text-slate-950 font-extrabold text-xs flex items-center justify-center shrink-0">4</span>
-        <div>
-          <h2 class="text-sm sm:text-base font-bold text-white">Send via Work Outlook</h2>
-          <p class="text-xs text-slate-400">From <span id="senderEmailLabel" class="text-amber-300 font-mono">523712@gulfair.com</span> &bull; Body left blank per SOP</p>
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="w-7 h-7 rounded-lg bg-amber-500 text-slate-950 font-extrabold text-xs flex items-center justify-center shrink-0">4</span>
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-white">Send via Work Outlook</h2>
+            <p class="text-xs text-slate-400">From <span id="senderEmailLabel" class="text-amber-300 font-mono">523712@gulfair.com</span> &bull; Body left blank per SOP</p>
+          </div>
         </div>
+        <span id="sendModeBadge" class="shrink-0 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-800 text-amber-300 border border-slate-700">
+          1-Tap Outlook
+        </span>
       </div>
-
-      <!-- Ready-to-Send Summary Box with 1-Tap Copy Buttons -->
-      <div class="rounded-xl bg-slate-800/90 border border-slate-700 divide-y divide-slate-700/80 text-xs sm:text-sm">
-        <div class="p-3 flex items-center justify-between gap-2">
+      <!-- Compact Read-Only Email Preview Card -->
+      <div class="rounded-xl bg-slate-800/90 border border-slate-700 divide-y divide-slate-700/80 text-xs sm:text-sm overflow-hidden">
+        <div id="summaryToRow" role="button" tabindex="0" title="Tap to copy recipient email if needed" class="p-3 flex items-center justify-between gap-2 hover:bg-slate-800 transition cursor-pointer">
           <div class="min-w-0">
             <span class="text-[10px] uppercase tracking-wider text-slate-400 block">To</span>
             <span id="summaryToEmail" class="font-mono font-semibold text-slate-100 break-all">Fuel.datavalidation@gulfair.com</span>
           </div>
-          <button id="copyEmailBtn" type="button" class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold text-white transition cursor-pointer">
-            Copy To
-          </button>
+          <span class="shrink-0 text-[10px] text-emerald-400 font-semibold">Ready</span>
         </div>
 
-        <div class="p-3 flex items-center justify-between gap-2">
+        <div id="summarySubjectRow" role="button" tabindex="0" title="Tap to copy subject if needed" class="p-3 flex items-center justify-between gap-2 hover:bg-slate-800 transition cursor-pointer">
           <div class="min-w-0">
             <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Subject</span>
             <span id="summarySubject" class="font-mono font-bold text-amber-400 text-sm sm:text-base break-all">GFA---/DDMMMYY</span>
           </div>
-          <button id="copySubjectBtn" type="button" class="shrink-0 px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-xs font-bold text-amber-300 transition cursor-pointer">
-            Copy Subject
-          </button>
+          <span class="shrink-0 text-[10px] text-amber-300 font-semibold">Included</span>
         </div>
 
         <div class="p-3 flex items-center justify-between gap-2">
           <div class="min-w-0">
-            <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Email Body &amp; Attachment</span>
-            <span class="text-slate-300 text-xs">Body: <strong class="text-white">(Blank)</strong> &bull; File: <span id="summaryFileName" class="font-mono text-emerald-400">GFA_RECEIPT.jpg</span></span>
+            <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Attachment &amp; Body</span>
+            <span class="text-slate-300 text-xs">File: <span id="summaryFileName" class="font-mono text-emerald-400">GFA_RECEIPT.jpg</span> &bull; Body: <strong class="text-white">(Blank)</strong></span>
           </div>
           <span class="shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">JPG</span>
         </div>
       </div>
 
-      <!-- Primary iPhone Native Share Action -->
-      <div class="space-y-2.5">
-        <button id="shareToOutlookBtn" type="button" class="w-full py-4 px-5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 active:scale-[0.99] text-slate-950 font-extrabold text-sm sm:text-base shadow-lg flex items-center justify-center gap-2.5 transition cursor-pointer">
-          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8M16 6l-4-4-4 4M12 2v13"/>
-          </svg>
-          <span>Share Receipt JPG to Outlook</span>
-        </button>
+      <!-- ONE UNIFIED PRIMARY ACTION BUTTON -->
+      <button id="oneTapOutlookBtn" type="button" class="w-full py-4 px-5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 active:scale-[0.99] disabled:opacity-60 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg flex items-center justify-center gap-2.5 transition cursor-pointer">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+        </svg>
+        <span id="oneTapOutlookBtnLabel">Open Outlook with Receipt &amp; Subject</span>
+      </button>
 
-        <!-- Secondary Workflow Buttons for iPhone Outlook Flexibility -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <button id="openOutlookComposeBtn" type="button" class="w-full py-3 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-[0.99] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer">
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-            </svg>
-            <span>Open Outlook (To &amp; Subject)</span>
-          </button>
-
-          <button id="downloadJpgBtn" type="button" class="w-full py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-[0.99] text-slate-100 font-semibold text-xs sm:text-sm border border-slate-700 flex items-center justify-center gap-2 transition cursor-pointer">
-            <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-            </svg>
-            <span>Save Receipt JPG</span>
-          </button>
-        </div>
+      <!-- Concise Status / Upgrade Hint -->
+      <div id="oneTapOutlookSubtext" class="text-[11px] text-slate-400 leading-relaxed bg-slate-800/50 rounded-xl p-3 border border-slate-800 space-y-1.5">
+        <p>Sends your cropped receipt JPG + <strong class="text-slate-200">Subject</strong> together in one tap (body kept blank). On iPhone, tap <strong class="text-white">Outlook</strong> in the popup.</p>
+        <p class="text-slate-400">Want <strong class="text-amber-300">To + Subject + Picture</strong> filled automatically with zero extra taps? <button id="openOutlookConnectBtn" type="button" class="text-amber-300 underline font-semibold hover:text-amber-200 cursor-pointer">Connect 1-Tap Work Outlook (2 min)</button></p>
       </div>
-
-      <!-- Fast iPhone Tip -->
-      <p class="text-[11px] text-slate-400 leading-relaxed bg-slate-800/50 rounded-xl p-3 border border-slate-800">
-        <strong class="text-amber-300">Fastest iPhone Flow:</strong> Tap <strong>Copy Subject</strong> &rarr; tap <strong>Share Receipt JPG to Outlook</strong> &rarr; pick <strong>Outlook</strong> &rarr; type <code class="text-slate-200">Fuel.datavalidation</code> (auto-completes) &rarr; paste Subject &rarr; tap <strong>Send</strong>. Or tap <strong>Save Receipt JPG</strong> then <strong>Open Outlook (To &amp; Subject)</strong> to attach directly to a pre-addressed email!
-      </p>
     </section>
 
   </main>
@@ -532,19 +514,27 @@
               <option value="gemini-helium">Gemini Helium — Fast &amp; Smart (Default)</option>
               <option value="gemini-3-flash-preview">Gemini 3 Flash — High-Speed Vision</option>
               <option value="gemini-2.5-pro">Gemini 2.5 Pro — Deep Reasoning</option>
-              <option value="gemini-2.5-flash">Gemini 2.5 Flash — Lightweight Vision</option>
-            </select>
-            <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">
-              Tries <strong>Gemini Helium (<code>gemini-helium</code>)</strong> first and automatically falls back to <strong>Gemini 3 Flash (<code>gemini-3-flash-preview</code>)</strong> if needed so receipt scanning never stalls.
-            </p>
-          </div>
+          <div class="pt-2 border-t border-slate-200 space-y-2.5">
+            <div>
+              <label for="settingPowerAutomateUrl" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">1-Tap Direct Work Outlook (Power Automate URL)</label>
+              <input id="settingPowerAutomateUrl" type="url" placeholder="https://prod-xx.logic.azure.com/workflows/..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500">
+            </div>
 
-          <div>
-            <label for="settingApiKey" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Gemini API Key (For GitHub Pages Hosting)</label>
-            <input id="settingApiKey" type="password" placeholder="Paste your Gemini API key here..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500">
-            <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">
-              Get your key from <strong>aistudio.google.com/apikey</strong>. Saving your key here keeps it stored privately on your iPhone even when hosting this file in a public GitHub repo.
-            </p>
+            <!-- 2-Minute Power Automate Guide for True Zero-Step Sending from 523712@gulfair.com -->
+            <div class="rounded-xl bg-amber-50/80 border border-amber-200 p-3 space-y-2 text-xs text-slate-700">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-amber-950">How to enable 100% 1-Tap Outlook (To + Subject + Picture)</span>
+                <button id="copyFlowSchemaBtn" type="button" class="shrink-0 px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] transition cursor-pointer">
+                  Copy JSON Schema
+                </button>
+              </div>
+              <ol class="list-decimal list-inside space-y-1 leading-relaxed text-[11px]">
+                <li>Open <strong>make.powerautomate.com</strong> signed into <strong>523712@gulfair.com</strong> &rarr; <strong>Create &rarr; Instant cloud flow &rarr; Skip</strong>.</li>
+                <li>Add trigger <strong>When an HTTP request is received</strong> &rarr; tap <strong>Use sample payload / Paste JSON Schema</strong> above.</li>
+                <li>Add action <strong>Office 365 Outlook &rarr; Send an email (V2)</strong>: set <strong>To</strong> = <code class="bg-white px-1 rounded">to</code>, <strong>Subject</strong> = <code class="bg-white px-1 rounded">subject</code>, <strong>Body</strong> = blank, <strong>Attachment Name</strong> = <code class="bg-white px-1 rounded">fileName</code>, <strong>Attachment Content</strong> = <code class="bg-white px-1 rounded">base64ToBinary(triggerBody()?['fileBase64'])</code>.</li>
+                <li>Save the flow, copy the generated <strong>HTTP POST URL</strong>, and paste it above.</li>
+              </ol>
+            </div>
           </div>
         </div>
 
@@ -615,7 +605,8 @@
      * 3. On-device automatic document edge finding + interactive 4-corner perspective crop
      *    with 2.2x precision zoom loupe and ZERO color/brightness filters.
      * 4. AI empty-space stamp placement with smooth finger drag, tap-to-place, and resize.
-     * 5. Native iPhone Share Sheet (JPG attachment, blank body) + Outlook compose handoff.
+     * 5. Single unified Outlook button: packages cropped JPG + Subject (body blank) in one tap,
+     *    or sends directly from 523712@gulfair.com if a Power Automate URL is configured.
      */
     (function () {
       'use strict';
@@ -666,7 +657,8 @@
         senderEmail: '523712@gulfair.com',
         usgToLiter: 3.78541,
         aiModel: 'gemini-helium',
-        apiKey: DEFAULT_GEMINI_API_KEY
+        apiKey: DEFAULT_GEMINI_API_KEY,
+        powerAutomateUrl: ''
       };
 
       const MONTHS_UTC = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
@@ -822,7 +814,6 @@
         dateUtcInput: document.getElementById('dateUtcInput'),
         setTodayUtcBtn: document.getElementById('setTodayUtcBtn'),
         liveSubjectPreview: document.getElementById('liveSubjectPreview'),
-        quickCopySubjectTopBtn: document.getElementById('quickCopySubjectTopBtn'),
 
         kgDetectionNote: document.getElementById('kgDetectionNote'),
         stampEnabledToggle: document.getElementById('stampEnabledToggle'),
@@ -857,14 +848,16 @@
         stampBackdropToggle: document.getElementById('stampBackdropToggle'),
 
         senderEmailLabel: document.getElementById('senderEmailLabel'),
+        sendModeBadge: document.getElementById('sendModeBadge'),
+        summaryToRow: document.getElementById('summaryToRow'),
         summaryToEmail: document.getElementById('summaryToEmail'),
-        copyEmailBtn: document.getElementById('copyEmailBtn'),
+        summarySubjectRow: document.getElementById('summarySubjectRow'),
         summarySubject: document.getElementById('summarySubject'),
-        copySubjectBtn: document.getElementById('copySubjectBtn'),
         summaryFileName: document.getElementById('summaryFileName'),
-        shareToOutlookBtn: document.getElementById('shareToOutlookBtn'),
-        openOutlookComposeBtn: document.getElementById('openOutlookComposeBtn'),
-        downloadJpgBtn: document.getElementById('downloadJpgBtn'),
+        oneTapOutlookBtn: document.getElementById('oneTapOutlookBtn'),
+        oneTapOutlookBtnLabel: document.getElementById('oneTapOutlookBtnLabel'),
+        oneTapOutlookSubtext: document.getElementById('oneTapOutlookSubtext'),
+        openOutlookConnectBtn: document.getElementById('openOutlookConnectBtn'),
 
         settingsModal: document.getElementById('settingsModal'),
         closeSettingsBtn: document.getElementById('closeSettingsBtn'),
@@ -873,6 +866,8 @@
         settingUsgFactor: document.getElementById('settingUsgFactor'),
         settingAiModel: document.getElementById('settingAiModel'),
         settingApiKey: document.getElementById('settingApiKey'),
+        settingPowerAutomateUrl: document.getElementById('settingPowerAutomateUrl'),
+        copyFlowSchemaBtn: document.getElementById('copyFlowSchemaBtn'),
         saveSettingsBtn: document.getElementById('saveSettingsBtn'),
 
         historyModal: document.getElementById('historyModal'),
@@ -885,21 +880,22 @@
       const ctx = els.receiptCanvas.getContext('2d');
 
       // =========================================================================
-      // 3. UTC CLOCK, FORMATTING, TOAST, CLIPBOARD & CANVAS HELPERS
+      // 3. UTC CLOCK, FORMATTING, TOAST & CLIPBOARD UTILITIES
       // =========================================================================
 
       /**
-       * Formats a Date object as uppercase DDMMMYY in UTC (e.g., "24DEC26").
+       * Formats a JS Date into aviation uppercase UTC DDMMMYY (e.g. 24DEC26).
        */
-      function formatUtcDate(dateObj = new Date()) {
-        const dd = String(dateObj.getUTCDate()).padStart(2, '0');
-        const mmm = MONTHS_UTC[dateObj.getUTCMonth()];
-        const yy = String(dateObj.getUTCFullYear()).slice(-2);
-        return `${dd}${mmm}${yy}`;
+      function formatUtcDate(dateObj) {
+        const d = dateObj instanceof Date ? dateObj : new Date();
+        const day = String(d.getUTCDate()).padStart(2, '0');
+        const mon = MONTHS_UTC[d.getUTCMonth()];
+        const yr = String(d.getUTCFullYear()).slice(-2);
+        return `${day}${mon}${yr}`;
       }
 
       /**
-       * Updates the live Zulu (UTC) clock badge in the top header.
+       * Updates the Zulu clock badge in the top bar.
        */
       function updateUtcClock() {
         const now = new Date();
@@ -909,48 +905,30 @@
       }
 
       /**
-       * Keeps only valid flight digits/characters while preserving leading zeros (e.g., "013").
+       * Strips everything except digits while strictly preserving leading zeros (e.g. 013).
        */
-      function cleanFlightDigits(raw) {
-        return String(raw || '')
-          .toUpperCase()
-          .replace(/^(GFA|GF)\s*/i, '')
-          .replace(/[^0-9A-Z]/g, '')
-          .slice(0, 6);
+      function cleanFlightDigits(val) {
+        return String(val || '').replace(/[^0-9]/g, '').slice(0, 6);
       }
 
       /**
-       * Normalizes UTC date text to uppercase alphanumeric (DDMMMYY).
+       * Cleans a typed UTC date to uppercase alphanumeric DDMMMYY without spaces.
        */
-      function cleanUtcDate(raw) {
-        return String(raw || '')
-          .toUpperCase()
-          .replace(/[^0-9A-Z]/g, '')
-          .slice(0, 9);
+      function cleanUtcDate(val) {
+        return String(val || '').toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, 7);
       }
 
       /**
-       * Formats numbers with thousand separators cleanly.
-       */
-      function formatNumber(num, maxDecimals = 2) {
-        if (!Number.isFinite(num)) return '';
-        return num.toLocaleString('en-US', {
-          minimumFractionDigits: 0,
-          maximumFractionDigits: maxDecimals
-        });
-      }
-
-      /**
-       * Builds the strict Gulf Air email subject: GFAXXXX/DDMMMYY (no spaces around '/').
+       * Builds the strict Gulf Air email subject: GFAXXXX/DDMMMYY (no spaces around /).
        */
       function getEmailSubject() {
-        const digits = cleanFlightDigits(els.flightNumberInput.value) || '---';
+        const digits = cleanFlightDigits(els.flightNumberInput.value);
         const dateStr = cleanUtcDate(els.dateUtcInput.value) || formatUtcDate();
-        return `GFA${digits}/${dateStr}`;
+        return `GFA${digits || '---'}/${dateStr}`;
       }
 
       /**
-       * Builds a safe JPG attachment filename matching the flight & UTC date.
+       * Builds a clean attachment filename matching the flight subject.
        */
       function getOutputFileName() {
         const digits = cleanFlightDigits(els.flightNumberInput.value) || 'RECEIPT';
@@ -959,174 +937,35 @@
       }
 
       /**
-       * Syncs recipient email, sender email, live subject previews, and filename across the UI.
+       * Formats numbers with thousand separators cleanly.
        */
-      function syncSubjectDisplays() {
-        const subject = getEmailSubject();
-        const fileName = getOutputFileName();
-        els.liveSubjectPreview.textContent = subject;
-        els.summarySubject.textContent = subject;
-        els.summaryFileName.textContent = fileName;
-        els.summaryToEmail.textContent = settings.recipientEmail;
-        els.senderEmailLabel.textContent = settings.senderEmail;
-        els.usgFactorTag.textContent = `1 USG = ${settings.usgToLiter} L`;
+      function formatNumber(num, maxDecimals) {
+        if (!Number.isFinite(num)) return '';
+        const decimals = typeof maxDecimals === 'number' ? maxDecimals : 0;
+        return num.toLocaleString('en-US', {
+          minimumFractionDigits: 0,
+          maximumFractionDigits: decimals
+        });
       }
 
       /**
-       * Displays a non-blocking floating toast notification (replaces alert()).
+       * Parses numeric inputs supporting both US (17,393.5) and European (17.393,5 or 0,795) styles.
        */
-      function showToast(message, type = 'info') {
-        const palette = {
-          success: 'bg-emerald-950/95 text-emerald-100 border-emerald-500/50',
-          warning: 'bg-amber-950/95 text-amber-100 border-amber-500/50',
-          error: 'bg-rose-950/95 text-rose-100 border-rose-500/50',
-          info: 'bg-slate-900/95 text-slate-100 border-slate-600/60'
-        };
-        const toast = document.createElement('div');
-        toast.className = `pointer-events-auto rounded-xl border px-4 py-3 text-xs sm:text-sm font-semibold shadow-xl backdrop-blur-md transition-all duration-300 ${palette[type] || palette.info}`;
-        toast.textContent = message;
-        els.toastContainer.appendChild(toast);
-
-        setTimeout(() => {
-          toast.style.opacity = '0';
-          toast.style.transform = 'translateY(-8px)';
-          setTimeout(() => toast.remove(), 300);
-        }, 3200);
-      }
-
-      /**
-       * Copies text to the clipboard using document.execCommand('copy') for reliable iFrame/iOS support.
-       */
-      function copyTextToClipboard(text, label = 'Text') {
-        try {
-          const ta = document.createElement('textarea');
-          ta.value = text;
-          ta.setAttribute('readonly', '');
-          ta.style.position = 'fixed';
-          ta.style.top = '-9999px';
-          ta.style.left = '-9999px';
-          document.body.appendChild(ta);
-          ta.focus();
-          ta.select();
-          ta.setSelectionRange(0, ta.value.length);
-          const ok = document.execCommand('copy');
-          document.body.removeChild(ta);
-          if (ok) {
-            showToast(`${label} copied: ${text}`, 'success');
-          } else {
-            showToast(`Could not auto-copy ${label}. Please copy manually.`, 'warning');
-          }
-        } catch (err) {
-          showToast(`Could not auto-copy ${label}. Please copy manually.`, 'warning');
-        }
-      }
-
-      /**
-       * Updates the Step 1 AI Status Banner with clear visual states.
-       */
-      function setAiBanner(type, title, desc, showRescan = false) {
-        els.aiStatusBanner.classList.remove('hidden');
-        els.aiStatusTitle.textContent = title;
-        els.aiStatusDesc.textContent = desc;
-        els.rescanAiBtn.classList.toggle('hidden', !showRescan);
-
-        const styles = {
-          loading: 'bg-amber-50 border-amber-200 text-amber-950',
-          success: 'bg-emerald-50 border-emerald-200 text-emerald-950',
-          error: 'bg-rose-50 border-rose-200 text-rose-950'
-        };
-        const icons = {
-          loading: '<svg class="w-4 h-4 text-amber-600 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path></svg>',
-          success: '<svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>',
-          error: '<svg class="w-4 h-4 text-rose-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>'
-        };
-
-        els.aiStatusBanner.className = `rounded-xl p-3.5 text-xs sm:text-sm border flex items-start gap-3 ${styles[type] || styles.loading}`;
-        els.aiStatusIcon.innerHTML = icons[type] || icons.loading;
-      }
-
-      /**
-       * Converts client mouse/touch coordinates to exact internal canvas pixel coordinates.
-       */
-      function getCanvasPoint(clientX, clientY) {
-        const rect = els.receiptCanvas.getBoundingClientRect();
-        const scaleX = rect.width > 0 ? els.receiptCanvas.width / rect.width : 1;
-        const scaleY = rect.height > 0 ? els.receiptCanvas.height / rect.height : 1;
-        return {
-          x: (clientX - rect.left) * scaleX,
-          y: (clientY - rect.top) * scaleY
-        };
-      }
-
-      /**
-       * Draws a rounded rectangle path compatible with all iOS Safari versions.
-       */
-      function drawRoundedRectPath(targetCtx, x, y, w, h, r) {
-        const radius = Math.min(r, w / 2, h / 2);
-        targetCtx.beginPath();
-        targetCtx.moveTo(x + radius, y);
-        targetCtx.lineTo(x + w - radius, y);
-        targetCtx.quadraticCurveTo(x + w, y, x + w, y + radius);
-        targetCtx.lineTo(x + w, y + h - radius);
-        targetCtx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
-        targetCtx.lineTo(x + radius, y + h);
-        targetCtx.quadraticCurveTo(x, y + h, x, y + h - radius);
-        targetCtx.lineTo(x, y + radius);
-        targetCtx.quadraticCurveTo(x, y, x + radius, y);
-        targetCtx.closePath();
-      }
-
-      /**
-       * Dynamically builds a crisp iPhone Home Screen app icon when hosted standalone (never inside Preview).
-       */
-      function generateAppleTouchIcon() {
-        try {
-          if (window.self !== window.top) return;
-          const iconCanvas = document.createElement('canvas');
-          iconCanvas.width = 180;
-          iconCanvas.height = 180;
-          const ic = iconCanvas.getContext('2d');
-          ic.fillStyle = '#0f172a';
-          ic.fillRect(0, 0, 180, 180);
-          ic.fillStyle = '#f59e0b';
-          ic.font = '800 44px Inter, sans-serif';
-          ic.textAlign = 'center';
-          ic.textBaseline = 'middle';
-          ic.fillText('GFA', 90, 74);
-          ic.fillStyle = '#ffffff';
-          ic.font = '700 24px Inter, sans-serif';
-          ic.fillText('FUEL', 90, 118);
-
-          const link = document.createElement('link');
-          link.rel = 'apple-touch-icon';
-          link.href = iconCanvas.toDataURL('image/png');
-          document.head.appendChild(link);
-        } catch (err) {
-          // Non-critical
-        }
-      }
-
-      // =========================================================================
-      // 4. FUEL UPLIFT CONVERSION ENGINE (USG -> L -> WHOLE KG)
-      // =========================================================================
-
-      /**
-       * Parses numeric user input cleanly (supports spaces and European comma decimals).
-       */
-      function parseFuelNumber(raw) {
-        if (raw === null || raw === undefined) return NaN;
-        let s = String(raw).trim().replace(/\s+/g, '');
+      function parseLooseNumber(raw) {
+        if (typeof raw === 'number') return Number.isFinite(raw) ? raw : NaN;
+        let s = String(raw || '').trim().replace(/\s+/g, '');
         if (!s) return NaN;
-
-        if (s.includes(',') && s.includes('.')) {
+        const hasComma = s.includes(',');
+        const hasDot = s.includes('.');
+        if (hasComma && hasDot) {
           if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
             s = s.replace(/\./g, '').replace(',', '.');
           } else {
             s = s.replace(/,/g, '');
           }
-        } else if (s.includes(',')) {
+        } else if (hasComma) {
           const parts = s.split(',');
-          if (parts.length === 2 && parts[1].length <= 4 && parts[0].length <= 3 && parseInt(parts[0], 10) < 10) {
+          if (parts.length === 2 && parts[1].length !== 3) {
             s = s.replace(',', '.');
           } else {
             s = s.replace(/,/g, '');
@@ -1137,7 +976,158 @@
       }
 
       /**
-       * Switches active uplift unit ('L' or 'USG') and updates button styling & calculation.
+       * Displays a non-blocking floating toast notification (replaces alert()).
+       */
+      function showToast(message, type) {
+        const styles = {
+          success: 'bg-emerald-900/95 text-emerald-50 border-emerald-500/40',
+          error: 'bg-rose-900/95 text-rose-50 border-rose-500/40',
+          warning: 'bg-amber-900/95 text-amber-50 border-amber-400/50',
+          info: 'bg-slate-900/95 text-slate-100 border-slate-700'
+        };
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold shadow-xl border backdrop-blur-md transition-all duration-300 ${styles[type] || styles.info}`;
+        toast.textContent = message;
+        els.toastContainer.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(-8px)';
+          setTimeout(() => toast.remove(), 300);
+        }, 3400);
+      }
+
+      /**
+       * Synchronously copies text using document.execCommand('copy') for iFrame & iOS compatibility.
+       */
+      function silentCopySync(text) {
+        try {
+          const temp = document.createElement('textarea');
+          temp.value = text;
+          temp.setAttribute('readonly', '');
+          temp.style.position = 'fixed';
+          temp.style.top = '-9999px';
+          temp.style.left = '-9999px';
+          document.body.appendChild(temp);
+          temp.select();
+          temp.setSelectionRange(0, temp.value.length);
+          const ok = document.execCommand('copy');
+          document.body.removeChild(temp);
+          return ok;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      /**
+       * Copies text to clipboard and displays a friendly toast confirmation.
+       */
+      function copyTextToClipboard(text, label) {
+        const ok = silentCopySync(text);
+        if (ok) {
+          showToast(`${label} copied: ${text}`, 'success');
+        } else {
+          showToast(`Could not auto-copy ${label}. Please copy manually.`, 'warning');
+        }
+      }
+
+      /**
+       * Updates the AI status notification banner in Step 1.
+       */
+      function setAiBanner(variant, title, desc, showRescan) {
+        const palette = {
+          loading: 'bg-amber-50 border-amber-200 text-amber-950',
+          success: 'bg-emerald-50 border-emerald-200 text-emerald-950',
+          warning: 'bg-amber-50 border-amber-300 text-amber-950',
+          error: 'bg-rose-50 border-rose-200 text-rose-950'
+        };
+        const icons = {
+          loading: `<svg class="w-5 h-5 text-amber-600 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path></svg>`,
+          success: `<svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+          warning: `<svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>`,
+          error: `<svg class="w-5 h-5 text-rose-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`
+        };
+
+        els.aiStatusBanner.className = `rounded-xl p-3.5 text-xs sm:text-sm border flex items-start gap-3 ${palette[variant] || palette.warning}`;
+        els.aiStatusIcon.innerHTML = icons[variant] || icons.warning;
+        els.aiStatusTitle.textContent = title;
+        els.aiStatusDesc.textContent = desc;
+        els.rescanAiBtn.classList.toggle('hidden', !showRescan);
+      }
+
+      /**
+       * Updates the automatic edge-detection pill in Step 3.
+       */
+      function updateEdgeStatusPill(variant, text) {
+        const isAuto = variant === 'auto';
+        els.edgeStatusPill.classList.remove(
+          'hidden',
+          'bg-emerald-50', 'border-emerald-200', 'text-emerald-900',
+          'bg-amber-50', 'border-amber-200', 'text-amber-900'
+        );
+        if (isAuto) {
+          els.edgeStatusPill.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+        } else {
+          els.edgeStatusPill.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-900');
+        }
+        els.edgeStatusText.textContent = text;
+        els.edgeStatusActionBtn.textContent = state.editorMode === 'crop' ? 'Apply Crop' : 'Adjust Borders';
+      }
+
+      /**
+       * Syncs subject, recipient, sender, and filename previews across Steps 2 & 4.
+       */
+      function syncSubjectDisplays() {
+        const subj = getEmailSubject();
+        const fileName = getOutputFileName();
+        els.liveSubjectPreview.textContent = subj;
+        els.summarySubject.textContent = subj;
+        els.summaryToEmail.textContent = settings.recipientEmail;
+        els.senderEmailLabel.textContent = settings.senderEmail;
+        els.summaryFileName.textContent = fileName;
+        els.usgFactorTag.textContent = `1 USG = ${settings.usgToLiter} L`;
+      }
+
+      /**
+       * Generates a crisp Home Screen icon dynamically when hosted on GitHub Pages
+       * (safely skipped inside sandboxed iframes so Preview never stalls).
+       */
+      function generateAppleTouchIcon() {
+        try {
+          if (window.self !== window.top) return;
+          const iconCanvas = document.createElement('canvas');
+          iconCanvas.width = 180;
+          iconCanvas.height = 180;
+          const ictx = iconCanvas.getContext('2d');
+          ictx.fillStyle = '#0f172a';
+          ictx.fillRect(0, 0, 180, 180);
+          ictx.fillStyle = '#f59e0b';
+          ictx.beginPath();
+          ictx.roundRect(24, 24, 132, 132, 28);
+          ictx.fill();
+          ictx.fillStyle = '#0f172a';
+          ictx.font = '800 38px Inter, system-ui, sans-serif';
+          ictx.textAlign = 'center';
+          ictx.textBaseline = 'middle';
+          ictx.fillText('GFA', 90, 74);
+          ictx.font = '700 24px Inter, system-ui, sans-serif';
+          ictx.fillText('FUEL', 90, 114);
+
+          const link = document.createElement('link');
+          link.rel = 'apple-touch-icon';
+          link.href = iconCanvas.toDataURL('image/png');
+          document.head.appendChild(link);
+        } catch (err) {
+          // Non-critical visual enhancement
+        }
+      }
+
+      // =========================================================================
+      // 4. FUEL CONVERSION ENGINE (USG -> L, kg/m3 -> SG, NEAREST WHOLE KG)
+      // =========================================================================
+
+      /**
+       * Switches the uplift volume unit between Liters ('L') and US Gallons ('USG').
        */
       function setVolumeUnit(unit) {
         state.unit = unit === 'USG' ? 'USG' : 'L';
@@ -1151,61 +1141,43 @@
       }
 
       /**
-       * Computes Liters, auto-converts density in kg/m3 -> SG (e.g., 795 -> 0.795),
-       * calculates KG rounded to the nearest whole kg, and updates both UI and canvas stamp.
+       * Recomputes Liters, SG (auto-converting kg/m3 > 10), and nearest whole KG,
+       * then updates both the formula box and the receipt stamp canvas.
        */
       function recalculateFuel() {
-        const vol = parseFuelNumber(els.volumeInput.value);
-        const rawSg = parseFuelNumber(els.sgInput.value);
-        const factor = Number.isFinite(settings.usgToLiter) && settings.usgToLiter > 0
-          ? settings.usgToLiter
-          : 3.78541;
+        const vol = parseLooseNumber(els.volumeInput.value);
+        const rawSg = parseLooseNumber(els.sgInput.value);
+        const factor = Number(settings.usgToLiter) > 0 ? Number(settings.usgToLiter) : 3.78541;
 
         let sg = rawSg;
-        let convertedFromDensity = false;
-
-        // Auto-convert density in kg/m3 (typically 700..900) to Specific Gravity (0.700..0.900)
         if (Number.isFinite(rawSg) && rawSg > 10) {
+          // Auto-convert density in kg/m3 (e.g. 795 or 802.5) to Specific Gravity (0.795)
           sg = rawSg / 1000;
-          convertedFromDensity = true;
-        }
-
-        if (convertedFromDensity) {
           els.densityConvertedNotice.classList.remove('hidden');
           els.densityConvertedText.textContent = `Auto-converted density ${formatNumber(rawSg, 2)} kg/m³ → SG ${sg.toFixed(4).replace(/0+$/, '').replace(/\.$/, '')}`;
         } else {
           els.densityConvertedNotice.classList.add('hidden');
         }
 
-        if (!Number.isFinite(vol) || vol <= 0 || !Number.isFinite(sg) || sg <= 0) {
-          state.calc = {
-            valid: false,
-            volume: null,
-            liters: null,
-            sg: null,
-            rawKg: null,
-            roundedKg: null,
-            lines: []
-          };
-          els.calcFormulaLines.innerHTML = '<span class="text-slate-500 font-sans font-normal">Enter Volume &amp; SG (or scan receipt) to auto-calculate KG.</span>';
+        if (!Number.isFinite(vol) || vol <= 0 || !Number.isFinite(sg) || sg <= 0 || sg > 2) {
+          state.calc = { valid: false, volume: null, liters: null, sg: null, rawKg: null, roundedKg: null, lines: [] };
+          els.calcFormulaLines.innerHTML = `<span class="text-slate-500 font-sans font-normal">Enter Volume &amp; SG (or scan receipt) to auto-calculate KG.</span>`;
           renderReceiptCanvas();
           return;
         }
 
-        const sgClean = Number(sg.toFixed(4)).toString();
-        const lines = [];
-        let liters = vol;
-
-        if (state.unit === 'USG') {
-          liters = vol * factor;
-          const litersRoundedDisplay = formatNumber(Math.round(liters), 0);
-          lines.push(`${formatNumber(vol, 2)} USG × ${factor} = ${litersRoundedDisplay} L`);
-        }
-
+        const sgStr = Number(sg.toFixed(4)).toString();
+        const liters = state.unit === 'USG' ? vol * factor : vol;
         const rawKg = liters * sg;
         const roundedKg = Math.round(rawKg);
-        const litersForFormula = state.unit === 'USG' ? formatNumber(Math.round(liters), 0) : formatNumber(liters, 2);
-        lines.push(`${sgClean} × ${litersForFormula} L = ${formatNumber(roundedKg, 0)} kg`);
+
+        const lines = [];
+        if (state.unit === 'USG') {
+          lines.push(`${formatNumber(vol, 2)} USG × ${factor} = ${formatNumber(Math.round(liters), 0)} L`);
+          lines.push(`${sgStr} × ${formatNumber(Math.round(liters), 0)} L = ${formatNumber(roundedKg, 0)} kg`);
+        } else {
+          lines.push(`${sgStr} × ${formatNumber(vol, 2)} L = ${formatNumber(roundedKg, 0)} kg`);
+        }
 
         state.calc = {
           valid: true,
@@ -1217,594 +1189,20 @@
           lines
         };
 
-        els.calcFormulaLines.innerHTML = lines
-          .map((line, idx) => `<div class="${idx === lines.length - 1 ? 'text-amber-950 text-sm sm:text-base' : 'text-slate-700'}">${line}</div>`)
-          .join('');
+        els.calcFormulaLines.innerHTML = lines.map((line, idx) => {
+          const isFinal = idx === lines.length - 1;
+          return `<div class="${isFinal ? 'text-slate-950 text-sm sm:text-base' : 'text-amber-900/90 text-xs'}">${line}</div>`;
+        }).join('') + `<div class="text-[11px] font-sans font-normal text-amber-800 pt-0.5">Exact: ${formatNumber(rawKg, 2)} kg &rarr; Rounded to nearest whole kg</div>`;
 
         renderReceiptCanvas();
       }
 
       // =========================================================================
-      // 5. AUTOMATIC EDGE FINDING, DOCUMENT CROPPER (NO FILTERS) & STAMP ENGINE
+      // 5. AUTOMATIC DOCUMENT EDGE DETECTION, PERSPECTIVE CROP & STAMP CANVAS
       // =========================================================================
 
       /**
-       * Updates the inline edge-detection status pill above the canvas.
-       */
-      function updateEdgeStatusPill(mode, text) {
-        if (!state.sourceImage || !text) {
-          els.edgeStatusPill.classList.add('hidden');
-          return;
-        }
-        els.edgeStatusPill.classList.remove('hidden');
-        els.edgeStatusText.textContent = text;
-
-        const isSuccess = mode === 'auto' || mode === 'ai';
-        els.edgeStatusPill.className = `rounded-xl px-3.5 py-2 text-xs font-semibold border flex items-center justify-between gap-2 ${
-          isSuccess
-            ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-            : 'bg-slate-100 border-slate-200 text-slate-700'
-        }`;
-        const dot = els.edgeStatusPill.querySelector('span');
-        if (dot) {
-          dot.className = `w-2 h-2 rounded-full shrink-0 ${isSuccess ? 'bg-emerald-500' : 'bg-amber-500'}`;
-        }
-
-        els.edgeStatusActionBtn.textContent = state.editorMode === 'crop' ? 'Apply Crop' : 'Adjust Borders';
-      }
-
-      /**
-       * Computes Otsu's optimal binary threshold (0..255) from a 256-bin histogram.
-       */
-      function computeOtsuThreshold(values) {
-        const hist = new Uint32Array(256);
-        const total = values.length;
-        for (let i = 0; i < total; i++) {
-          hist[values[i]]++;
-        }
-
-        let sumAll = 0;
-        for (let t = 0; t < 256; t++) sumAll += t * hist[t];
-
-        let sumB = 0;
-        let wB = 0;
-        let maxVar = -1;
-        let threshold = 128;
-
-        for (let t = 0; t < 256; t++) {
-          wB += hist[t];
-          if (wB === 0) continue;
-          const wF = total - wB;
-          if (wF === 0) break;
-
-          sumB += t * hist[t];
-          const mB = sumB / wB;
-          const mF = (sumAll - sumB) / wF;
-          const diff = mB - mF;
-          const betweenVar = wB * wF * diff * diff;
-          if (betweenVar > maxVar) {
-            maxVar = betweenVar;
-            threshold = t;
-          }
-        }
-        return threshold;
-      }
-
-      /**
-       * Fast morphological closing (dilate -> erode) on a binary Uint8Array mask
-       * to bridge printed dark text inside a receipt so the paper silhouette stays solid.
-       */
-      function morphCloseMask(mask, w, h, radius = 1) {
-        const dilated = new Uint8Array(w * h);
-        const closed = new Uint8Array(w * h);
-
-        for (let y = 0; y < h; y++) {
-          const y0 = Math.max(0, y - radius);
-          const y1 = Math.min(h - 1, y + radius);
-          for (let x = 0; x < w; x++) {
-            const x0 = Math.max(0, x - radius);
-            const x1 = Math.min(w - 1, x + radius);
-            let found = 0;
-            for (let yy = y0; yy <= y1 && !found; yy++) {
-              const row = yy * w;
-              for (let xx = x0; xx <= x1; xx++) {
-                if (mask[row + xx]) {
-                  found = 1;
-                  break;
-                }
-              }
-            }
-            dilated[y * w + x] = found;
-          }
-        }
-
-        for (let y = 0; y < h; y++) {
-          const y0 = Math.max(0, y - radius);
-          const y1 = Math.min(h - 1, y + radius);
-          for (let x = 0; x < w; x++) {
-            const x0 = Math.max(0, x - radius);
-            const x1 = Math.min(w - 1, x + radius);
-            let allSet = 1;
-            for (let yy = y0; yy <= y1 && allSet; yy++) {
-              const row = yy * w;
-              for (let xx = x0; xx <= x1; xx++) {
-                if (!dilated[row + xx]) {
-                  allSet = 0;
-                  break;
-                }
-              }
-            }
-            closed[y * w + x] = allSet;
-          }
-        }
-
-        return closed;
-      }
-
-      /**
-       * Computes the 2D convex hull of a set of { x, y } points (Andrew's monotone chain).
-       */
-      function computeConvexHull(points) {
-        if (points.length <= 3) return points.slice();
-        const pts = points.slice().sort((a, b) => (a.x !== b.x ? a.x - b.x : a.y - b.y));
-        const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
-
-        const lower = [];
-        for (let i = 0; i < pts.length; i++) {
-          while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], pts[i]) <= 0) {
-            lower.pop();
-          }
-          lower.push(pts[i]);
-        }
-
-        const upper = [];
-        for (let i = pts.length - 1; i >= 0; i--) {
-          while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], pts[i]) <= 0) {
-            upper.pop();
-          }
-          upper.push(pts[i]);
-        }
-
-        lower.pop();
-        upper.pop();
-        return lower.concat(upper);
-      }
-
-      /**
-       * Calculates unsigned area of a 4-point polygon.
-       */
-      function quadAreaPx(q) {
-        let sum = 0;
-        for (let i = 0; i < 4; i++) {
-          const a = q[i];
-          const b = q[(i + 1) % 4];
-          sum += a.x * b.y - b.x * a.y;
-        }
-        return Math.abs(sum) * 0.5;
-      }
-
-      /**
-       * Fits the optimal 4-corner quadrilateral to a convex hull by maximizing inscribed quad area,
-       * then orders corners strictly clockwise [TL, TR, BR, BL].
-       */
-      function fitQuadToConvexHull(hull) {
-        const m = hull.length;
-        if (m < 4) return null;
-
-        function optimizeSeed(initIndices) {
-          const unique = Array.from(new Set(initIndices)).sort((a, b) => a - b);
-          if (unique.length < 4) {
-            return [0, Math.floor(m / 4), Math.floor(m / 2), Math.floor((3 * m) / 4)];
-          }
-          const idx = unique.slice(0, 4);
-
-          for (let pass = 0; pass < 5; pass++) {
-            let improved = false;
-            for (let k = 0; k < 4; k++) {
-              const prev = idx[(k + 3) % 4];
-              const next = idx[(k + 1) % 4];
-              let bestIdx = idx[k];
-              let bestArea = quadAreaPx([hull[idx[0]], hull[idx[1]], hull[idx[2]], hull[idx[3]]]);
-
-              let cur = (prev + 1) % m;
-              while (cur !== next) {
-                const test = idx.slice();
-                test[k] = cur;
-                const area = quadAreaPx([hull[test[0]], hull[test[1]], hull[test[2]], hull[test[3]]]);
-                if (area > bestArea) {
-                  bestArea = area;
-                  bestIdx = cur;
-                  improved = true;
-                }
-                cur = (cur + 1) % m;
-              }
-              idx[k] = bestIdx;
-            }
-            if (!improved) break;
-          }
-          return idx;
-        }
-
-        let iTL = 0, iTR = 0, iBR = 0, iBL = 0;
-        let iTop = 0, iRight = 0, iBot = 0, iLeft = 0;
-
-        for (let i = 1; i < m; i++) {
-          const p = hull[i];
-          if (p.x + p.y < hull[iTL].x + hull[iTL].y) iTL = i;
-          if (p.x - p.y > hull[iTR].x - hull[iTR].y) iTR = i;
-          if (p.x + p.y > hull[iBR].x + hull[iBR].y) iBR = i;
-          if (p.x - p.y < hull[iBL].x - hull[iBL].y) iBL = i;
-
-          if (p.y < hull[iTop].y) iTop = i;
-          if (p.x > hull[iRight].x) iRight = i;
-          if (p.y > hull[iBot].y) iBot = i;
-          if (p.x < hull[iLeft].x) iLeft = i;
-        }
-
-        const candA = optimizeSeed([iTL, iTR, iBR, iBL]);
-        const candB = optimizeSeed([iTop, iRight, iBot, iLeft]);
-
-        const quadA = candA.map(i => hull[i]);
-        const quadB = candB.map(i => hull[i]);
-        const bestPts = quadAreaPx(quadB) > quadAreaPx(quadA) ? quadB : quadA;
-
-        const cx = (bestPts[0].x + bestPts[1].x + bestPts[2].x + bestPts[3].x) / 4;
-        const cy = (bestPts[0].y + bestPts[1].y + bestPts[2].y + bestPts[3].y) / 4;
-        const sorted = bestPts.slice().sort((a, b) => Math.atan2(a.y - cy, a.x - cx) - Math.atan2(b.y - cy, b.x - cx));
-
-        let tlPos = 0;
-        for (let i = 1; i < 4; i++) {
-          if (sorted[i].x + sorted[i].y < sorted[tlPos].x + sorted[tlPos].y) {
-            tlPos = i;
-          }
-        }
-        return [
-          sorted[tlPos],
-          sorted[(tlPos + 1) % 4],
-          sorted[(tlPos + 2) % 4],
-          sorted[(tlPos + 3) % 4]
-        ];
-      }
-
-      /**
-       * Evaluates a binary paper candidate mask: finds the largest receipt-like connected component,
-       * fits a 4-corner quadrilateral to its convex hull, and scores rectangularity & border contrast.
-       */
-      function evaluatePaperMask(rawMask, lum, w, h) {
-        const closed = morphCloseMask(rawMask, w, h, 2);
-        const visited = new Uint8Array(w * h);
-        const queue = new Int32Array(w * h);
-        const totalPixels = w * h;
-
-        let bestCompPixels = null;
-        let bestCompScore = -1;
-
-        for (let start = 0; start < totalPixels; start++) {
-          if (!closed[start] || visited[start]) continue;
-
-          let head = 0;
-          let tail = 0;
-          queue[tail++] = start;
-          visited[start] = 1;
-
-          let sumX = 0;
-          let sumY = 0;
-          let borderTouchCount = 0;
-
-          while (head < tail) {
-            const cur = queue[head++];
-            const cx = cur % w;
-            const cy = (cur / w) | 0;
-            sumX += cx;
-            sumY += cy;
-
-            if (cx === 0 || cx === w - 1 || cy === 0 || cy === h - 1) {
-              borderTouchCount++;
-            }
-
-            if (cx > 0 && closed[cur - 1] && !visited[cur - 1]) { visited[cur - 1] = 1; queue[tail++] = cur - 1; }
-            if (cx < w - 1 && closed[cur + 1] && !visited[cur + 1]) { visited[cur + 1] = 1; queue[tail++] = cur + 1; }
-            if (cy > 0 && closed[cur - w] && !visited[cur - w]) { visited[cur - w] = 1; queue[tail++] = cur - w; }
-            if (cy < h - 1 && closed[cur + w] && !visited[cur + w]) { visited[cur + w] = 1; queue[tail++] = cur + w; }
-          }
-
-          const areaRatio = tail / totalPixels;
-          if (areaRatio < 0.11 || areaRatio > 0.96) continue;
-
-          const meanX = sumX / tail / w;
-          const meanY = sumY / tail / h;
-          const centerDist = Math.hypot(meanX - 0.5, meanY - 0.5);
-          const perimeterRatio = borderTouchCount / (2 * (w + h));
-          const score = areaRatio * (1.15 - centerDist) * (1 - 0.55 * perimeterRatio);
-
-          if (score > bestCompScore) {
-            bestCompScore = score;
-            bestCompPixels = queue.slice(0, tail);
-          }
-        }
-
-        if (!bestCompPixels) return null;
-
-        const compMap = new Uint8Array(totalPixels);
-        for (let i = 0; i < bestCompPixels.length; i++) {
-          compMap[bestCompPixels[i]] = 1;
-        }
-
-        const boundary = [];
-        for (let i = 0; i < bestCompPixels.length; i++) {
-          const idx = bestCompPixels[i];
-          const x = idx % w;
-          const y = (idx / w) | 0;
-          if (
-            x === 0 || x === w - 1 || y === 0 || y === h - 1 ||
-            !compMap[idx - 1] || !compMap[idx + 1] || !compMap[idx - w] || !compMap[idx + w]
-          ) {
-            boundary.push({ x, y });
-          }
-        }
-
-        if (boundary.length < 16) return null;
-
-        const hull = computeConvexHull(boundary);
-        const quadPx = fitQuadToConvexHull(hull);
-        if (!quadPx) return null;
-
-        const qArea = quadAreaPx(quadPx);
-        const quadAreaRatio = qArea / totalPixels;
-        if (quadAreaRatio < 0.12 || quadAreaRatio > 0.97) return null;
-
-        const fillRatio = bestCompPixels.length / Math.max(1, qArea);
-        if (fillRatio < 0.72) return null;
-
-        const qcx = (quadPx[0].x + quadPx[1].x + quadPx[2].x + quadPx[3].x) / 4;
-        const qcy = (quadPx[0].y + quadPx[1].y + quadPx[2].y + quadPx[3].y) / 4;
-        let contrastSum = 0;
-        let contrastSamples = 0;
-
-        for (let e = 0; e < 4; e++) {
-          const a = quadPx[e];
-          const b = quadPx[(e + 1) % 4];
-          const ex = b.x - a.x;
-          const ey = b.y - a.y;
-          const len = Math.hypot(ex, ey);
-          if (len < 10) continue;
-
-          let nx = ey / len;
-          let ny = -ex / len;
-          const mx = (a.x + b.x) * 0.5;
-          const my = (a.y + b.y) * 0.5;
-          if (nx * (mx - qcx) + ny * (my - qcy) < 0) {
-            nx = -nx;
-            ny = -ny;
-          }
-
-          for (let s = 1; s <= 7; s++) {
-            const t = s / 8;
-            const px = a.x + ex * t;
-            const py = a.y + ey * t;
-            const inX = Math.round(px - nx * 4);
-            const inY = Math.round(py - ny * 4);
-            const outX = Math.round(px + nx * 4);
-            const outY = Math.round(py + ny * 4);
-            if (inX >= 0 && inX < w && inY >= 0 && inY < h && outX >= 0 && outX < w && outY >= 0 && outY < h) {
-              contrastSum += Math.abs(lum[inY * w + inX] - lum[outY * w + outX]);
-              contrastSamples++;
-            }
-          }
-        }
-
-        const avgBorderContrast = contrastSamples > 0 ? contrastSum / contrastSamples : 0;
-
-        const normCorners = quadPx.map(p => {
-          const dx = p.x - qcx;
-          const dy = p.y - qcy;
-          const ex = (p.x + dx * 0.012) / (w - 1);
-          const ey = (p.y + dy * 0.012) / (h - 1);
-          return {
-            x: Math.max(0, Math.min(1, ex)),
-            y: Math.max(0, Math.min(1, ey))
-          };
-        });
-
-        if (!isValidConvexQuad(normCorners, 0.2)) return null;
-
-        const contrastScore = Math.min(1, avgBorderContrast / 45);
-        const fillScore = Math.min(1, (fillRatio - 0.65) / 0.30);
-        const confidence = 0.55 * fillScore + 0.45 * contrastScore;
-
-        return { corners: normCorners, confidence, fillRatio, avgBorderContrast };
-      }
-
-      /**
-       * Fast, zero-dependency on-device document edge detector (~20ms on iPhone).
-       * Combines Luminance Otsu segmentation + Perimeter Color-Distance segmentation.
-       */
-      function detectDocumentEdgesOnCanvas(sourceCanvas) {
-        if (!sourceCanvas || !sourceCanvas.width || !sourceCanvas.height) {
-          return { found: false, confidence: 0, corners: null };
-        }
-
-        try {
-          const maxDim = 220;
-          const scale = Math.min(1, maxDim / Math.max(sourceCanvas.width, sourceCanvas.height));
-          const w = Math.max(48, Math.round(sourceCanvas.width * scale));
-          const h = Math.max(48, Math.round(sourceCanvas.height * scale));
-
-          const workCanvas = document.createElement('canvas');
-          workCanvas.width = w;
-          workCanvas.height = h;
-          const wCtx = workCanvas.getContext('2d', { willReadFrequently: true });
-          wCtx.drawImage(sourceCanvas, 0, 0, w, h);
-
-          const data = wCtx.getImageData(0, 0, w, h).data;
-          const total = w * h;
-          const lum = new Uint8Array(total);
-
-          const borderR = [];
-          const borderG = [];
-          const borderB = [];
-          let borderLumSum = 0;
-          let borderCount = 0;
-          let centerLumSum = 0;
-          let centerCount = 0;
-
-          for (let y = 0; y < h; y++) {
-            const isBorderY = y < 4 || y >= h - 4;
-            const isCenterY = y >= h * 0.25 && y <= h * 0.75;
-            for (let x = 0; x < w; x++) {
-              const i = y * w + x;
-              const p = i * 4;
-              const r = data[p];
-              const g = data[p + 1];
-              const b = data[p + 2];
-              const l = (0.299 * r + 0.587 * g + 0.114 * b) | 0;
-              lum[i] = l;
-
-              if (isBorderY || x < 4 || x >= w - 4) {
-                borderR.push(r);
-                borderG.push(g);
-                borderB.push(b);
-                borderLumSum += l;
-                borderCount++;
-              } else if (isCenterY && x >= w * 0.25 && x <= w * 0.75) {
-                centerLumSum += l;
-                centerCount++;
-              }
-            }
-          }
-
-          borderR.sort((a, b) => a - b);
-          borderG.sort((a, b) => a - b);
-          borderB.sort((a, b) => a - b);
-          const mid = (borderR.length / 2) | 0;
-          const bgR = borderR[mid] || 0;
-          const bgG = borderG[mid] || 0;
-          const bgB = borderB[mid] || 0;
-          const borderMeanLum = borderCount > 0 ? borderLumSum / borderCount : 0;
-          const centerMeanLum = centerCount > 0 ? centerLumSum / centerCount : 0;
-
-          const candidates = [];
-
-          if (centerMeanLum > borderMeanLum + 10) {
-            const tOtsu = computeOtsuThreshold(lum);
-            const tPaper = Math.max(45, Math.min(220, Math.round(tOtsu * 0.94)));
-            const lumMask = new Uint8Array(total);
-            for (let i = 0; i < total; i++) {
-              lumMask[i] = lum[i] >= tPaper ? 1 : 0;
-            }
-            const resA = evaluatePaperMask(lumMask, lum, w, h);
-            if (resA) candidates.push(resA);
-          }
-
-          const colorDist = new Uint8Array(total);
-          for (let i = 0; i < total; i++) {
-            const p = i * 4;
-            const dr = data[p] - bgR;
-            const dg = data[p + 1] - bgG;
-            const db = data[p + 2] - bgB;
-            const d = Math.sqrt(dr * dr + dg * dg + db * db) * 0.577;
-            colorDist[i] = d > 255 ? 255 : d | 0;
-          }
-          const tColor = Math.max(20, Math.round(computeOtsuThreshold(colorDist) * 0.92));
-          const colMask = new Uint8Array(total);
-          for (let i = 0; i < total; i++) {
-            colMask[i] = colorDist[i] >= tColor ? 1 : 0;
-          }
-          const resB = evaluatePaperMask(colMask, lum, w, h);
-          if (resB) candidates.push(resB);
-
-          if (candidates.length === 0) {
-            return { found: false, confidence: 0, corners: null };
-          }
-
-          candidates.sort((a, b) => b.confidence - a.confidence);
-          const winner = candidates[0];
-
-          if (winner.confidence < 0.42) {
-            return { found: false, confidence: winner.confidence, corners: null };
-          }
-
-          return {
-            found: true,
-            confidence: winner.confidence,
-            corners: winner.corners
-          };
-        } catch (err) {
-          return { found: false, confidence: 0, corners: null };
-        }
-      }
-
-      /**
-       * Runs automatic document edge detection on the loaded receipt and optionally auto-crops it.
-       */
-      function runAutoEdgeDetection(autoSwitchToStamp = true, showFeedbackToast = false) {
-        if (!state.sourceImage) return false;
-        if (state.rotatedDirty) rebuildRotatedBase();
-
-        const result = detectDocumentEdgesOnCanvas(state.rotatedCanvas);
-
-        if (result.found && result.corners) {
-          state.autoDetectedCorners = cloneCorners(result.corners);
-          state.autoEdgeConfidence = result.confidence;
-          state.cropCorners = cloneCorners(result.corners);
-          state.croppedDirty = true;
-
-          if (autoSwitchToStamp) {
-            setEditorMode('stamp');
-            updateEdgeStatusPill('auto', 'Receipt edges auto-detected & cropped');
-          } else {
-            renderReceiptCanvas();
-            updateEdgeStatusPill('auto', 'Edges snapped — tap Apply Crop to straighten');
-          }
-
-          if (showFeedbackToast) {
-            showToast('Receipt edges detected automatically!', 'success');
-          }
-          return true;
-        }
-
-        if (state.aiDetectedCorners && isValidConvexQuad(state.aiDetectedCorners, 0.2)) {
-          state.cropCorners = cloneCorners(state.aiDetectedCorners);
-          state.croppedDirty = true;
-          if (autoSwitchToStamp) {
-            setEditorMode('stamp');
-            updateEdgeStatusPill('ai', 'Receipt edges detected by AI & cropped');
-          } else {
-            renderReceiptCanvas();
-            updateEdgeStatusPill('ai', 'AI receipt borders applied — drag corners to tweak');
-          }
-          if (showFeedbackToast) {
-            showToast('Snapped to AI-detected receipt borders.', 'success');
-          }
-          return true;
-        }
-
-        state.autoDetectedCorners = null;
-        state.autoEdgeConfidence = 0;
-        state.cropCorners = [
-          { x: 0, y: 0 },
-          { x: 1, y: 0 },
-          { x: 1, y: 1 },
-          { x: 0, y: 1 }
-        ];
-        state.croppedDirty = true;
-
-        if (autoSwitchToStamp) {
-          setEditorMode('crop');
-          updateEdgeStatusPill('manual', 'Full photo framed — drag corners if you want to trim margins');
-        } else {
-          renderReceiptCanvas();
-          updateEdgeStatusPill('manual', 'No separate border contrast — drag corners to crop manually');
-        }
-
-        if (showFeedbackToast) {
-          showToast('No strong background edge found — drag corners manually to crop.', 'info');
-        }
-        return false;
-      }
-
-      /**
-       * Returns a fresh copy of the default 4-corner document frame.
+       * Default comfortable inset border [TL, TR, BR, BL] when no clear paper contrast exists.
        */
       function getDefaultCropCorners() {
         return [
@@ -1816,157 +1214,366 @@
       }
 
       /**
-       * Deep-clones an array of 4 normalized { x, y } points.
+       * Orders any 4 points reliably into [Top-Left, Top-Right, Bottom-Right, Bottom-Left].
        */
-      function cloneCorners(corners) {
-        return corners.map(p => ({ x: p.x, y: p.y }));
+      function orderQuadCorners(pts) {
+        if (!Array.isArray(pts) || pts.length !== 4) return getDefaultCropCorners();
+        const cx = pts.reduce((s, p) => s + p.x, 0) / 4;
+        const cy = pts.reduce((s, p) => s + p.y, 0) / 4;
+        const sorted = pts.slice().sort((a, b) => Math.atan2(a.y - cy, a.x - cx) - Math.atan2(b.y - cy, b.x - cx));
+        let tlIdx = 0;
+        let minSum = Infinity;
+        for (let i = 0; i < 4; i++) {
+          const sum = sorted[i].x + sorted[i].y;
+          if (sum < minSum) {
+            minSum = sum;
+            tlIdx = i;
+          }
+        }
+        return [
+          sorted[tlIdx],
+          sorted[(tlIdx + 1) % 4],
+          sorted[(tlIdx + 2) % 4],
+          sorted[(tlIdx + 3) % 4]
+        ];
       }
 
       /**
-       * Verifies that 4 corners [TL, TR, BR, BL] form a valid clockwise convex quadrilateral.
+       * Computes a 2D convex hull using Andrew's monotone chain algorithm.
        */
-      function isValidConvexQuad(pts, minSpan = 0.08) {
-        if (!Array.isArray(pts) || pts.length !== 4) return false;
-        let minX = 1, maxX = 0, minY = 1, maxY = 0;
-
-        for (let i = 0; i < 4; i++) {
+      function computeConvexHull(points) {
+        if (points.length <= 3) return points.slice();
+        const pts = points.slice().sort((a, b) => (a.x === b.x ? a.y - b.y : a.x - b.x));
+        const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+        const lower = [];
+        for (const p of pts) {
+          while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) {
+            lower.pop();
+          }
+          lower.push(p);
+        }
+        const upper = [];
+        for (let i = pts.length - 1; i >= 0; i--) {
           const p = pts[i];
-          if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return false;
-          if (p.x < 0 || p.x > 1 || p.y < 0 || p.y > 1) return false;
-          minX = Math.min(minX, p.x);
-          maxX = Math.max(maxX, p.x);
-          minY = Math.min(minY, p.y);
-          maxY = Math.max(maxY, p.y);
+          while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) {
+            upper.pop();
+          }
+          upper.push(p);
         }
-
-        if ((maxX - minX) < minSpan || (maxY - minY) < minSpan) return false;
-
-        for (let i = 0; i < 4; i++) {
-          const a = pts[i];
-          const b = pts[(i + 1) % 4];
-          const c = pts[(i + 2) % 4];
-          const cross = (b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x);
-          if (cross <= 0.0005) return false;
-        }
-        return true;
+        upper.pop();
+        lower.pop();
+        return lower.concat(upper);
       }
 
       /**
-       * Checks whether the current border covers virtually the entire image.
+       * Fast on-device computer-vision receipt edge detector.
+       * Separates bright paper receipt from surrounding desk/glare-shield background,
+       * finds the largest foreground blob, extracts its convex hull, and fits 4 corners.
        */
-      function isFullFrameCorners(pts) {
-        const eps = 0.006;
-        return (
-          pts[0].x <= eps && pts[0].y <= eps &&
-          pts[1].x >= 1 - eps && pts[1].y <= eps &&
-          pts[2].x >= 1 - eps && pts[2].y >= 1 - eps &&
-          pts[3].x <= eps && pts[3].y >= 1 - eps
+      function detectDocumentCornersOnCanvas(srcCanvas) {
+        const sw = srcCanvas.width;
+        const sh = srcCanvas.height;
+        if (!sw || !sh) return { corners: getDefaultCropCorners(), confidence: 0 };
+
+        const targetMax = 180;
+        const scale = Math.min(1, targetMax / Math.max(sw, sh));
+        const w = Math.max(24, Math.round(sw * scale));
+        const h = Math.max(24, Math.round(sh * scale));
+
+        const work = document.createElement('canvas');
+        work.width = w;
+        work.height = h;
+        const wctx = work.getContext('2d', { willReadFrequently: true });
+        wctx.drawImage(srcCanvas, 0, 0, w, h);
+        const data = wctx.getImageData(0, 0, w, h).data;
+
+        // Sample image perimeter to estimate background color & brightness
+        let bgR = 0, bgG = 0, bgB = 0, bgLum = 0, bgCount = 0;
+        const borderBand = Math.max(2, Math.round(Math.min(w, h) * 0.04));
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            if (x < borderBand || x >= w - borderBand || y < borderBand || y >= h - borderBand) {
+              const i = (y * w + x) * 4;
+              const r = data[i], g = data[i + 1], b = data[i + 2];
+              bgR += r; bgG += g; bgB += b;
+              bgLum += 0.299 * r + 0.587 * g + 0.114 * b;
+              bgCount++;
+            }
+          }
+        }
+        bgR /= bgCount; bgG /= bgCount; bgB /= bgCount; bgLum /= bgCount;
+
+        // Compute foreground paper likelihood score per pixel
+        const scores = new Float32Array(w * h);
+        let maxScore = 0;
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const idx = y * w + x;
+            const i = idx * 4;
+            const r = data[i], g = data[i + 1], b = data[i + 2];
+            const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+            const sat = Math.max(r, g, b) - Math.min(r, g, b);
+            const colorDist = Math.hypot(r - bgR, g - bgG, b - bgB);
+            const lumBoost = Math.max(0, lum - bgLum) * 1.15;
+            const paperBonus = (lum > 135 && sat < 55) ? 26 : 0;
+            const sc = colorDist * 0.75 + lumBoost + paperBonus;
+            scores[idx] = sc;
+            if (sc > maxScore) maxScore = sc;
+          }
+        }
+
+        if (maxScore < 42) {
+          return { corners: getDefaultCropCorners(), confidence: 0.15 };
+        }
+
+        // Build binary mask & find largest connected component near image interior
+        const threshold = Math.max(38, maxScore * 0.42);
+        const mask = new Uint8Array(w * h);
+        for (let i = 0; i < w * h; i++) {
+          mask[i] = scores[i] >= threshold ? 1 : 0;
+        }
+
+        const visited = new Uint8Array(w * h);
+        const queue = new Int32Array(w * h);
+        let bestComponent = null;
+        let bestScore = 0;
+
+        for (let y = 1; y < h - 1; y++) {
+          for (let x = 1; x < w - 1; x++) {
+            const start = y * w + x;
+            if (!mask[start] || visited[start]) continue;
+            let head = 0, tail = 0;
+            queue[tail++] = start;
+            visited[start] = 1;
+            const compPts = [];
+            let sumX = 0, sumY = 0;
+
+            while (head < tail) {
+              const cur = queue[head++];
+              const cx = cur % w;
+              const cy = (cur - cx) / w;
+              sumX += cx;
+              sumY += cy;
+
+              // Only store boundary pixels for fast convex hull
+              const isEdge =
+                cx === 0 || cx === w - 1 || cy === 0 || cy === h - 1 ||
+                !mask[cur - 1] || !mask[cur + 1] || !mask[cur - w] || !mask[cur + w];
+              if (isEdge) compPts.push({ x: cx, y: cy });
+
+              const neighbors = [cur - 1, cur + 1, cur - w, cur + w];
+              for (const n of neighbors) {
+                if (n >= 0 && n < w * h && mask[n] && !visited[n]) {
+                  const nx = n % w;
+                  if (Math.abs(nx - cx) <= 1) {
+                    visited[n] = 1;
+                    queue[tail++] = n;
+                  }
+                }
+              }
+            }
+
+            const areaRatio = tail / (w * h);
+            if (areaRatio < 0.08 || areaRatio > 0.96) continue;
+            const meanX = sumX / tail / w;
+            const meanY = sumY / tail / h;
+            const centerWeight = 1.25 - Math.hypot(meanX - 0.5, meanY - 0.5);
+            const compScore = areaRatio * Math.max(0.3, centerWeight);
+            if (compScore > bestScore) {
+              bestScore = compScore;
+              bestComponent = { pts: compPts, areaRatio };
+            }
+          }
+        }
+
+        if (!bestComponent || bestComponent.pts.length < 12) {
+          return { corners: getDefaultCropCorners(), confidence: 0.2 };
+        }
+
+        const hull = computeConvexHull(bestComponent.pts);
+        if (hull.length < 4) {
+          return { corners: getDefaultCropCorners(), confidence: 0.2 };
+        }
+
+        // Extract 4 extremal quadrilateral corners along diagonal projections from the hull
+        let tl = hull[0], tr = hull[0], br = hull[0], bl = hull[0];
+        let minSum = Infinity, maxSum = -Infinity, minDiff = Infinity, maxDiff = -Infinity;
+        for (const p of hull) {
+          const s = p.x + p.y;
+          const d = p.x - p.y;
+          if (s < minSum) { minSum = s; tl = p; }
+          if (s > maxSum) { maxSum = s; br = p; }
+          if (d > maxDiff) { maxDiff = d; tr = p; }
+          if (d < minDiff) { minDiff = d; bl = p; }
+        }
+
+        // Slightly pad outward by 1% so printed borders near paper edge never get clipped
+        const normRaw = [tl, tr, br, bl].map((p) => ({ x: p.x / w, y: p.y / h }));
+        const cx = normRaw.reduce((a, p) => a + p.x, 0) / 4;
+        const cy = normRaw.reduce((a, p) => a + p.y, 0) / 4;
+        const padded = normRaw.map((p) => ({
+          x: Math.max(0.005, Math.min(0.995, cx + (p.x - cx) * 1.02)),
+          y: Math.max(0.005, Math.min(0.995, cy + (p.y - cy) * 1.02))
+        }));
+
+        const ordered = orderQuadCorners(padded);
+
+        // Sanity check quadrilateral area
+        const quadArea = 0.5 * Math.abs(
+          ordered[0].x * ordered[1].y - ordered[1].x * ordered[0].y +
+          ordered[1].x * ordered[2].y - ordered[2].x * ordered[1].y +
+          ordered[2].x * ordered[3].y - ordered[3].x * ordered[2].y +
+          ordered[3].x * ordered[0].y - ordered[0].x * ordered[3].y
         );
+
+        if (quadArea < 0.1 || quadArea > 0.96) {
+          return { corners: getDefaultCropCorners(), confidence: 0.25 };
+        }
+
+        const fillConsistency = Math.min(1, bestComponent.areaRatio / Math.max(0.01, quadArea));
+        const confidence = Math.min(0.96, Math.max(0.35, fillConsistency * 0.88 + (maxScore > 85 ? 0.12 : 0)));
+        return { corners: ordered, confidence };
       }
 
       /**
-       * Rebuilds the rotated original photo onto state.rotatedCanvas with ZERO filters or brightness changes.
+       * Runs on-device automatic document edge finding and optionally auto-crops into Stamp view.
        */
-      function rebuildRotatedBase() {
+      function runAutoEdgeDetection(autoSwitchToStamp, showFeedbackToast) {
         if (!state.sourceImage) return;
+        ensureRotatedCanvas();
+        const result = detectDocumentCornersOnCanvas(state.rotatedCanvas);
+        state.autoDetectedCorners = result.corners.map((p) => ({ x: p.x, y: p.y }));
+        state.autoEdgeConfidence = result.confidence;
+        state.cropCorners = result.corners.map((p) => ({ x: p.x, y: p.y }));
+        state.croppedDirty = true;
+
+        if (result.confidence >= 0.55) {
+          if (autoSwitchToStamp) {
+            setEditorMode('stamp');
+            updateEdgeStatusPill('auto', 'Receipt edges auto-detected & cropped (original photo look)');
+          } else {
+            renderReceiptCanvas();
+            updateEdgeStatusPill('auto', 'Receipt edges auto-detected — drag any corner or tap Apply Crop');
+          }
+          if (showFeedbackToast) {
+            showToast('Receipt edges auto-detected cleanly!', 'success');
+          }
+        } else {
+          setEditorMode('crop');
+          updateEdgeStatusPill('manual', 'Low background contrast — drag corners onto receipt edges');
+          if (showFeedbackToast) {
+            showToast('Adjust the 4 corners onto the receipt edges.', 'info');
+          }
+        }
+      }
+
+      /**
+       * Renders the original photo rotated by 0/90/180/270 degrees with ZERO filters.
+       */
+      function ensureRotatedCanvas() {
+        if (!state.sourceImage) return;
+        if (!state.rotatedDirty && state.rotatedCanvas.width > 0) return;
 
         const img = state.sourceImage;
-        const maxDim = 1600;
-        const isRotated90 = state.rotationDeg === 90 || state.rotationDeg === 270;
+        const rot = ((state.rotationDeg % 360) + 360) % 360;
+        const swapped = rot === 90 || rot === 270;
+        const maxDim = 1800;
+        const natW = img.naturalWidth || img.width;
+        const natH = img.naturalHeight || img.height;
+        const scale = Math.min(1, maxDim / Math.max(natW, natH));
+        const drawW = Math.max(1, Math.round(natW * scale));
+        const drawH = Math.max(1, Math.round(natH * scale));
 
-        const srcW = img.naturalWidth || img.width;
-        const srcH = img.naturalHeight || img.height;
-        const scale = Math.min(1, maxDim / Math.max(srcW, srcH));
-        const drawW = Math.round(srcW * scale);
-        const drawH = Math.round(srcH * scale);
+        state.rotatedCanvas.width = swapped ? drawH : drawW;
+        state.rotatedCanvas.height = swapped ? drawW : drawH;
 
-        const outW = isRotated90 ? drawH : drawW;
-        const outH = isRotated90 ? drawW : drawH;
-
-        const rCanvas = state.rotatedCanvas;
-        rCanvas.width = outW;
-        rCanvas.height = outH;
-        const rCtx = rCanvas.getContext('2d', { willReadFrequently: true });
-
-        rCtx.save();
-        rCtx.clearRect(0, 0, outW, outH);
-        rCtx.translate(outW / 2, outH / 2);
-        rCtx.rotate((state.rotationDeg * Math.PI) / 180);
-        rCtx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
-        rCtx.restore();
+        const rctx = state.rotatedCanvas.getContext('2d');
+        rctx.save();
+        rctx.clearRect(0, 0, state.rotatedCanvas.width, state.rotatedCanvas.height);
+        rctx.translate(state.rotatedCanvas.width / 2, state.rotatedCanvas.height / 2);
+        rctx.rotate((rot * Math.PI) / 180);
+        rctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+        rctx.restore();
 
         state.rotatedDirty = false;
       }
 
       /**
-       * Computes exact closed-form projective homography mapping unit square (u, v) in [0,1]^2
-       * to arbitrary quadrilateral [TL, TR, BR, BL].
+       * Solves an 8x8 linear system for planar projective homography mapping dst -> src.
        */
-      function computeUnitSquareToQuadHomography(ptsPx) {
-        const x0 = ptsPx[0].x, y0 = ptsPx[0].y;
-        const x1 = ptsPx[1].x, y1 = ptsPx[1].y;
-        const x2 = ptsPx[2].x, y2 = ptsPx[2].y;
-        const x3 = ptsPx[3].x, y3 = ptsPx[3].y;
-
-        const dx1 = x1 - x2;
-        const dx2 = x3 - x2;
-        const dx3 = x0 - x1 + x2 - x3;
-        const dy1 = y1 - y2;
-        const dy2 = y3 - y2;
-        const dy3 = y0 - y1 + y2 - y3;
-
-        const det = dx1 * dy2 - dx2 * dy1;
-        let g = 0;
-        let h = 0;
-        if (Math.abs(det) > 1e-8) {
-          g = (dx3 * dy2 - dx2 * dy3) / det;
-          h = (dx1 * dy3 - dx3 * dy1) / det;
+      function solveHomography(dstPts, srcPts) {
+        const A = [];
+        const b = [];
+        for (let i = 0; i < 4; i++) {
+          const u = dstPts[i].x, v = dstPts[i].y;
+          const x = srcPts[i].x, y = srcPts[i].y;
+          A.push([u, v, 1, 0, 0, 0, -u * x, -v * x]);
+          b.push(x);
+          A.push([0, 0, 0, u, v, 1, -u * y, -v * y]);
+          b.push(y);
         }
 
-        const a = x1 - x0 + g * x1;
-        const b = x3 - x0 + h * x3;
-        const c = x0;
-        const d = y1 - y0 + g * y1;
-        const e = y3 - y0 + h * y3;
-        const f = y0;
+        const n = 8;
+        for (let col = 0; col < n; col++) {
+          let pivot = col;
+          for (let row = col + 1; row < n; row++) {
+            if (Math.abs(A[row][col]) > Math.abs(A[pivot][col])) pivot = row;
+          }
+          if (Math.abs(A[pivot][col]) < 1e-10) return null;
+          [A[col], A[pivot]] = [A[pivot], A[col]];
+          [b[col], b[pivot]] = [b[pivot], b[col]];
 
-        return { a, b, c, d, e, f, g, h };
+          const div = A[col][col];
+          for (let j = col; j < n; j++) A[col][j] /= div;
+          b[col] /= div;
+
+          for (let row = 0; row < n; row++) {
+            if (row === col) continue;
+            const f = A[row][col];
+            for (let j = col; j < n; j++) A[row][j] -= f * A[col][j];
+            b[row] -= f * b[col];
+          }
+        }
+        return b;
       }
 
       /**
-       * Crops and perspective-straightens the selected 4-corner document area into state.croppedCanvas
-       * using crisp bilinear sampling while preserving 100% original colors and brightness.
+       * Straightens and perspective-crops the 4 selected document corners into a clean rectangle,
+       * preserving 100% original photo colors and brightness (zero filters).
        */
-      function rebuildCroppedDocument() {
+      function ensureCroppedCanvas() {
         if (!state.sourceImage) return;
-        if (state.rotatedDirty) rebuildRotatedBase();
+        ensureRotatedCanvas();
+        if (!state.croppedDirty && state.croppedCanvas.width > 0) return;
 
-        const rCanvas = state.rotatedCanvas;
-        const srcW = rCanvas.width;
-        const srcH = rCanvas.height;
-        const cCanvas = state.croppedCanvas;
+        const src = state.rotatedCanvas;
+        const sw = src.width;
+        const sh = src.height;
+        const corners = orderQuadCorners(state.cropCorners);
 
-        if (isFullFrameCorners(state.cropCorners)) {
-          cCanvas.width = srcW;
-          cCanvas.height = srcH;
-          const cCtx = cCanvas.getContext('2d');
-          cCtx.clearRect(0, 0, srcW, srcH);
-          cCtx.drawImage(rCanvas, 0, 0);
+        // Fast path if Full Photo is selected
+        const isFullPhoto =
+          corners[0].x <= 0.005 && corners[0].y <= 0.005 &&
+          corners[1].x >= 0.995 && corners[1].y <= 0.005 &&
+          corners[2].x >= 0.995 && corners[2].y >= 0.995 &&
+          corners[3].x <= 0.005 && corners[3].y >= 0.995;
+
+        if (isFullPhoto) {
+          state.croppedCanvas.width = sw;
+          state.croppedCanvas.height = sh;
+          state.croppedCanvas.getContext('2d').drawImage(src, 0, 0);
           state.croppedDirty = false;
           return;
         }
 
-        const ptsPx = state.cropCorners.map(p => ({ x: p.x * srcW, y: p.y * srcH }));
-        const dist = (p, q) => Math.hypot(q.x - p.x, q.y - p.y);
+        const srcPts = corners.map((p) => ({ x: p.x * sw, y: p.y * sh }));
+        const topW = Math.hypot(srcPts[1].x - srcPts[0].x, srcPts[1].y - srcPts[0].y);
+        const botW = Math.hypot(srcPts[2].x - srcPts[3].x, srcPts[2].y - srcPts[3].y);
+        const leftH = Math.hypot(srcPts[3].x - srcPts[0].x, srcPts[3].y - srcPts[0].y);
+        const rightH = Math.hypot(srcPts[2].x - srcPts[1].x, srcPts[2].y - srcPts[1].y);
 
-        const topW = dist(ptsPx[0], ptsPx[1]);
-        const botW = dist(ptsPx[3], ptsPx[2]);
-        const leftH = dist(ptsPx[0], ptsPx[3]);
-        const rightH = dist(ptsPx[1], ptsPx[2]);
-
-        let outW = Math.max(200, Math.round(Math.max(topW, botW)));
-        let outH = Math.max(200, Math.round(Math.max(leftH, rightH)));
-
+        let outW = Math.max(120, Math.round(Math.max(topW, botW)));
+        let outH = Math.max(120, Math.round(Math.max(leftH, rightH)));
         const maxOut = 1600;
         if (Math.max(outW, outH) > maxOut) {
           const s = maxOut / Math.max(outW, outH);
@@ -1974,133 +1581,173 @@
           outH = Math.round(outH * s);
         }
 
-        cCanvas.width = outW;
-        cCanvas.height = outH;
+        const dstPts = [
+          { x: 0, y: 0 },
+          { x: outW - 1, y: 0 },
+          { x: outW - 1, y: outH - 1 },
+          { x: 0, y: outH - 1 }
+        ];
 
-        const rCtx = rCanvas.getContext('2d', { willReadFrequently: true });
-        const cCtx = cCanvas.getContext('2d');
-        const srcImgData = rCtx.getImageData(0, 0, srcW, srcH);
-        const srcData = srcImgData.data;
-        const dstImgData = cCtx.createImageData(outW, outH);
-        const dstData = dstImgData.data;
+        const H = solveHomography(dstPts, srcPts);
+        state.croppedCanvas.width = outW;
+        state.croppedCanvas.height = outH;
+        const cctx = state.croppedCanvas.getContext('2d');
 
-        const H = computeUnitSquareToQuadHomography(ptsPx);
-        const invW = outW > 1 ? 1 / (outW - 1) : 0;
-        const invH = outH > 1 ? 1 / (outH - 1) : 0;
-        const maxSrcX = srcW - 1;
-        const maxSrcY = srcH - 1;
+        if (!H) {
+          cctx.drawImage(src, 0, 0, outW, outH);
+          state.croppedDirty = false;
+          return;
+        }
 
-        for (let y = 0; y < outH; y++) {
-          const v = y * invH;
-          const bv_c = H.b * v + H.c;
-          const ev_f = H.e * v + H.f;
-          const hv_1 = H.h * v + 1;
-          const rowOffset = y * outW * 4;
+        const srcData = src.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, sw, sh).data;
+        const dstImg = cctx.createImageData(outW, outH);
+        const dstData = dstImg.data;
+        const [h0, h1, h2, h3, h4, h5, h6, h7] = H;
 
-          for (let x = 0; x < outW; x++) {
-            const u = x * invW;
-            const denom = H.g * u + hv_1;
-            const sx = (H.a * u + bv_c) / denom;
-            const sy = (H.d * u + ev_f) / denom;
+        // Bilinear inverse perspective warp (zero color alteration)
+        for (let v = 0; v < outH; v++) {
+          const rowNumX = h1 * v + h2;
+          const rowNumY = h4 * v + h5;
+          const rowDen = h7 * v + 1;
+          let outIdx = v * outW * 4;
 
-            const cx = sx < 0 ? 0 : sx > maxSrcX ? maxSrcX : sx;
-            const cy = sy < 0 ? 0 : sy > maxSrcY ? maxSrcY : sy;
+          for (let u = 0; u < outW; u++) {
+            const denom = h6 * u + rowDen;
+            const sx = (h0 * u + rowNumX) / denom;
+            const sy = (h3 * u + rowNumY) / denom;
 
-            const x0 = cx | 0;
-            const y0 = cy | 0;
-            const x1 = x0 < maxSrcX ? x0 + 1 : maxSrcX;
-            const y1 = y0 < maxSrcY ? y0 + 1 : maxSrcY;
-            const fx = cx - x0;
-            const fy = cy - y0;
-            const w00 = (1 - fx) * (1 - fy);
-            const w10 = fx * (1 - fy);
-            const w01 = (1 - fx) * fy;
-            const w11 = fx * fy;
+            const x0 = sx | 0;
+            const y0 = sy | 0;
+            if (x0 >= 0 && x0 < sw - 1 && y0 >= 0 && y0 < sh - 1) {
+              const fx = sx - x0;
+              const fy = sy - y0;
+              const ifx = 1 - fx;
+              const ify = 1 - fy;
 
-            const i00 = (y0 * srcW + x0) * 4;
-            const i10 = (y0 * srcW + x1) * 4;
-            const i01 = (y1 * srcW + x0) * 4;
-            const i11 = (y1 * srcW + x1) * 4;
+              const i00 = (y0 * sw + x0) * 4;
+              const i10 = i00 + 4;
+              const i01 = i00 + sw * 4;
+              const i11 = i01 + 4;
 
-            const dstIdx = rowOffset + x * 4;
-            dstData[dstIdx]     = srcData[i00]     * w00 + srcData[i10]     * w10 + srcData[i01]     * w01 + srcData[i11]     * w11;
-            dstData[dstIdx + 1] = srcData[i00 + 1] * w00 + srcData[i10 + 1] * w10 + srcData[i01 + 1] * w01 + srcData[i11 + 1] * w11;
-            dstData[dstIdx + 2] = srcData[i00 + 2] * w00 + srcData[i10 + 2] * w10 + srcData[i01 + 2] * w01 + srcData[i11 + 2] * w11;
-            dstData[dstIdx + 3] = 255;
+              const w00 = ifx * ify;
+              const w10 = fx * ify;
+              const w01 = ifx * fy;
+              const w11 = fx * fy;
+
+              dstData[outIdx]     = srcData[i00] * w00 + srcData[i10] * w10 + srcData[i01] * w01 + srcData[i11] * w11;
+              dstData[outIdx + 1] = srcData[i00 + 1] * w00 + srcData[i10 + 1] * w10 + srcData[i01 + 1] * w01 + srcData[i11 + 1] * w11;
+              dstData[outIdx + 2] = srcData[i00 + 2] * w00 + srcData[i10 + 2] * w10 + srcData[i01 + 2] * w01 + srcData[i11 + 2] * w11;
+              dstData[outIdx + 3] = 255;
+            } else {
+              const cx = Math.max(0, Math.min(sw - 1, Math.round(sx)));
+              const cy = Math.max(0, Math.min(sh - 1, Math.round(sy)));
+              const ii = (cy * sw + cx) * 4;
+              dstData[outIdx]     = srcData[ii];
+              dstData[outIdx + 1] = srcData[ii + 1];
+              dstData[outIdx + 2] = srcData[ii + 2];
+              dstData[outIdx + 3] = 255;
+            }
+            outIdx += 4;
           }
         }
 
-        cCtx.putImageData(dstImgData, 0, 0);
+        cctx.putImageData(dstImg, 0, 0);
         state.croppedDirty = false;
       }
 
       /**
-       * Renders the interactive canvas:
-       * - In 'crop' mode: shows full original photo with adjustable 4-corner document border overlay.
-       * - In 'stamp' mode: shows the perspective-cropped original photo + draggable KG calculation stamp.
+       * Draws the KG calculation stamp cleanly onto a canvas context at the chosen position.
        */
-      function renderReceiptCanvas() {
-        const hasImg = Boolean(state.sourceImage);
-        els.autoDetectEdgesBtn.disabled = !hasImg;
-        els.rotateBtn.disabled = !hasImg;
-        els.applyCropBtn.disabled = !hasImg;
-        els.fullPhotoBorderBtn.disabled = !hasImg;
-        els.resetBorderBtn.disabled = !hasImg;
-
-        if (!hasImg) {
-          els.receiptCanvas.classList.add('hidden');
-          els.canvasEmptyState.classList.remove('hidden');
+      function drawStampOnContext(targetCtx, w, h, showDragHint) {
+        if (!state.stampEnabled || !state.calc.valid || state.calc.lines.length === 0) {
+          state.lastStampRect = null;
           return;
         }
 
-        els.canvasEmptyState.classList.add('hidden');
-        els.receiptCanvas.classList.remove('hidden');
+        const baseFont = Math.max(16, Math.round(Math.min(w, h) * 0.032 * state.stampScale));
+        const subFont = Math.max(13, Math.round(baseFont * 0.82));
+        const padX = Math.round(baseFont * 0.65);
+        const padY = Math.round(baseFont * 0.45);
+        const lineGap = Math.round(baseFont * 0.28);
 
-        if (state.rotatedDirty) {
-          rebuildRotatedBase();
+        const lines = state.calc.lines;
+        let maxTextW = 0;
+        let totalTextH = 0;
+
+        lines.forEach((line, idx) => {
+          const isMain = idx === lines.length - 1;
+          const sz = isMain ? baseFont : subFont;
+          targetCtx.font = `800 ${sz}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+          const m = targetCtx.measureText(line);
+          if (m.width > maxTextW) maxTextW = m.width;
+          totalTextH += sz + (idx < lines.length - 1 ? lineGap : 0);
+        });
+
+        const boxW = maxTextW + padX * 2;
+        const boxH = totalTextH + padY * 2;
+
+        // Clamp box strictly inside receipt canvas bounds
+        let boxX = state.stampX * w - boxW / 2;
+        let boxY = state.stampY * h - boxH / 2;
+        boxX = Math.max(8, Math.min(w - boxW - 8, boxX));
+        boxY = Math.max(8, Math.min(h - boxH - 8, boxY));
+
+        targetCtx.save();
+
+        if (state.stampBackdrop) {
+          targetCtx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+          targetCtx.strokeStyle = state.stampColor;
+          targetCtx.lineWidth = Math.max(2, Math.round(baseFont * 0.1));
+          targetCtx.beginPath();
+          const r = Math.round(baseFont * 0.35);
+          if (typeof targetCtx.roundRect === 'function') {
+            targetCtx.roundRect(boxX, boxY, boxW, boxH, r);
+          } else {
+            targetCtx.rect(boxX, boxY, boxW, boxH);
+          }
+          targetCtx.fill();
+          targetCtx.stroke();
         }
 
-        if (state.editorMode === 'crop') {
-          const rCanvas = state.rotatedCanvas;
-          if (els.receiptCanvas.width !== rCanvas.width || els.receiptCanvas.height !== rCanvas.height) {
-            els.receiptCanvas.width = rCanvas.width;
-            els.receiptCanvas.height = rCanvas.height;
-          }
-          ctx.clearRect(0, 0, rCanvas.width, rCanvas.height);
-          ctx.drawImage(rCanvas, 0, 0);
-          drawCropOverlay(ctx, rCanvas.width, rCanvas.height);
-          state.lastStampRect = null;
-        } else {
-          if (state.croppedDirty) {
-            rebuildCroppedDocument();
-          }
-          const cCanvas = state.croppedCanvas;
-          if (els.receiptCanvas.width !== cCanvas.width || els.receiptCanvas.height !== cCanvas.height) {
-            els.receiptCanvas.width = cCanvas.width;
-            els.receiptCanvas.height = cCanvas.height;
-          }
-          ctx.clearRect(0, 0, cCanvas.width, cCanvas.height);
-          ctx.drawImage(cCanvas, 0, 0);
-          state.lastStampRect = null;
+        targetCtx.fillStyle = state.stampColor;
+        targetCtx.textAlign = 'center';
+        targetCtx.textBaseline = 'top';
 
-          if (state.stampEnabled && state.calc.valid && state.calc.lines.length > 0) {
-            drawStampOverlay(ctx, cCanvas.width, cCanvas.height);
-          }
+        let cursorY = boxY + padY;
+        lines.forEach((line, idx) => {
+          const isMain = idx === lines.length - 1;
+          const sz = isMain ? baseFont : subFont;
+          targetCtx.font = `800 ${sz}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+          targetCtx.fillText(line, boxX + boxW / 2, cursorY);
+          cursorY += sz + lineGap;
+        });
+
+        if (showDragHint) {
+          // Subtle dashed guide on interactive preview only (never baked into exported JPG)
+          targetCtx.strokeStyle = 'rgba(245, 158, 11, 0.85)';
+          targetCtx.lineWidth = Math.max(2, Math.round(w * 0.003));
+          targetCtx.setLineDash([8, 6]);
+          targetCtx.strokeRect(boxX - 4, boxY - 4, boxW + 8, boxH + 8);
+          targetCtx.setLineDash([]);
+        }
+
+        targetCtx.restore();
+
+        if (showDragHint) {
+          state.lastStampRect = { x: boxX, y: boxY, w: boxW, h: boxH };
         }
       }
 
       /**
-       * Draws the adjustable 4-corner document border selector, darkened outside mask,
-       * alignment grid, corner/edge handles, and a precision zoom loupe while dragging.
+       * Draws the interactive 4-corner document border overlay and 2.2x finger-offset zoom loupe.
        */
-      function drawCropOverlay(targetCtx, w, h) {
-        const pts = state.cropCorners.map(p => ({ x: p.x * w, y: p.y * h }));
-        const unit = Math.max(1, Math.min(w, h) / 600);
+      function drawCropOverlayOnContext(targetCtx, w, h) {
+        const pts = state.cropCorners.map((p) => ({ x: p.x * w, y: p.y * h }));
 
         targetCtx.save();
 
-        // 1. Dim everything outside the selected document quadrilateral
-        targetCtx.fillStyle = 'rgba(15, 23, 42, 0.48)';
+        // Darken outside of document polygon using even-odd fill rule
+        targetCtx.fillStyle = 'rgba(15, 23, 42, 0.52)';
         targetCtx.beginPath();
         targetCtx.rect(0, 0, w, h);
         targetCtx.moveTo(pts[0].x, pts[0].y);
@@ -2110,27 +1757,10 @@
         targetCtx.closePath();
         targetCtx.fill('evenodd');
 
-        // 2. Subtle 3x3 document alignment grid inside the border
-        targetCtx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
-        targetCtx.lineWidth = Math.max(1, 1.5 * unit);
-        const lerp = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
-        for (const t of [1 / 3, 2 / 3]) {
-          const topP = lerp(pts[0], pts[1], t);
-          const botP = lerp(pts[3], pts[2], t);
-          const leftP = lerp(pts[0], pts[3], t);
-          const rightP = lerp(pts[1], pts[2], t);
-          targetCtx.beginPath();
-          targetCtx.moveTo(topP.x, topP.y);
-          targetCtx.lineTo(botP.x, botP.y);
-          targetCtx.moveTo(leftP.x, leftP.y);
-          targetCtx.lineTo(rightP.x, rightP.y);
-          targetCtx.stroke();
-        }
-
-        // 3. Crisp bright document border outline
+        // Crisp amber border outline
+        const lineW = Math.max(3, Math.round(Math.min(w, h) * 0.005));
         targetCtx.strokeStyle = '#fbbf24';
-        targetCtx.lineWidth = Math.max(3, 4.5 * unit);
-        targetCtx.lineJoin = 'round';
+        targetCtx.lineWidth = lineW;
         targetCtx.beginPath();
         targetCtx.moveTo(pts[0].x, pts[0].y);
         targetCtx.lineTo(pts[1].x, pts[1].y);
@@ -2139,89 +1769,78 @@
         targetCtx.closePath();
         targetCtx.stroke();
 
-        // 4. Edge midpoint pill handles
-        const edgeRadius = Math.max(9, 12 * unit);
+        // Draw 4 edge midpoint pills
+        const edgeRadius = Math.max(10, Math.round(Math.min(w, h) * 0.015));
         for (let i = 0; i < 4; i++) {
           const a = pts[i];
           const b = pts[(i + 1) % 4];
           const mx = (a.x + b.x) / 2;
           const my = (a.y + b.y) / 2;
-          const isActiveEdge = state.dragTarget && state.dragTarget.type === 'edge' && state.dragTarget.index === i;
-
-          targetCtx.beginPath();
-          targetCtx.arc(mx, my, isActiveEdge ? edgeRadius * 1.25 : edgeRadius, 0, Math.PI * 2);
-          targetCtx.fillStyle = isActiveEdge ? '#fbbf24' : 'rgba(255, 255, 255, 0.92)';
-          targetCtx.fill();
-          targetCtx.lineWidth = Math.max(2, 3 * unit);
-          targetCtx.strokeStyle = '#0f172a';
-          targetCtx.stroke();
-        }
-
-        // 5. Large finger-friendly 4 corner handles
-        const cornerRadius = Math.max(16, 22 * unit);
-        for (let i = 0; i < 4; i++) {
-          const p = pts[i];
-          const isActive = state.dragTarget && state.dragTarget.type === 'corner' && state.dragTarget.index === i;
-
-          targetCtx.beginPath();
-          targetCtx.arc(p.x, p.y, isActive ? cornerRadius * 1.2 : cornerRadius, 0, Math.PI * 2);
-          targetCtx.fillStyle = isActive ? '#f59e0b' : 'rgba(15, 23, 42, 0.82)';
-          targetCtx.fill();
-          targetCtx.lineWidth = Math.max(3, 4.5 * unit);
-          targetCtx.strokeStyle = '#fbbf24';
-          targetCtx.stroke();
-
-          targetCtx.beginPath();
-          targetCtx.arc(p.x, p.y, Math.max(3, 4.5 * unit), 0, Math.PI * 2);
           targetCtx.fillStyle = '#ffffff';
+          targetCtx.strokeStyle = '#f59e0b';
+          targetCtx.lineWidth = Math.max(2, lineW * 0.7);
+          targetCtx.beginPath();
+          targetCtx.arc(mx, my, edgeRadius * 0.72, 0, Math.PI * 2);
           targetCtx.fill();
+          targetCtx.stroke();
         }
 
-        // 6. Precision Zoom Magnifier Loupe while dragging a corner
+        // Draw 4 large corner grab handles
+        const handleRadius = Math.max(16, Math.round(Math.min(w, h) * 0.025));
+        pts.forEach((p, idx) => {
+          const isActive = state.dragTarget && state.dragTarget.type === 'corner' && state.dragTarget.index === idx;
+          targetCtx.fillStyle = isActive ? '#fbbf24' : '#0f172a';
+          targetCtx.strokeStyle = '#fbbf24';
+          targetCtx.lineWidth = Math.max(3, lineW);
+          targetCtx.beginPath();
+          targetCtx.arc(p.x, p.y, isActive ? handleRadius * 1.18 : handleRadius, 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.stroke();
+
+          // Inner white crosshair dot
+          targetCtx.fillStyle = '#ffffff';
+          targetCtx.beginPath();
+          targetCtx.arc(p.x, p.y, handleRadius * 0.3, 0, Math.PI * 2);
+          targetCtx.fill();
+        });
+
+        // Precision 2.2x zoom loupe while dragging a corner
         if (state.dragTarget && state.dragTarget.type === 'corner') {
-          const activeCorner = pts[state.dragTarget.index];
-          const loupeR = Math.max(60, Math.min(w, h) * 0.13);
+          const p = pts[state.dragTarget.index];
+          const loupeR = Math.max(58, Math.round(Math.min(w, h) * 0.13));
+          const offsetY = p.y > loupeR * 2.4 ? -loupeR * 1.7 : loupeR * 1.7;
+          const lx = Math.max(loupeR + 12, Math.min(w - loupeR - 12, p.x));
+          const ly = Math.max(loupeR + 12, Math.min(h - loupeR - 12, p.y + offsetY));
           const zoom = 2.2;
-          let lx = activeCorner.x;
-          let ly = activeCorner.y - loupeR * 1.75;
-          if (ly < loupeR + 12) ly = activeCorner.y + loupeR * 1.75;
-          lx = Math.max(loupeR + 12, Math.min(w - loupeR - 12, lx));
-          ly = Math.max(loupeR + 12, Math.min(h - loupeR - 12, ly));
+          const srcSize = (loupeR * 2) / zoom;
 
           targetCtx.save();
           targetCtx.beginPath();
           targetCtx.arc(lx, ly, loupeR, 0, Math.PI * 2);
+          targetCtx.closePath();
           targetCtx.clip();
 
           targetCtx.fillStyle = '#0f172a';
           targetCtx.fillRect(lx - loupeR, ly - loupeR, loupeR * 2, loupeR * 2);
-          const srcSize = (loupeR * 2) / zoom;
           targetCtx.drawImage(
             state.rotatedCanvas,
-            activeCorner.x - srcSize / 2,
-            activeCorner.y - srcSize / 2,
-            srcSize,
-            srcSize,
-            lx - loupeR,
-            ly - loupeR,
-            loupeR * 2,
-            loupeR * 2
+            p.x - srcSize / 2, p.y - srcSize / 2, srcSize, srcSize,
+            lx - loupeR, ly - loupeR, loupeR * 2, loupeR * 2
           );
 
+          // Loupe center crosshair
           targetCtx.strokeStyle = '#fbbf24';
-          targetCtx.lineWidth = Math.max(2, 2.5 * unit);
+          targetCtx.lineWidth = 2;
           targetCtx.beginPath();
-          targetCtx.moveTo(lx - 18 * unit, ly);
-          targetCtx.lineTo(lx + 18 * unit, ly);
-          targetCtx.moveTo(lx, ly - 18 * unit);
-          targetCtx.lineTo(lx, ly + 18 * unit);
+          targetCtx.moveTo(lx - 14, ly); targetCtx.lineTo(lx + 14, ly);
+          targetCtx.moveTo(lx, ly - 14); targetCtx.lineTo(lx, ly + 14);
           targetCtx.stroke();
           targetCtx.restore();
 
+          targetCtx.strokeStyle = '#fbbf24';
+          targetCtx.lineWidth = Math.max(4, lineW * 1.2);
           targetCtx.beginPath();
           targetCtx.arc(lx, ly, loupeR, 0, Math.PI * 2);
-          targetCtx.lineWidth = Math.max(3.5, 5 * unit);
-          targetCtx.strokeStyle = '#fbbf24';
           targetCtx.stroke();
         }
 
@@ -2229,71 +1848,81 @@
       }
 
       /**
-       * Draws the KG calculation box neatly onto the canvas at (state.stampX, state.stampY).
+       * Main canvas redraw routine (renders either Adjust Borders or Stamp & Preview mode).
        */
-      function drawStampOverlay(targetCtx, canvasW, canvasH, updateHitBox = true) {
-        const lines = state.calc.lines;
-        const baseFontSize = Math.max(18, Math.round(canvasW * 0.028 * state.stampScale));
-        const lineHeight = Math.round(baseFontSize * 1.32);
-        const padX = Math.round(baseFontSize * 0.65);
-        const padY = Math.round(baseFontSize * 0.5);
+      function renderReceiptCanvas() {
+        const hasImg = Boolean(state.sourceImage);
+        els.canvasEmptyState.classList.toggle('hidden', hasImg);
+        els.receiptCanvas.classList.toggle('hidden', !hasImg);
+        els.autoDetectEdgesBtn.disabled = !hasImg;
+        els.rotateBtn.disabled = !hasImg;
+        els.applyCropBtn.disabled = !hasImg;
+        els.fullPhotoBorderBtn.disabled = !hasImg;
+        els.resetBorderBtn.disabled = !hasImg;
 
-        targetCtx.save();
-        targetCtx.font = `700 ${baseFontSize}px ui-monospace, SFMono-Regular, Menlo, Monaco, monospace`;
+        if (!hasImg) return;
 
-        let maxTextW = 0;
-        for (const line of lines) {
-          const w = targetCtx.measureText(line).width;
-          if (w > maxTextW) maxTextW = w;
-        }
-
-        const boxW = maxTextW + padX * 2;
-        const boxH = lines.length * lineHeight + padY * 2;
-
-        const halfW = boxW / 2;
-        const halfH = boxH / 2;
-        const margin = Math.max(8, Math.round(canvasW * 0.01));
-
-        let cx = state.stampX * canvasW;
-        let cy = state.stampY * canvasH;
-        cx = Math.max(halfW + margin, Math.min(canvasW - halfW - margin, cx));
-        cy = Math.max(halfH + margin, Math.min(canvasH - halfH - margin, cy));
-
-        const x = Math.round(cx - halfW);
-        const y = Math.round(cy - halfH);
-        const radius = Math.round(baseFontSize * 0.35);
-
-        if (state.stampBackdrop) {
-          targetCtx.fillStyle = 'rgba(255, 255, 255, 0.94)';
-          drawRoundedRectPath(targetCtx, x, y, boxW, boxH, radius);
-          targetCtx.fill();
-
-          targetCtx.strokeStyle = state.stampColor;
-          targetCtx.lineWidth = Math.max(2, Math.round(baseFontSize * 0.09));
-          drawRoundedRectPath(targetCtx, x, y, boxW, boxH, radius);
-          targetCtx.stroke();
-        }
-
-        targetCtx.fillStyle = state.stampColor;
-        targetCtx.textBaseline = 'top';
-        targetCtx.textAlign = 'left';
-
-        for (let i = 0; i < lines.length; i++) {
-          const tx = x + padX;
-          const ty = y + padY + i * lineHeight + Math.round((lineHeight - baseFontSize) * 0.2);
-          targetCtx.fillText(lines[i], tx, ty);
-        }
-
-        targetCtx.restore();
-
-        if (updateHitBox) {
-          state.lastStampRect = { x, y, w: boxW, h: boxH, cx, cy };
+        if (state.editorMode === 'crop') {
+          ensureRotatedCanvas();
+          const w = state.rotatedCanvas.width;
+          const h = state.rotatedCanvas.height;
+          if (els.receiptCanvas.width !== w || els.receiptCanvas.height !== h) {
+            els.receiptCanvas.width = w;
+            els.receiptCanvas.height = h;
+          }
+          ctx.clearRect(0, 0, w, h);
+          ctx.drawImage(state.rotatedCanvas, 0, 0);
+          drawCropOverlayOnContext(ctx, w, h);
+        } else {
+          ensureCroppedCanvas();
+          const w = state.croppedCanvas.width;
+          const h = state.croppedCanvas.height;
+          if (els.receiptCanvas.width !== w || els.receiptCanvas.height !== h) {
+            els.receiptCanvas.width = w;
+            els.receiptCanvas.height = h;
+          }
+          ctx.clearRect(0, 0, w, h);
+          ctx.drawImage(state.croppedCanvas, 0, 0);
+          drawStampOnContext(ctx, w, h, true);
         }
       }
 
       /**
-       * Handles pointer down for either 4-corner border adjustment ('crop' mode)
-       * or KG stamp placement/dragging ('stamp' mode).
+       * Builds the clean final JPG canvas (always perspective-cropped original photo + KG stamp,
+       * never including dashed selection borders or corner handles).
+       */
+      function buildFinalExportCanvas() {
+        if (!state.sourceImage) {
+          throw new Error('Please capture or upload a receipt photo first.');
+        }
+        ensureCroppedCanvas();
+        const out = document.createElement('canvas');
+        out.width = state.croppedCanvas.width;
+        out.height = state.croppedCanvas.height;
+        const octx = out.getContext('2d');
+        octx.drawImage(state.croppedCanvas, 0, 0);
+        drawStampOnContext(octx, out.width, out.height, false);
+        return out;
+      }
+
+      /**
+       * Converts client mouse/touch coordinates to canvas pixel coordinates.
+       */
+      function getCanvasPoint(clientX, clientY) {
+        const rect = els.receiptCanvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return { x: 0, y: 0, nx: 0, ny: 0 };
+        const x = ((clientX - rect.left) / rect.width) * els.receiptCanvas.width;
+        const y = ((clientY - rect.top) / rect.height) * els.receiptCanvas.height;
+        return {
+          x,
+          y,
+          nx: Math.max(0, Math.min(1, x / els.receiptCanvas.width)),
+          ny: Math.max(0, Math.min(1, y / els.receiptCanvas.height))
+        };
+      }
+
+      /**
+       * Handles pointer down on canvas for dragging corners, edges, or KG stamp (plus tap-to-place).
        */
       function onCanvasPointerDown(clientX, clientY) {
         if (!state.sourceImage) return;
@@ -2302,452 +1931,159 @@
         const h = els.receiptCanvas.height;
 
         if (state.editorMode === 'crop') {
-          const pts = state.cropCorners.map(p => ({ x: p.x * w, y: p.y * h }));
-          const hitRadius = Math.max(44, Math.min(w, h) * 0.085);
-
-          let bestCorner = -1;
+          const hitRadius = Math.max(36, Math.min(w, h) * 0.085);
+          // 1. Check 4 corners first
+          let bestIdx = -1;
           let bestDist = hitRadius;
-          for (let i = 0; i < 4; i++) {
-            const d = Math.hypot(pt.x - pts[i].x, pt.y - pts[i].y);
+          state.cropCorners.forEach((c, idx) => {
+            const d = Math.hypot(c.x * w - pt.x, c.y * h - pt.y);
             if (d < bestDist) {
               bestDist = d;
-              bestCorner = i;
+              bestIdx = idx;
             }
-          }
-
-          if (bestCorner !== -1) {
-            state.dragTarget = { type: 'corner', index: bestCorner };
-            state.activePointerPx = pt;
+          });
+          if (bestIdx !== -1) {
+            state.dragTarget = { type: 'corner', index: bestIdx };
+            state.userAdjustedBorders = true;
             renderReceiptCanvas();
             return;
           }
 
+          // 2. Check 4 edge midpoints
           let bestEdge = -1;
           let bestEdgeDist = hitRadius;
           for (let i = 0; i < 4; i++) {
-            const a = pts[i];
-            const b = pts[(i + 1) % 4];
-            const mx = (a.x + b.x) / 2;
-            const my = (a.y + b.y) / 2;
-            const d = Math.hypot(pt.x - mx, pt.y - my);
+            const a = state.cropCorners[i];
+            const b = state.cropCorners[(i + 1) % 4];
+            const mx = ((a.x + b.x) / 2) * w;
+            const my = ((a.y + b.y) / 2) * h;
+            const d = Math.hypot(mx - pt.x, my - pt.y);
             if (d < bestEdgeDist) {
               bestEdgeDist = d;
               bestEdge = i;
             }
           }
-
           if (bestEdge !== -1) {
             state.dragTarget = {
               type: 'edge',
               index: bestEdge,
-              startPt: pt,
-              startCorners: cloneCorners(state.cropCorners)
+              startNx: pt.nx,
+              startNy: pt.ny,
+              origA: { ...state.cropCorners[bestEdge] },
+              origB: { ...state.cropCorners[(bestEdge + 1) % 4] }
             };
+            state.userAdjustedBorders = true;
+            return;
+          }
+        } else if (state.stampEnabled && state.calc.valid) {
+          // Stamp mode: drag existing box or tap any open space to move stamp immediately
+          const r = state.lastStampRect;
+          if (r && pt.x >= r.x - 16 && pt.x <= r.x + r.w + 16 && pt.y >= r.y - 16 && pt.y <= r.y + r.h + 16) {
+            state.dragTarget = {
+              type: 'stamp',
+              offsetX: state.stampX - pt.nx,
+              offsetY: state.stampY - pt.ny
+            };
+          } else {
+            state.stampX = Math.max(0.05, Math.min(0.95, pt.nx));
+            state.stampY = Math.max(0.05, Math.min(0.95, pt.ny));
+            state.dragTarget = { type: 'stamp', offsetX: 0, offsetY: 0 };
             renderReceiptCanvas();
           }
-          return;
-        }
-
-        if (!state.stampEnabled || !state.calc.valid) return;
-        const r = state.lastStampRect;
-
-        if (r && pt.x >= r.x - 16 && pt.x <= r.x + r.w + 16 && pt.y >= r.y - 16 && pt.y <= r.y + r.h + 16) {
-          state.dragTarget = {
-            type: 'stamp',
-            offsetX: pt.x - r.cx,
-            offsetY: pt.y - r.cy
-          };
-        } else {
-          state.dragTarget = { type: 'stamp', offsetX: 0, offsetY: 0 };
-          state.stampX = Math.max(0.05, Math.min(0.95, pt.x / w));
-          state.stampY = Math.max(0.05, Math.min(0.95, pt.y / h));
-          renderReceiptCanvas();
         }
       }
 
       /**
-       * Handles pointer move while dragging a border corner, border edge, or KG stamp.
+       * Handles smooth pointer movement for corner, edge, or stamp dragging.
        */
       function onCanvasPointerMove(clientX, clientY) {
         if (!state.dragTarget || !state.sourceImage) return;
         const pt = getCanvasPoint(clientX, clientY);
-        const w = els.receiptCanvas.width;
-        const h = els.receiptCanvas.height;
 
         if (state.dragTarget.type === 'corner') {
-          const idx = state.dragTarget.index;
-          const candidate = cloneCorners(state.cropCorners);
-          candidate[idx] = {
-            x: Math.max(0, Math.min(1, pt.x / w)),
-            y: Math.max(0, Math.min(1, pt.y / h))
+          state.cropCorners[state.dragTarget.index] = {
+            x: Math.max(0, Math.min(1, pt.nx)),
+            y: Math.max(0, Math.min(1, pt.ny))
           };
-          if (isValidConvexQuad(candidate, 0.08)) {
-            state.cropCorners = candidate;
-            state.croppedDirty = true;
-            state.userAdjustedBorders = true;
-          }
-          state.activePointerPx = pt;
+          state.croppedDirty = true;
           renderReceiptCanvas();
-          return;
-        }
-
-        if (state.dragTarget.type === 'edge') {
+        } else if (state.dragTarget.type === 'edge') {
+          const dx = pt.nx - state.dragTarget.startNx;
+          const dy = pt.ny - state.dragTarget.startNy;
           const idxA = state.dragTarget.index;
           const idxB = (idxA + 1) % 4;
-          const dx = (pt.x - state.dragTarget.startPt.x) / w;
-          const dy = (pt.y - state.dragTarget.startPt.y) / h;
-          const candidate = cloneCorners(state.dragTarget.startCorners);
-          candidate[idxA] = {
-            x: Math.max(0, Math.min(1, candidate[idxA].x + dx)),
-            y: Math.max(0, Math.min(1, candidate[idxA].y + dy))
+          state.cropCorners[idxA] = {
+            x: Math.max(0, Math.min(1, state.dragTarget.origA.x + dx)),
+            y: Math.max(0, Math.min(1, state.dragTarget.origA.y + dy))
           };
-          candidate[idxB] = {
-            x: Math.max(0, Math.min(1, candidate[idxB].x + dx)),
-            y: Math.max(0, Math.min(1, candidate[idxB].y + dy))
+          state.cropCorners[idxB] = {
+            x: Math.max(0, Math.min(1, state.dragTarget.origB.x + dx)),
+            y: Math.max(0, Math.min(1, state.dragTarget.origB.y + dy))
           };
-          if (isValidConvexQuad(candidate, 0.08)) {
-            state.cropCorners = candidate;
-            state.croppedDirty = true;
-            state.userAdjustedBorders = true;
-          }
+          state.croppedDirty = true;
           renderReceiptCanvas();
-          return;
-        }
-
-        if (state.dragTarget.type === 'stamp') {
-          const newCx = pt.x - state.dragTarget.offsetX;
-          const newCy = pt.y - state.dragTarget.offsetY;
-          state.stampX = Math.max(0.05, Math.min(0.95, newCx / w));
-          state.stampY = Math.max(0.05, Math.min(0.95, newCy / h));
+        } else if (state.dragTarget.type === 'stamp') {
+          state.stampX = Math.max(0.05, Math.min(0.95, pt.nx + state.dragTarget.offsetX));
+          state.stampY = Math.max(0.05, Math.min(0.95, pt.ny + state.dragTarget.offsetY));
           renderReceiptCanvas();
         }
       }
 
       /**
-       * Ends drag gesture and hides the precision zoom loupe.
+       * Finalizes drag interaction and hides zoom loupe.
        */
       function onCanvasPointerUp() {
         if (!state.dragTarget) return;
-        const wasCrop = state.dragTarget.type === 'corner' || state.dragTarget.type === 'edge';
+        const wasBorder = state.dragTarget.type === 'corner' || state.dragTarget.type === 'edge';
         state.dragTarget = null;
-        state.activePointerPx = null;
-        if (wasCrop) {
-          updateEdgeStatusPill('manual', 'Custom border set — tap Apply Crop to update preview');
+        if (wasBorder) {
+          state.croppedDirty = true;
+          updateEdgeStatusPill('manual', 'Custom border set — tap Apply Crop to view');
           renderReceiptCanvas();
         }
       }
 
-      // =========================================================================
-      // 6. GEMINI VISION AI EXTRACTION (HELIUM + AUTOMATIC FLASH FALLBACK)
-      // =========================================================================
-
       /**
-       * Prepares a resized base64 JPEG (max 1400px) from the loaded receipt image for fast AI upload.
+       * Creates a compressed JPEG base64 string (max 1500px) for fast Gemini Vision upload.
        */
-      function buildAiBase64FromImage(img) {
-        const maxSide = 1400;
-        const w = img.naturalWidth || img.width;
-        const h = img.naturalHeight || img.height;
-        const scale = Math.min(1, maxSide / Math.max(w, h));
-        const tmp = document.createElement('canvas');
-        tmp.width = Math.round(w * scale);
-        tmp.height = Math.round(h * scale);
-        const tctx = tmp.getContext('2d');
-        tctx.drawImage(img, 0, 0, tmp.width, tmp.height);
-        const dataUrl = tmp.toDataURL('image/jpeg', 0.85);
-        return dataUrl.split(',')[1];
+      function createCompressedBase64(img) {
+        const maxDim = 1500;
+        const natW = img.naturalWidth || img.width;
+        const natH = img.naturalHeight || img.height;
+        const scale = Math.min(1, maxDim / Math.max(natW, natH));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(natW * scale));
+        c.height = Math.max(1, Math.round(natH * scale));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        return c.toDataURL('image/jpeg', 0.85).split(',')[1];
       }
 
       /**
-       * Exponential backoff fetch helper (1s, 2s, 4s) for API resilience.
-       */
-      async function fetchWithRetry(url, options, maxRetries = 3) {
-        let lastErr = null;
-        for (let attempt = 0; attempt < maxRetries; attempt++) {
-          try {
-            const resp = await fetch(url, options);
-            if (resp.status === 429 || resp.status >= 500) {
-              if (attempt < maxRetries - 1) {
-                await new Promise(r => setTimeout(r, 1000 * Math.pow(2, attempt)));
-                continue;
-              }
-            }
-            return resp;
-          } catch (err) {
-            lastErr = err;
-            if (attempt < maxRetries - 1) {
-              await new Promise(r => setTimeout(r, 1000 * Math.pow(2, attempt)));
-            }
-          }
-        }
-        throw lastErr || new Error('Network request failed');
-      }
-
-      /**
-       * Calls Gemini Vision AI to extract Flight #, UTC Date, Volume, Unit, SG/Density,
-       * whether KG is already printed, ideal empty-space coordinate, and document corners.
-       */
-      async function analyzeReceiptWithGemini() {
-        if (!state.sourceBase64) return;
-
-        const primaryModel = AI_MODELS[settings.aiModel] ? settings.aiModel : 'gemini-helium';
-        const modelInfo = AI_MODELS[primaryModel];
-        const modelsToTry = [primaryModel, ...(modelInfo.fallbacks || [])];
-        const apiKey = (settings.apiKey || DEFAULT_GEMINI_API_KEY || '').trim();
-
-        els.scanningOverlay.classList.remove('hidden');
-        els.scanningModelLabel.textContent = `Reading Receipt with ${modelInfo.label}...`;
-        setAiBanner('loading', `Scanning with ${modelInfo.label}...`, 'Reading flight number, UTC date, uplift volume, SG & empty stamp area.');
-
-        const promptText = `You are an aviation fuel receipt extraction specialist for Gulf Air (ICAO: GFA, IATA: GF).
-Carefully inspect this international aircraft fuel receipt (any country, language, thermal print, or handwritten markings) and extract the exact fields in JSON.
-
-CRITICAL RULES:
-1. flightNumberDigits: Extract ONLY the numeric/alphanumeric flight number digits WITHOUT "GFA" or "GF" prefix, and ALWAYS PRESERVE leading zeros (e.g., "GF013" -> "013", "GFA 007" -> "007", "GF7078" -> "7078"). Return empty string if unreadable.
-2. dateUtcDDMMMYY: Extract the flight/fueling date in UTC formatted strictly as DDMMMYY in uppercase (e.g., "24DEC26", "12APR26"). If local time + timezone/offset is printed, convert to UTC date if it crosses midnight. Return empty string if not visible.
-3. airportCode: 3-letter IATA or 4-letter ICAO station code if visible (e.g., "BAH", "LHR", "BKK"), else "".
-4. hasKgPrinted: Boolean — true ONLY if the total fuel uplift weight in Kilograms (KG) is clearly printed or handwritten on the receipt; false if KG is missing or blank.
-5. printedKg: Numeric total uplift KG if printed, else null.
-6. volume: Numeric NET total fuel uplift volume (NOT meter start/end readings!). Convert European comma decimals properly (e.g., "17.393" liters = 17393). Return null if unreadable.
-7. volumeUnit: "L" for Liters/Litres/LTR or "USG" for US Gallons/GAL. Default to "L" if liters are shown alongside gallons.
-8. specificGravity: Numeric Specific Gravity / Density (e.g., 0.795 or 795 kg/m3 — prefer actual fueling density/SG over 15°C reference if both appear). Return null if unreadable.
-9. emptySpaceX & emptySpaceY: Normalized coordinates (0.15 to 0.85) inside the paper receipt itself of the cleanest, largest BLANK/EMPTY area where a 2-line KG calculation stamp can be written without covering any printed text, barcodes, or signatures.
-10. documentCorners: Detect the 4 outer corners of the paper receipt document in normalized full-image coordinates (0.0 to 1.0): top-left (tlX, tlY), top-right (trX, trY), bottom-right (brX, brY), bottom-left (blX, blY). If the receipt fills the whole photo, return near [0.02, 0.02] to [0.98, 0.98].`;
-
-        const payload = {
-          contents: [
-            {
-              role: 'user',
-              parts: [
-                { text: promptText },
-                {
-                  inlineData: {
-                    mimeType: 'image/jpeg',
-                    data: state.sourceBase64
-                  }
-                }
-              ]
-            }
-          ],
-          generationConfig: {
-            responseMimeType: 'application/json',
-            responseSchema: {
-              type: 'OBJECT',
-              properties: {
-                flightNumberDigits: { type: 'STRING' },
-                dateUtcDDMMMYY: { type: 'STRING' },
-                airportCode: { type: 'STRING' },
-                hasKgPrinted: { type: 'BOOLEAN' },
-                printedKg: { type: 'NUMBER', nullable: true },
-                volume: { type: 'NUMBER', nullable: true },
-                volumeUnit: { type: 'STRING', enum: ['L', 'USG'] },
-                specificGravity: { type: 'NUMBER', nullable: true },
-                emptySpaceX: { type: 'NUMBER' },
-                emptySpaceY: { type: 'NUMBER' },
-                documentCorners: {
-                  type: 'OBJECT',
-                  nullable: true,
-                  properties: {
-                    tlX: { type: 'NUMBER' }, tlY: { type: 'NUMBER' },
-                    trX: { type: 'NUMBER' }, trY: { type: 'NUMBER' },
-                    brX: { type: 'NUMBER' }, brY: { type: 'NUMBER' },
-                    blX: { type: 'NUMBER' }, blY: { type: 'NUMBER' }
-                  }
-                }
-              },
-              required: ['flightNumberDigits', 'dateUtcDDMMMYY', 'hasKgPrinted', 'volumeUnit', 'emptySpaceX', 'emptySpaceY']
-            }
-          }
-        };
-
-        let parsed = null;
-        let usedModel = null;
-        let lastErrorMsg = '';
-
-        try {
-          for (let i = 0; i < modelsToTry.length; i++) {
-            const candidateModel = modelsToTry[i];
-            const candidateLabel = (AI_MODELS[candidateModel] && AI_MODELS[candidateModel].label) || candidateModel;
-            const isLastModel = i === modelsToTry.length - 1;
-
-            if (i > 0) {
-              els.scanningModelLabel.textContent = `Switching to ${candidateLabel}...`;
-              setAiBanner('loading', `Using ${candidateLabel}...`, `${modelInfo.label} was unavailable — switched automatically.`);
-            }
-
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${candidateModel}:generateContent?key=${apiKey}`;
-            const response = await fetchWithRetry(
-              apiUrl,
-              {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-              },
-              isLastModel ? 3 : 1
-            );
-
-            if (!response.ok) {
-              const errText = await response.text().catch(() => '');
-              lastErrorMsg = `${candidateLabel} (${response.status}): ${errText.slice(0, 120)}`;
-              continue;
-            }
-
-            const result = await response.json();
-            const parts = result?.candidates?.[0]?.content?.parts || [];
-            const jsonPart = parts.find(p => typeof p.text === 'string' && !p.thought) || parts.find(p => typeof p.text === 'string');
-            const rawJsonText = jsonPart?.text;
-
-            if (!rawJsonText) {
-              lastErrorMsg = `${candidateLabel} returned an empty response.`;
-              continue;
-            }
-
-            parsed = JSON.parse(rawJsonText);
-            usedModel = candidateModel;
-            break;
-          }
-
-          if (!parsed) {
-            throw new Error(lastErrorMsg || 'Could not reach Gemini Vision API.');
-          }
-
-          applyAiExtractionResult(parsed, usedModel);
-        } catch (err) {
-          const needsKeyHint = !apiKey
-            ? 'If hosting on GitHub Pages, tap Settings (gear icon) to paste your Gemini API key — or enter the numbers manually below.'
-            : 'Please verify your API key in Settings or edit the fields manually below.';
-
-          setAiBanner('error', 'AI Scan Could Not Complete', `${needsKeyHint}`, true);
-          showToast('AI scan failed — you can still enter fields & stamp manually.', 'warning');
-        } finally {
-          els.scanningOverlay.classList.add('hidden');
-        }
-      }
-
-      /**
-       * Populates the UI with the extracted receipt values from Gemini.
-       */
-      function applyAiExtractionResult(data, usedModel) {
-        const usedLabel = (AI_MODELS[usedModel] && AI_MODELS[usedModel].label) || usedModel;
-
-        if (data.flightNumberDigits) {
-          els.flightNumberInput.value = cleanFlightDigits(data.flightNumberDigits);
-        }
-
-        if (data.dateUtcDDMMMYY) {
-          els.dateUtcInput.value = cleanUtcDate(data.dateUtcDDMMMYY);
-        } else if (!els.dateUtcInput.value) {
-          els.dateUtcInput.value = formatUtcDate();
-        }
-
-        if (data.airportCode && data.airportCode.trim()) {
-          els.stationBadge.textContent = data.airportCode.trim().toUpperCase();
-          els.stationBadge.classList.remove('hidden');
-        } else {
-          els.stationBadge.classList.add('hidden');
-        }
-
-        if (data.volumeUnit === 'USG' || data.volumeUnit === 'L') {
-          setVolumeUnit(data.volumeUnit);
-        }
-
-        if (typeof data.volume === 'number' && Number.isFinite(data.volume) && data.volume > 0) {
-          els.volumeInput.value = String(data.volume);
-        }
-
-        if (typeof data.specificGravity === 'number' && Number.isFinite(data.specificGravity) && data.specificGravity > 0) {
-          els.sgInput.value = String(data.specificGravity);
-        }
-
-        if (typeof data.emptySpaceX === 'number' && Number.isFinite(data.emptySpaceX)) {
-          state.stampX = Math.max(0.15, Math.min(0.85, data.emptySpaceX));
-        }
-        if (typeof data.emptySpaceY === 'number' && Number.isFinite(data.emptySpaceY)) {
-          state.stampY = Math.max(0.12, Math.min(0.88, data.emptySpaceY));
-        }
-
-        if (data.documentCorners) {
-          const dc = data.documentCorners;
-          const aiQuad = [
-            { x: dc.tlX, y: dc.tlY },
-            { x: dc.trX, y: dc.trY },
-            { x: dc.brX, y: dc.brY },
-            { x: dc.blX, y: dc.blY }
-          ];
-          if (isValidConvexQuad(aiQuad, 0.2)) {
-            state.aiDetectedCorners = cloneCorners(aiQuad);
-            if (!state.userAdjustedBorders && (!state.autoDetectedCorners || state.autoEdgeConfidence < 0.52)) {
-              state.cropCorners = cloneCorners(aiQuad);
-              state.croppedDirty = true;
-              setEditorMode('stamp');
-              updateEdgeStatusPill('ai', 'Receipt edges detected by AI & auto-cropped');
-            }
-          }
-        }
-
-        if (data.hasKgPrinted) {
-          els.kgDetectionNote.textContent = data.printedKg
-            ? `KG (${formatNumber(Math.round(data.printedKg))} kg) already appears on receipt — toggle stamp off if not needed.`
-            : 'KG appears on receipt — toggle stamp off if not needed.';
-        } else {
-          state.stampEnabled = true;
-          els.stampEnabledToggle.checked = true;
-          els.kgDetectionNote.textContent = 'KG missing on receipt — calculation stamp enabled automatically!';
-        }
-
-        syncSubjectDisplays();
-        recalculateFuel();
-
-        const summaryDesc = data.hasKgPrinted
-          ? `Extracted ${getEmailSubject()} & auto-cropped receipt. Tap "1. Adjust Borders" anytime to fine-tune.`
-          : `Extracted ${getEmailSubject()}, auto-cropped receipt & placed KG stamp in an empty spot.`;
-
-        setAiBanner('success', `Receipt Scanned (${usedLabel})`, summaryDesc, true);
-        showToast(`Scanned ${getEmailSubject()} successfully!`, 'success');
-      }
-
-      // =========================================================================
-      // 7. IMAGE LOADING, CLEAN JPG EXPORT & OUTLOOK / SHARE HANDOFF
-      // =========================================================================
-
-      /**
-       * Handles a newly picked or captured receipt photo.
-       * Uses createObjectURL first for fast, low-memory iPhone camera handling with FileReader fallback.
+       * Loads a chosen/captured photo file via ObjectURL (with FileReader fallback),
+       * immediately runs on-device auto edge detection, and triggers Gemini Vision AI.
        */
       function handleFileSelected(file) {
         if (!file) return;
 
-        const onImageReady = (img, objectUrlToRevoke) => {
+        const onImageReady = (img, revokeUrl) => {
+          if (revokeUrl) {
+            setTimeout(() => URL.revokeObjectURL(revokeUrl), 5000);
+          }
           state.sourceImage = img;
           state.rotationDeg = 0;
           state.rotatedDirty = true;
           state.croppedDirty = true;
-          state.autoDetectedCorners = null;
-          state.autoEdgeConfidence = 0;
-          state.aiDetectedCorners = null;
           state.userAdjustedBorders = false;
-          state.cropCorners = getDefaultCropCorners();
-          state.sourceBase64 = buildAiBase64FromImage(img);
+          state.aiDetectedCorners = null;
+          state.sourceBase64 = createCompressedBase64(img);
+
           els.resetAllBtn.classList.remove('hidden');
 
-          // Immediately run fast on-device edge finding & auto-crop, then start AI reading
+          // Immediately auto-detect receipt edges and perspective-crop if clear
           runAutoEdgeDetection(true, false);
-          if (objectUrlToRevoke) {
-            setTimeout(() => URL.revokeObjectURL(objectUrlToRevoke), 5000);
-          }
-          analyzeReceiptWithGemini();
-        };
 
-        const loadViaFileReader = () => {
-          const reader = new FileReader();
-          reader.onload = function (ev) {
-            const img = new Image();
-            img.onload = () => onImageReady(img, null);
-            img.onerror = () => showToast('Could not read that image file. Please try JPG or PNG.', 'error');
-            img.src = ev.target.result;
-          };
-          reader.onerror = () => showToast('Failed to load photo from device.', 'error');
-          reader.readAsDataURL(file);
+          // Scroll gently to canvas if needed and trigger AI reading
+          analyzeReceiptWithGemini();
         };
 
         try {
@@ -2756,156 +2092,433 @@ CRITICAL RULES:
           img.onload = () => onImageReady(img, objectUrl);
           img.onerror = () => {
             URL.revokeObjectURL(objectUrl);
-            loadViaFileReader();
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+              const fallbackImg = new Image();
+              fallbackImg.onload = () => onImageReady(fallbackImg, null);
+              fallbackImg.onerror = () => showToast('Could not read that image format. Please try a JPG or PNG photo.', 'error');
+              fallbackImg.src = ev.target.result;
+            };
+            reader.onerror = () => showToast('Could not load selected photo.', 'error');
+            reader.readAsDataURL(file);
           };
           img.src = objectUrl;
         } catch (err) {
-          loadViaFileReader();
+          showToast('Error loading photo. Please try again.', 'error');
         }
       }
 
+      // =========================================================================
+      // 6. GEMINI VISION AI ENGINE (GEMINI HELIUM + AUTOMATIC FLASH FALLBACK)
+      // =========================================================================
+
       /**
-       * Renders a clean, export-ready canvas containing the perspective-cropped original photo
-       * (with NO border handles/overlay) plus the KG calculation stamp if enabled.
+       * Returns the active Gemini API key (user-saved key in Settings or runtime default).
        */
-      function buildFinalExportCanvas() {
-        if (!state.sourceImage) {
-          throw new Error('Please take or choose a fuel receipt photo first.');
-        }
-        if (state.rotatedDirty) rebuildRotatedBase();
-        if (state.croppedDirty) rebuildCroppedDocument();
-
-        const cCanvas = state.croppedCanvas;
-        const outCanvas = document.createElement('canvas');
-        outCanvas.width = cCanvas.width;
-        outCanvas.height = cCanvas.height;
-        const outCtx = outCanvas.getContext('2d');
-
-        outCtx.fillStyle = '#ffffff';
-        outCtx.fillRect(0, 0, outCanvas.width, outCanvas.height);
-        outCtx.drawImage(cCanvas, 0, 0);
-
-        if (state.stampEnabled && state.calc.valid && state.calc.lines.length > 0) {
-          drawStampOverlay(outCtx, outCanvas.width, outCanvas.height, false);
-        }
-
-        return outCanvas;
+      function getActiveApiKey() {
+        return (settings.apiKey || DEFAULT_GEMINI_API_KEY || '').trim();
       }
 
       /**
-       * Exports the clean cropped & stamped receipt as a crisp JPEG Blob.
+       * Extracts the non-thought text payload from a Gemini generateContent JSON response.
        */
-      function getFinalJpgBlob() {
-        return new Promise((resolve, reject) => {
-          try {
-            const outCanvas = buildFinalExportCanvas();
-            if (typeof outCanvas.toBlob === 'function') {
-              outCanvas.toBlob((blob) => {
-                if (blob) {
-                  resolve(blob);
-                } else {
-                  reject(new Error('Could not generate JPG image.'));
+      function extractTextFromGeminiResponse(data) {
+        const parts = data && data.candidates && data.candidates[0] &&
+          data.candidates[0].content && data.candidates[0].content.parts;
+        if (!Array.isArray(parts)) return '';
+        const regularParts = parts.filter((p) => p && typeof p.text === 'string' && !p.thought);
+        const sourceParts = regularParts.length > 0 ? regularParts : parts.filter((p) => p && typeof p.text === 'string');
+        return sourceParts.map((p) => p.text).join('\n').trim();
+      }
+
+      /**
+       * Calls the Gemini REST API for a specific model with vision payload and JSON output.
+       */
+      async function callGeminiVision(modelId, promptText, base64Data, apiKey) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const generationConfig = {
+          temperature: 0.1,
+          responseMimeType: 'application/json'
+        };
+        if (modelId === 'gemini-helium') {
+          generationConfig.thinkingConfig = { thinkingLevel: 'MEDIUM' };
+        }
+
+        const body = {
+          contents: [{
+            role: 'user',
+            parts: [
+              { text: promptText },
+              {
+                inlineData: {
+                  mimeType: 'image/jpeg',
+                  data: base64Data
                 }
-              }, 'image/jpeg', 0.92);
-            } else {
-              const dataUrl = outCanvas.toDataURL('image/jpeg', 0.92);
-              const bin = atob(dataUrl.split(',')[1]);
-              const bytes = new Uint8Array(bin.length);
-              for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-              resolve(new Blob([bytes], { type: 'image/jpeg' }));
-            }
-          } catch (err) {
-            reject(err);
-          }
+              }
+            ]
+          }],
+          generationConfig
+        };
+
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
         });
+
+        if (!response.ok) {
+          let errMsg = `HTTP ${response.status}`;
+          try {
+            const errJson = await response.json();
+            if (errJson && errJson.error && errJson.error.message) {
+              errMsg = errJson.error.message;
+            }
+          } catch (e) {}
+          const err = new Error(errMsg);
+          err.status = response.status;
+          throw err;
+        }
+
+        const data = await response.json();
+        const rawText = extractTextFromGeminiResponse(data);
+        if (!rawText) throw new Error('Empty AI response.');
+
+        const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+        return JSON.parse(cleaned);
       }
 
       /**
-       * Downloads / saves the cropped & stamped receipt JPG to the device.
+       * Normalizes any receipt date string into uppercase aviation DDMMMYY (e.g. 24DEC26).
        */
-      async function downloadScannedJpg() {
+      function normalizeAiDate(rawDate) {
+        if (!rawDate) return '';
+        const str = String(rawDate).trim().toUpperCase();
+        const directMatch = str.match(/^(\d{2})([A-Z]{3})(\d{2})$/);
+        if (directMatch && MONTHS_UTC.includes(directMatch[2])) {
+          return str;
+        }
+        const isoMatch = str.match(/(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+        if (isoMatch) {
+          const yr = isoMatch[1].slice(-2);
+          const mIdx = parseInt(isoMatch[2], 10) - 1;
+          const dd = String(parseInt(isoMatch[3], 10)).padStart(2, '0');
+          if (mIdx >= 0 && mIdx < 12) return `${dd}${MONTHS_UTC[mIdx]}${yr}`;
+        }
+        const dmyMatch = str.match(/(\d{1,2})[-/.\s]+([A-Z]{3}|\d{1,2})[-/.\s]+(\d{2,4})/);
+        if (dmyMatch) {
+          const dd = String(parseInt(dmyMatch[1], 10)).padStart(2, '0');
+          const monRaw = dmyMatch[2];
+          const mon = MONTHS_UTC.includes(monRaw)
+            ? monRaw
+            : MONTHS_UTC[parseInt(monRaw, 10) - 1];
+          const yr = dmyMatch[3].slice(-2);
+          if (mon) return `${dd}${mon}${yr}`;
+        }
+        return cleanUtcDate(str);
+      }
+
+      /**
+       * Applies extracted receipt JSON to the form fields, fuel calculator, stamp position, and borders.
+       */
+      function applyAiResult(parsed, usedModelLabel) {
+        if (!parsed || typeof parsed !== 'object') return;
+
+        // 1. Flight Number (preserve leading zeros like 013)
+        if (parsed.flightNumberDigits) {
+          const digits = cleanFlightDigits(parsed.flightNumberDigits);
+          if (digits) els.flightNumberInput.value = digits;
+        }
+
+        // 2. UTC Date (DDMMMYY)
+        if (parsed.dateUtcDDMMMYY) {
+          const normDate = normalizeAiDate(parsed.dateUtcDDMMMYY);
+          if (normDate) els.dateUtcInput.value = normDate;
+        }
+
+        // 3. Airport / Station badge
+        if (parsed.stationIataOrIcao) {
+          els.stationBadge.textContent = String(parsed.stationIataOrIcao).toUpperCase().slice(0, 6);
+          els.stationBadge.classList.remove('hidden');
+        } else {
+          els.stationBadge.classList.add('hidden');
+        }
+
+        // 4. Volume & Unit
+        if (parsed.upliftVolume !== null && parsed.upliftVolume !== undefined && parsed.upliftVolume !== '') {
+          const v = parseLooseNumber(parsed.upliftVolume);
+          if (Number.isFinite(v) && v > 0) {
+            els.volumeInput.value = String(v);
+          }
+        }
+        if (parsed.volumeUnit) {
+          const u = String(parsed.volumeUnit).toUpperCase();
+          setVolumeUnit(u.includes('USG') || u.includes('GAL') ? 'USG' : 'L');
+        }
+
+        // 5. SG / Density
+        if (parsed.sgOrDensity !== null && parsed.sgOrDensity !== undefined && parsed.sgOrDensity !== '') {
+          const d = parseLooseNumber(parsed.sgOrDensity);
+          if (Number.isFinite(d) && d > 0) {
+            els.sgInput.value = String(d);
+          }
+        }
+
+        // 6. Whether KG is already printed on receipt
+        const hasPrintedKg = Boolean(parsed.kgAlreadyPrintedOnReceipt);
+        if (hasPrintedKg && parsed.printedKgValue) {
+          els.kgDetectionNote.textContent = `Receipt already prints ${formatNumber(parseLooseNumber(parsed.printedKgValue), 0)} kg — toggle stamp on if you still want to annotate.`;
+          state.stampEnabled = false;
+          els.stampEnabledToggle.checked = false;
+        } else {
+          els.kgDetectionNote.textContent = 'KG missing on receipt — auto-calculated and stamped in an open spot!';
+          state.stampEnabled = true;
+          els.stampEnabledToggle.checked = true;
+        }
+
+        // 7. AI-suggested empty space for stamp
+        if (parsed.emptySpaceForStamp && typeof parsed.emptySpaceForStamp === 'object') {
+          const sx = Number(parsed.emptySpaceForStamp.x);
+          const sy = Number(parsed.emptySpaceForStamp.y);
+          if (Number.isFinite(sx) && Number.isFinite(sy) && sx >= 0.08 && sx <= 0.92 && sy >= 0.08 && sy <= 0.92) {
+            state.stampX = sx;
+            state.stampY = sy;
+          }
+        }
+
+        // 8. AI-suggested 4 document corners (used automatically when on-device contrast was low)
+        if (Array.isArray(parsed.documentCorners) && parsed.documentCorners.length === 4) {
+          const validPts = parsed.documentCorners.every((p) =>
+            p && Number.isFinite(Number(p.x)) && Number.isFinite(Number(p.y)) &&
+            Number(p.x) >= 0 && Number(p.x) <= 1 && Number(p.y) >= 0 && Number(p.y) <= 1
+          );
+          if (validPts) {
+            const orderedAi = orderQuadCorners(parsed.documentCorners.map((p) => ({ x: Number(p.x), y: Number(p.y) })));
+            state.aiDetectedCorners = orderedAi;
+            if (!state.userAdjustedBorders && state.autoEdgeConfidence < 0.55) {
+              state.cropCorners = orderedAi.map((p) => ({ x: p.x, y: p.y }));
+              state.croppedDirty = true;
+              setEditorMode('stamp');
+              updateEdgeStatusPill('auto', 'Receipt edges auto-detected by AI & cropped cleanly');
+            }
+          }
+        }
+
+        syncSubjectDisplays();
+        recalculateFuel();
+
+        const summaryParts = [];
+        if (els.flightNumberInput.value) summaryParts.push(`GFA${els.flightNumberInput.value}`);
+        if (els.dateUtcInput.value) summaryParts.push(els.dateUtcInput.value);
+        if (state.calc.valid) summaryParts.push(`${formatNumber(state.calc.roundedKg, 0)} kg`);
+        const summaryLine = summaryParts.length > 0 ? summaryParts.join(' • ') : 'Please review extracted fields below.';
+
+        setAiBanner('success', `Scanned with ${usedModelLabel}`, summaryLine, true);
+      }
+
+      /**
+       * Runs Gemini Vision AI extraction with primary model + automatic fallback chain.
+       */
+      async function analyzeReceiptWithGemini() {
+        if (!state.sourceBase64) return;
+
+        const selectedModelId = AI_MODELS[settings.aiModel] ? settings.aiModel : 'gemini-helium';
+        const modelInfo = AI_MODELS[selectedModelId];
+        const modelQueue = [selectedModelId, ...(modelInfo.fallbacks || [])];
+        const apiKey = getActiveApiKey();
+
+        els.scanningModelLabel.textContent = `Reading Receipt with ${modelInfo.label}...`;
+        els.scanningOverlay.classList.remove('hidden');
+        setAiBanner('loading', `Scanning receipt with ${modelInfo.label}...`, 'Extracting Flight #, UTC Date, Fuel Volume, SG & open space.', false);
+
+        const promptText = `You are an airline flight-deck aviation fuel receipt parser for Gulf Air (callsign GFA / GF).
+Analyze this aviation fuel uplift receipt from any country/supplier and return ONLY valid JSON with these exact keys:
+{
+  "flightNumberDigits": "string of digits only preserving leading zeros, e.g. '013' for GF013/GFA013 or '7078' for GF7078, or '' if unreadable",
+  "dateUtcDDMMMYY": "string date in UTC uppercase DDMMMYY format, e.g. '24DEC26' or '12APR26', converting from local/ISO/DD-MM-YY if needed",
+  "stationIataOrIcao": "3 or 4 letter airport code if visible (e.g. 'BAH', 'LHR', 'OBBI'), else ''",
+  "upliftVolume": number or null (NET fuel delivered/uplifted, NOT cumulative meter readings),
+  "volumeUnit": "'L' for Liters or 'USG' for US Gallons",
+  "sgOrDensity": number or null (actual Specific Gravity like 0.785 or actual density in kg/m3 like 795; prefer actual/ambient over 15C if both exist),
+  "kgAlreadyPrintedOnReceipt": boolean (true ONLY if total uplifted weight in KG is explicitly printed on the receipt),
+  "printedKgValue": number or null,
+  "emptySpaceForStamp": { "x": number between 0.15 and 0.85, "y": number between 0.15 and 0.85 } (normalized coordinates of a clean blank area on the paper receipt where a KG calculation stamp will not cover printed text),
+  "documentCorners": [ { "x": 0..1, "y": 0..1 }, { "x": 0..1, "y": 0..1 }, { "x": 0..1, "y": 0..1 }, { "x": 0..1, "y": 0..1 } ] (normalized [TL, TR, BR, BL] corners of the paper receipt in the image)
+}`;
+
+        let lastError = null;
+        for (const modelId of modelQueue) {
+          const label = (AI_MODELS[modelId] && AI_MODELS[modelId].label) || modelId;
+          els.scanningModelLabel.textContent = `Reading Receipt with ${label}...`;
+          try {
+            const parsed = await callGeminiVision(modelId, promptText, state.sourceBase64, apiKey);
+            els.scanningOverlay.classList.add('hidden');
+            applyAiResult(parsed, label);
+            return;
+          } catch (err) {
+            lastError = err;
+          }
+        }
+
+        els.scanningOverlay.classList.add('hidden');
+        const needsKey = !apiKey && window.self === window.top;
+        if (needsKey) {
+          setAiBanner(
+            'warning',
+            'Add Your Gemini API Key in Settings',
+            'Photo loaded & cropped! Tap the gear icon (top right) to paste your Gemini API key once, or fill Flight # & Fuel manually below.',
+            true
+          );
+        } else {
+          setAiBanner(
+            'warning',
+            'AI Auto-Read Unavailable — Manual Entry Ready',
+            `Your receipt is cropped and ready. Enter Flight #, Date & Fuel below (${lastError ? lastError.message : 'network error'}).`,
+            true
+          );
+        }
+      }
+
+      // =========================================================================
+      // 7. UNIFIED SINGLE-BUTTON OUTLOOK SEND
+      // =========================================================================
+
+      /**
+       * Synchronously exports the clean cropped & stamped receipt as a File + Blob + Base64.
+       * Staying synchronous preserves iOS Safari's user-tap activation for navigator.share().
+       */
+      function buildFinalJpgPayloadSync() {
+        const outCanvas = buildFinalExportCanvas();
+        const fileName = getOutputFileName();
+        const dataUrl = outCanvas.toDataURL('image/jpeg', 0.92);
+        const base64 = dataUrl.split(',')[1];
+        const bin = atob(base64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) {
+          bytes[i] = bin.charCodeAt(i);
+        }
+        const blob = new Blob([bytes], { type: 'image/jpeg' });
+        const file = new File([blob], fileName, { type: 'image/jpeg' });
+        return { file, blob, base64, fileName };
+      }
+
+      /**
+       * Single Unified Outlook Send Action:
+       * - Mode A (Power Automate URL set in Settings): sends To + Subject + Blank Body + JPG
+       *   directly from 523712@gulfair.com in 1 single tap.
+       * - Mode B (Default zero-setup on iPhone Safari / Home Screen PWA): invokes native
+       *   navigator.share({ files, title }) immediately (no pre-share clipboard call that
+       *   could cancel iOS Safari's user gesture) so Outlook receives BOTH the cropped JPG
+       *   and the formatted Subject together (body left blank).
+       * - Mode C (Desktop / iframe Preview fallback): downloads JPG and opens Outlook compose.
+       */
+      async function handleOneTapOutlookSend() {
+        if (!state.sourceImage) {
+          showToast('Please take or choose a fuel receipt photo first.', 'warning');
+          return;
+        }
+
+        const subject = getEmailSubject();
+        const recipient = settings.recipientEmail;
+        const powerAutomateUrl = (settings.powerAutomateUrl || '').trim();
+
+        let payload;
         try {
-          const blob = await getFinalJpgBlob();
-          const fileName = getOutputFileName();
-          const url = URL.createObjectURL(blob);
+          payload = buildFinalJpgPayloadSync();
+        } catch (err) {
+          showToast(err.message || 'Could not prepare receipt JPG.', 'error');
+          return;
+        }
+
+        // MODE A: True 1-Tap Direct Send via Work Outlook (Power Automate)
+        if (powerAutomateUrl) {
+          els.oneTapOutlookBtn.disabled = true;
+          els.oneTapOutlookBtnLabel.textContent = 'Sending via Work Outlook...';
+          try {
+            const resp = await fetch(powerAutomateUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                to: recipient,
+                subject: subject,
+                body: '',
+                fileName: payload.fileName,
+                contentType: 'image/jpeg',
+                fileBase64: payload.base64
+              })
+            });
+
+            if (!resp.ok) {
+              throw new Error(`Outlook flow returned status ${resp.status}`);
+            }
+
+            logCurrentReceipt('Sent Directly via Outlook');
+            showToast(`Email ${subject} sent to ${recipient}!`, 'success');
+          } catch (err) {
+            showToast(`Direct send failed (${err.message}). Check your Power Automate URL in Settings.`, 'error');
+          } finally {
+            els.oneTapOutlookBtn.disabled = false;
+            syncSettingsToUi();
+          }
+          return;
+        }
+
+        // MODE B (Default Zero-Setup on iPhone): Immediate Native Share -> Outlook (Picture + Subject, Blank Body)
+        // Must invoke navigator.share() directly on tap with NO clipboard write beforehand so iOS Safari preserves activation.
+        const canShareFile = Boolean(
+          navigator.share &&
+          (!navigator.canShare || navigator.canShare({ files: [payload.file] }))
+        );
+
+        if (canShareFile) {
+          try {
+            await navigator.share({
+              files: [payload.file],
+              title: subject
+            });
+            logCurrentReceipt('Opened in Outlook');
+            showToast(`Receipt & Subject (${subject}) sent to Outlook!`, 'success');
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+            // If blocked by Preview iframe sandbox, fall through to Mode C
+          }
+        }
+
+        // MODE C (Desktop / Sandboxed Preview Fallback): Save JPG + Launch Outlook with To & Subject
+        try {
+          const url = URL.createObjectURL(payload.blob);
           const link = document.createElement('a');
           link.href = url;
-          link.download = fileName;
+          link.download = payload.fileName;
           document.body.appendChild(link);
           link.click();
           document.body.removeChild(link);
           setTimeout(() => URL.revokeObjectURL(url), 4000);
-          logCurrentReceipt('Saved JPG');
-          showToast(`Saved ${fileName}!`, 'success');
         } catch (err) {
-          showToast(err.message || 'Take or choose a receipt photo first.', 'warning');
+          // Non-blocking
         }
-      }
 
-      /**
-       * Opens iPhone Native Share Sheet with the cropped JPG ready for Outlook.
-       * Also copies the exact Subject to clipboard beforehand for instant pasting.
-       */
-      async function shareScannedJpgToOutlook() {
-        try {
-          const blob = await getFinalJpgBlob();
-          const fileName = getOutputFileName();
-          const subject = getEmailSubject();
-          const jpgFile = new File([blob], fileName, { type: 'image/jpeg' });
-
-          // Pre-copy subject quietly so it's ready to paste inside Outlook if needed
-          try {
-            const temp = document.createElement('textarea');
-            temp.value = subject;
-            temp.style.position = 'fixed';
-            temp.style.top = '-9999px';
-            document.body.appendChild(temp);
-            temp.select();
-            document.execCommand('copy');
-            document.body.removeChild(temp);
-          } catch (e) {}
-
-          if (navigator.canShare && navigator.canShare({ files: [jpgFile] })) {
-            await navigator.share({
-              files: [jpgFile],
-              title: subject
-            });
-            logCurrentReceipt('Shared to Outlook');
-            showToast('Shared! Subject is also on your clipboard.', 'success');
-          } else {
-            await downloadScannedJpg();
-            showToast('Native Share is iPhone/Safari only — JPG downloaded instead!', 'info');
-          }
-        } catch (err) {
-          if (err && err.name === 'AbortError') return;
-          showToast(err.message || 'Take or choose a receipt photo first.', 'warning');
-        }
-      }
-
-      /**
-       * Opens Microsoft Outlook compose screen pre-filled with To & Subject (and blank body).
-       * Uses ms-outlook:// on iOS with automatic mailto: fallback.
-       */
-      function openOutlookCompose() {
-        const to = encodeURIComponent(settings.recipientEmail);
-        const subject = encodeURIComponent(getEmailSubject());
+        const toEnc = encodeURIComponent(recipient);
+        const subjEnc = encodeURIComponent(subject);
         const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+        const inIframe = window.self !== window.top;
+        logCurrentReceipt('Prepared for Outlook');
 
-        logCurrentReceipt('Opened Outlook');
-
-        if (isIOS) {
-          const outlookUrl = `ms-outlook://compose?to=${to}&subject=${subject}&body=`;
-          const mailtoUrl = `mailto:${settings.recipientEmail}?subject=${subject}&body=`;
-          window.location.href = outlookUrl;
+        if (isIOS && !inIframe) {
+          window.location.href = `ms-outlook://compose?to=${toEnc}&subject=${subjEnc}&body=`;
           setTimeout(() => {
             if (!document.hidden) {
-              window.location.href = mailtoUrl;
+              window.location.href = `mailto:${recipient}?subject=${subjEnc}&body=`;
             }
           }, 900);
-          showToast('Opening Outlook with To & Subject filled (body blank)...', 'info');
+        } else if (!inIframe) {
+          window.location.href = `mailto:${recipient}?subject=${subjEnc}&body=`;
+        }
+
+        if (inIframe) {
+          showToast('Saved JPG! Open from GitHub Pages in iPhone Safari for 1-tap Outlook file sharing.', 'info');
         } else {
-          window.location.href = `mailto:${settings.recipientEmail}?subject=${subject}&body=`;
-          showToast('Opening default email client with To & Subject...', 'info');
+          showToast(`Opened Outlook with To + Subject & saved ${payload.fileName}.`, 'info');
         }
       }
 
@@ -2918,7 +2531,7 @@ CRITICAL RULES:
           flight: els.flightNumberInput.value.trim(),
           dateUtc: els.dateUtcInput.value.trim(),
           station: els.stationBadge.textContent.trim(),
-          kgText: state.calc.valid ? `${formatNumber(state.calc.roundedKg)} kg` : 'On receipt',
+          kgText: state.calc.valid ? `${formatNumber(state.calc.roundedKg, 0)} kg` : 'On receipt',
           action: actionLabel
         });
       }
@@ -2929,12 +2542,33 @@ CRITICAL RULES:
 
       function syncSettingsToUi() {
         const modelInfo = AI_MODELS[settings.aiModel] || AI_MODELS['gemini-helium'];
+        const hasDirectSend = Boolean((settings.powerAutomateUrl || '').trim());
+
         els.activeModelBadge.textContent = modelInfo.shortLabel;
         els.settingRecipient.value = settings.recipientEmail;
         els.settingSender.value = settings.senderEmail;
         els.settingUsgFactor.value = settings.usgToLiter;
         els.settingAiModel.value = settings.aiModel;
         els.settingApiKey.value = settings.apiKey || '';
+        els.settingPowerAutomateUrl.value = settings.powerAutomateUrl || '';
+
+        if (hasDirectSend) {
+          els.sendModeBadge.textContent = '1-Tap Direct Send';
+          els.oneTapOutlookBtnLabel.textContent = 'Send Directly via Work Outlook';
+          els.oneTapOutlookSubtext.innerHTML = `<p>Connected to your Power Automate flow. One tap sends <strong class="text-white">To + Subject + Blank Body + Receipt JPG</strong> directly from <span class="text-amber-300 font-mono">${settings.senderEmail}</span>.</p>`;
+        } else {
+          els.sendModeBadge.textContent = '1-Tap Outlook';
+          els.oneTapOutlookBtnLabel.textContent = 'Open Outlook with Receipt & Subject';
+          els.oneTapOutlookSubtext.innerHTML = `<p>Sends your cropped receipt JPG + <strong class="text-slate-200">Subject</strong> together in one tap (body kept blank). On iPhone, tap <strong class="text-white">Outlook</strong> in the popup.</p><p class="text-slate-400">Want <strong class="text-amber-300">To + Subject + Picture</strong> filled automatically with zero extra taps? <button id="openOutlookConnectBtn" type="button" class="text-amber-300 underline font-semibold hover:text-amber-200 cursor-pointer">Connect 1-Tap Work Outlook (2 min)</button></p>`;
+          const linkBtn = document.getElementById('openOutlookConnectBtn');
+          if (linkBtn) {
+            linkBtn.addEventListener('click', () => {
+              openSettings();
+              setTimeout(() => els.settingPowerAutomateUrl.focus(), 150);
+            });
+          }
+        }
+
         syncSubjectDisplays();
         recalculateFuel();
       }
@@ -2955,7 +2589,7 @@ CRITICAL RULES:
           els.historyListContainer.innerHTML = `
             <div class="text-center py-10 text-slate-400 text-xs">
               <p class="font-semibold text-slate-600 text-sm mb-1">No Receipts Logged Yet</p>
-              <p>Receipts you share or save will appear here for quick reference.</p>
+              <p>Receipts you share or send will appear here for quick reference.</p>
             </div>
           `;
           return;
@@ -3123,10 +2757,6 @@ CRITICAL RULES:
         syncSubjectDisplays();
       });
 
-      els.quickCopySubjectTopBtn.addEventListener('click', () => {
-        copyTextToClipboard(getEmailSubject(), 'Subject');
-      });
-
       els.stampEnabledToggle.addEventListener('change', () => {
         state.stampEnabled = els.stampEnabledToggle.checked;
         renderReceiptCanvas();
@@ -3161,7 +2791,7 @@ CRITICAL RULES:
         if (!state.sourceImage) return;
         state.rotationDeg = (state.rotationDeg + 90) % 360;
 
-        // Rotate normalized 4-corner border 90° clockwise to stay locked onto the receipt
+        // Rotate normalized 4-corner border 90 degrees clockwise to stay locked onto the receipt
         const rotPt = (p) => ({ x: 1 - p.y, y: p.x });
         const c = state.cropCorners;
         state.cropCorners = [rotPt(c[3]), rotPt(c[0]), rotPt(c[1]), rotPt(c[2])];
@@ -3257,12 +2887,10 @@ CRITICAL RULES:
       els.receiptCanvas.addEventListener('touchend', onCanvasPointerUp);
       els.receiptCanvas.addEventListener('touchcancel', onCanvasPointerUp);
 
-      // --- Outlook & Share Actions ---
-      els.copyEmailBtn.addEventListener('click', () => copyTextToClipboard(settings.recipientEmail, 'Recipient Email'));
-      els.copySubjectBtn.addEventListener('click', () => copyTextToClipboard(getEmailSubject(), 'Subject'));
-      els.shareToOutlookBtn.addEventListener('click', shareScannedJpgToOutlook);
-      els.openOutlookComposeBtn.addEventListener('click', openOutlookCompose);
-      els.downloadJpgBtn.addEventListener('click', downloadScannedJpg);
+      // --- Unified Single-Button Outlook Send & Optional Tap-to-Copy Preview Rows ---
+      els.summaryToRow.addEventListener('click', () => copyTextToClipboard(settings.recipientEmail, 'Recipient Email'));
+      els.summarySubjectRow.addEventListener('click', () => copyTextToClipboard(getEmailSubject(), 'Subject'));
+      els.oneTapOutlookBtn.addEventListener('click', handleOneTapOutlookSend);
 
       // --- Settings Modal Listeners ---
       function openSettings() {
@@ -3280,6 +2908,21 @@ CRITICAL RULES:
         if (e.target === els.settingsModal) closeSettings();
       });
 
+      els.copyFlowSchemaBtn.addEventListener('click', () => {
+        const schema = JSON.stringify({
+          type: 'object',
+          properties: {
+            to: { type: 'string' },
+            subject: { type: 'string' },
+            body: { type: 'string' },
+            fileName: { type: 'string' },
+            contentType: { type: 'string' },
+            fileBase64: { type: 'string' }
+          }
+        }, null, 2);
+        copyTextToClipboard(schema, 'Power Automate JSON Schema');
+      });
+
       els.saveSettingsBtn.addEventListener('click', () => {
         const factorVal = parseFloat(els.settingUsgFactor.value);
         settings = {
@@ -3287,7 +2930,8 @@ CRITICAL RULES:
           senderEmail: els.settingSender.value.trim() || DEFAULT_SETTINGS.senderEmail,
           usgToLiter: Number.isFinite(factorVal) && factorVal > 0 ? factorVal : DEFAULT_SETTINGS.usgToLiter,
           aiModel: AI_MODELS[els.settingAiModel.value] ? els.settingAiModel.value : 'gemini-helium',
-          apiKey: els.settingApiKey.value.trim()
+          apiKey: els.settingApiKey.value.trim(),
+          powerAutomateUrl: els.settingPowerAutomateUrl.value.trim()
         };
         saveSettings(settings);
         syncSettingsToUi();
