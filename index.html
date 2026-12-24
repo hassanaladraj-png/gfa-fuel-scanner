@@ -2548,7 +2548,7 @@ Analyze this aviation fuel uplift receipt from any country/supplier and return O
           return;
         }
 
-        // MODE B (Default Zero-Setup on iPhone): Immediate Native Share -> Outlook (Picture + Subject, Blank Body)
+        // MODE B (Default Zero-Setup on iPhone): Immediate Native Share -> Outlook (Receipt JPG Only, Blank Body)
         const canShareFile = Boolean(
           navigator.share &&
           (!navigator.canShare || navigator.canShare({ files: [payload.file] }))
@@ -2556,12 +2556,12 @@ Analyze this aviation fuel uplift receipt from any country/supplier and return O
 
         if (canShareFile) {
           try {
+            // Pass ONLY the receipt file so iOS Safari/Outlook leaves the email body completely blank
             await navigator.share({
-              files: [payload.file],
-              title: subject
+              files: [payload.file]
             });
             logCurrentReceipt('Opened in Outlook');
-            showToast(`Receipt & Subject (${subject}) sent to Outlook!`, 'success');
+            showToast(`Receipt (${payload.fileName}) sent to Outlook with blank body!`, 'success');
             return;
           } catch (err) {
             if (err && err.name === 'AbortError') return;
@@ -2569,7 +2569,7 @@ Analyze this aviation fuel uplift receipt from any country/supplier and return O
           }
         }
 
-        // MODE C (Desktop / Sandboxed Preview Fallback): Save JPG + Launch Outlook with To & Subject
+        // MODE C (Desktop / Sandboxed Preview Fallback): Save JPG + Launch Outlook with To & Subject (Blank Body)
         try {
           const url = URL.createObjectURL(payload.blob);
           const link = document.createElement('a');
@@ -2590,14 +2590,14 @@ Analyze this aviation fuel uplift receipt from any country/supplier and return O
         logCurrentReceipt('Prepared for Outlook');
 
         if (isIOS && !inIframe) {
-          window.location.href = `ms-outlook://compose?to=${toEnc}&subject=${subjEnc}&body=`;
+          window.location.href = `ms-outlook://compose?to=${toEnc}&subject=${subjEnc}`;
           setTimeout(() => {
             if (!document.hidden) {
-              window.location.href = `mailto:${recipient}?subject=${subjEnc}&body=`;
+              window.location.href = `mailto:${recipient}?subject=${subjEnc}`;
             }
           }, 900);
         } else if (!inIframe) {
-          window.location.href = `mailto:${recipient}?subject=${subjEnc}&body=`;
+          window.location.href = `mailto:${recipient}?subject=${subjEnc}`;
         }
 
         if (inIframe) {
