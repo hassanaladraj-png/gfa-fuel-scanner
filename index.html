@@ -11,7 +11,7 @@
   <meta name="theme-color" content="#0f172a">
   <meta name="format-detection" content="telephone=no">
 
-  <!-- Load Inter Font from Google Fonts -->
+  <!-- Load Inter Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -32,11 +32,6 @@
                 950: '#070b14',
                 900: '#0f172a',
                 800: '#1e293b',
-              },
-              falcon: {
-                400: '#fbbf24',
-                500: '#f59e0b',
-                600: '#d97706',
               }
             }
           }
@@ -46,63 +41,62 @@
   </script>
 
   <style>
-    /* Safe-area spacing for iPhone Notch / Dynamic Island & Home Indicator */
+    /* Safe-area spacing for iPhone Dynamic Island & Home Indicator */
     body {
       padding-top: env(safe-area-inset-top);
-      padding-bottom: calc(env(safe-area-inset-bottom) + 5rem);
+      padding-bottom: calc(env(safe-area-inset-bottom) + 3.5rem);
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* Prevent accidental page scroll while dragging borders or stamp on canvas */
+    /* Prevent page scroll while dragging borders or stamp on canvas */
     #receiptCanvas {
       touch-action: none;
       user-select: none;
       -webkit-user-select: none;
     }
 
-    /* Animated scan line for AI reading overlay */
+    /* AI Scan line animation */
     @keyframes scanLine {
-      0% { transform: translateY(0%); opacity: 0.3; }
-      50% { transform: translateY(260px); opacity: 0.95; }
-      100% { transform: translateY(0%); opacity: 0.3; }
+      0% { transform: translateY(0%); opacity: 0.35; }
+      50% { transform: translateY(240px); opacity: 0.95; }
+      100% { transform: translateY(0%); opacity: 0.35; }
     }
     .animate-scanline {
-      animation: scanLine 2.1s ease-in-out infinite;
+      animation: scanLine 2s ease-in-out infinite;
     }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-900 font-sans antialiased min-h-screen">
 
   <!-- ==================== TOP FLIGHT DECK HEADER ==================== -->
-  <header class="bg-cockpit-900 text-white sticky top-0 z-30 shadow-lg border-b border-slate-800">
-    <div class="max-w-2xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <!-- Gulf Air Gold Aviation Badge -->
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 flex items-center justify-center shadow-md shrink-0">
+  <header class="bg-cockpit-900 text-white sticky top-0 z-30 shadow-md border-b border-slate-800">
+    <div class="max-w-xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-500 text-slate-950 flex items-center justify-center shadow-sm shrink-0">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
           </svg>
         </div>
-        <div class="truncate">
-          <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight flex items-center gap-2">
-            <span>GFA Fuel Scanner</span>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-base font-extrabold tracking-tight leading-none truncate">GFA Fuel</h1>
             <span id="utcClockBadge" class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md bg-slate-800 text-amber-300 border border-slate-700">--:--Z</span>
-          </h1>
-          <p class="text-[11px] sm:text-xs text-slate-400 truncate">Receipt AI &bull; Auto Border Crop &bull; KG Stamp</p>
+          </div>
+          <p class="text-[11px] text-slate-400 truncate mt-0.5">Receipt AI &bull; Auto Crop &bull; KG Stamp</p>
         </div>
       </div>
 
-      <!-- Top Action Buttons: History & Settings -->
+      <!-- History & Settings Icons -->
       <div class="flex items-center gap-2 shrink-0">
         <button id="openHistoryBtn" type="button" aria-label="Receipt Log" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer relative">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
           </svg>
           <span id="historyCountDot" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-amber-500 text-slate-950 text-[10px] font-bold flex items-center justify-center">0</span>
         </button>
 
-        <button id="openSettingsBtn" type="button" aria-label="Settings and Setup Guide" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 transition cursor-pointer">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <button id="openSettingsBtn" type="button" aria-label="Settings" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
           </svg>
@@ -110,396 +104,324 @@
       </div>
     </div>
   </header>
-      <!-- PRIMARY OUTLOOK ACTION & SAVE RECEIPT JPG -->
-      <div class="space-y-2.5">
-        <button id="oneTapOutlookBtn" type="button" class="w-full py-4 px-5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 active:scale-[0.99] disabled:opacity-60 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg flex items-center justify-center gap-2.5 transition cursor-pointer">
-          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-          </svg>
-          <span id="oneTapOutlookBtnLabel">Open Outlook (To + Subject)</span>
-        </button>
 
-        <button id="saveReceiptBtn" type="button" class="w-full py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-[0.99] text-slate-100 font-bold text-xs sm:text-sm border border-slate-700 flex items-center justify-center gap-2 transition cursor-pointer">
-          <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-          </svg>
-          <span>Save Receipt JPG (to Attach in Outlook)</span>
-        </button>
+  <!-- Floating Toast Notifications (Replaces alert()) -->
+  <div id="toastContainer" class="fixed top-16 inset-x-4 z-50 max-w-md mx-auto space-y-2 pointer-events-none"></div>
+
+  <!-- ==================== MAIN VERTICAL WORKFLOW ==================== -->
+  <main class="max-w-xl mx-auto px-4 pt-4 space-y-4">
+
+    <!-- ONE-TIME GEMINI API KEY BAR (Hidden automatically once saved on device) -->
+    <section id="quickKeyCard" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-3.5 shadow-sm space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-bold text-amber-950">One-Time Setup: Paste Gemini API Key</span>
+        <span class="text-[10px] font-semibold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">Saved on iPhone only</span>
       </div>
-
-      <!-- Concise Status / Upgrade Hint -->
-      <div id="oneTapOutlookSubtext" class="text-[11px] text-slate-400 leading-relaxed bg-slate-800/50 rounded-xl p-3 border border-slate-800 space-y-1.5">
-        <p><strong class="text-white">Open Outlook</strong> fills <strong class="text-slate-200">To</strong> + <strong class="text-slate-200">Subject</strong> with a blank body automatically. Tap <strong class="text-emerald-300">Save Receipt JPG</strong> first to save the cropped receipt to Photos/Files for attaching.</p>
-        <p class="text-slate-400">Want <strong class="text-amber-300">To + Subject + Picture</strong> sent automatically in 1 tap? <button id="openOutlookConnectBtn" type="button" class="text-amber-300 underline font-semibold hover:text-amber-200 cursor-pointer">Connect 1-Tap Work Outlook (2 min)</button></p>
+      <div class="flex items-center gap-2">
+        <input id="quickApiKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="Paste AQ... or AIza... key" class="flex-1 min-w-0 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
+        <button id="quickSaveKeyBtn" type="button" class="shrink-0 px-3.5 py-2 rounded-xl bg-cockpit-900 hover:bg-slate-800 text-amber-400 font-bold text-xs transition cursor-pointer">
+          Save
+        </button>
       </div>
     </section>
 
-    <!-- STEP 1: CAPTURE / UPLOAD RECEIPT CARD -->
-    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+    <!-- ==================== STEP 1: CAPTURE RECEIPT ==================== -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3.5">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
-          <span class="w-7 h-7 rounded-lg bg-cockpit-900 text-amber-400 font-bold text-xs flex items-center justify-center shrink-0">1</span>
-          <div class="min-w-0">
-            <div class="flex items-center flex-wrap gap-1.5">
-              <h2 class="text-sm sm:text-base font-bold text-slate-900">Capture Fuel Receipt</h2>
-              <button id="activeModelBadge" type="button" title="Tap to change AI model in Settings" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200 transition cursor-pointer">
-                Gemini Helium
-              </button>
-            </div>
-            <p class="text-xs text-slate-500">AI reads Flight #, UTC Date, Volume &amp; SG from any country format</p>
-          </div>
+          <span class="w-6 h-6 rounded-lg bg-cockpit-900 text-amber-400 font-bold text-xs flex items-center justify-center shrink-0">1</span>
+          <h2 class="text-sm font-bold text-slate-900 truncate">Receipt Photo</h2>
+          <button id="activeModelBadge" type="button" title="Tap to change AI model" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200 transition cursor-pointer shrink-0">
+            Gemini Helium
+          </button>
         </div>
-        <button id="resetAllBtn" type="button" class="hidden shrink-0 text-xs font-semibold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-lg transition cursor-pointer">
-          New Receipt
+        <button id="resetAllBtn" type="button" class="hidden shrink-0 text-xs font-semibold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 rounded-lg transition cursor-pointer">
+          New
         </button>
       </div>
 
-      <!-- Accessible File Inputs (sr-only for 100% iPhone Safari / Preview reliability) -->
+      <!-- Accessible Native iOS File Inputs -->
       <input id="cameraInput" type="file" accept="image/*" capture="environment" class="sr-only">
       <input id="galleryInput" type="file" accept="image/*" class="sr-only">
 
-      <!-- Large Thumb-Friendly Native Capture Labels -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <label id="takePhotoBtn" for="cameraInput" role="button" tabindex="0" class="w-full py-4 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 active:scale-[0.99] text-slate-950 font-bold text-sm sm:text-base shadow-md flex items-center justify-center gap-2.5 transition cursor-pointer select-none">
-          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+      <!-- Clean Two-Button Capture Row -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <label id="takePhotoBtn" for="cameraInput" role="button" tabindex="0" class="w-full py-3.5 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 active:scale-[0.98] text-slate-950 font-bold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-2 transition cursor-pointer select-none">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
           </svg>
-          <span>Take Receipt Photo</span>
+          <span>Take Photo</span>
         </label>
 
-        <label id="uploadPhotoBtn" for="galleryInput" role="button" tabindex="0" class="w-full py-4 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-semibold text-sm sm:text-base shadow-sm flex items-center justify-center gap-2.5 transition cursor-pointer select-none">
-          <svg class="w-5 h-5 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <label id="uploadPhotoBtn" for="galleryInput" role="button" tabindex="0" class="w-full py-3.5 px-3 rounded-xl bg-cockpit-900 hover:bg-slate-800 active:scale-[0.98] text-white font-semibold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-2 transition cursor-pointer select-none">
+          <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
           </svg>
-          <span>Choose from Photos</span>
+          <span>Choose Photo</span>
         </label>
       </div>
 
       <!-- AI Scanning Status Banner -->
-      <div id="aiStatusBanner" class="hidden rounded-xl p-3.5 text-xs sm:text-sm border flex items-start gap-3">
+      <div id="aiStatusBanner" class="hidden rounded-xl p-3 text-xs border flex items-start gap-2.5">
         <div id="aiStatusIcon" class="shrink-0 mt-0.5"></div>
         <div class="flex-1 min-w-0">
-          <p id="aiStatusTitle" class="font-bold"></p>
-          <p id="aiStatusDesc" class="text-xs opacity-90 mt-0.5"></p>
+          <p id="aiStatusTitle" class="font-bold leading-snug"></p>
+          <p id="aiStatusDesc" class="text-[11px] opacity-90 mt-0.5 leading-snug"></p>
         </div>
-        <button id="rescanAiBtn" type="button" class="hidden shrink-0 px-2.5 py-1.5 rounded-lg bg-white/80 hover:bg-white text-slate-900 font-semibold text-xs border border-slate-300 transition cursor-pointer">
-          Re-Scan AI
+        <button id="rescanAiBtn" type="button" class="hidden shrink-0 px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-900 font-semibold text-[11px] border border-slate-300 transition cursor-pointer">
+          Re-Scan
         </button>
       </div>
     </section>
 
-    <!-- STEP 2: FLIGHT DETAILS & FUEL KG CALCULATOR (Editable) -->
-    <section id="detailsSection" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+    <!-- ==================== STEP 2: FLIGHT & FUEL VERIFICATION ==================== -->
+    <section id="detailsSection" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3.5">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
-          <span class="w-7 h-7 rounded-lg bg-cockpit-900 text-amber-400 font-bold text-xs flex items-center justify-center shrink-0">2</span>
-          <div>
-            <h2 class="text-sm sm:text-base font-bold text-slate-900">Flight &amp; Fuel Verification</h2>
-            <p class="text-xs text-slate-500">Auto-filled by AI &mdash; tap any field to adjust</p>
-          </div>
+          <span class="w-6 h-6 rounded-lg bg-cockpit-900 text-amber-400 font-bold text-xs flex items-center justify-center shrink-0">2</span>
+          <h2 class="text-sm font-bold text-slate-900">Flight &amp; KG Calculation</h2>
         </div>
-        <span id="stationBadge" class="hidden text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200"></span>
+        <span id="stationBadge" class="hidden text-[11px] font-mono font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200"></span>
       </div>
 
-      <!-- Flight Number & UTC Date Grid -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <!-- Flight Number Input -->
-        <div class="space-y-1.5">
-          <label for="flightNumberInput" class="block text-xs font-bold uppercase tracking-wider text-slate-600">
-            Flight Number (Keep Leading Zeros)
-          </label>
+      <!-- Flight Number & UTC Date Side by Side -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="space-y-1">
+          <label for="flightNumberInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Flight #</label>
           <div class="flex items-center rounded-xl border border-slate-300 bg-slate-50 focus-within:ring-2 focus-within:ring-amber-500 focus-within:border-amber-500 focus-within:bg-white overflow-hidden transition">
-            <span class="px-3.5 py-3 bg-slate-200/80 text-slate-800 font-mono font-bold text-sm border-r border-slate-300 select-none">GFA</span>
-            <input id="flightNumberInput" type="text" inputmode="numeric" placeholder="013 or 7078" maxlength="6" class="w-full px-3.5 py-3 bg-transparent font-mono font-bold text-base text-slate-900 focus:outline-none">
+            <span class="px-2.5 py-2.5 bg-slate-200/80 text-slate-800 font-mono font-bold text-xs sm:text-sm border-r border-slate-300 select-none">GFA</span>
+            <input id="flightNumberInput" type="text" inputmode="numeric" placeholder="013" maxlength="6" class="w-full min-w-0 px-2.5 py-2.5 bg-transparent font-mono font-bold text-sm sm:text-base text-slate-900 focus:outline-none">
           </div>
         </div>
 
-        <!-- UTC Date Input -->
-        <div class="space-y-1.5">
+        <div class="space-y-1">
           <div class="flex items-center justify-between">
-            <label for="dateUtcInput" class="block text-xs font-bold uppercase tracking-wider text-slate-600">
-              Date in UTC (DDMMMYY)
-            </label>
-            <button id="setTodayUtcBtn" type="button" class="text-[11px] font-semibold text-amber-700 hover:text-amber-800 underline cursor-pointer">
-              Today UTC
-            </button>
+            <label for="dateUtcInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">UTC Date</label>
+            <button id="setTodayUtcBtn" type="button" class="text-[11px] font-semibold text-amber-700 hover:text-amber-800 underline cursor-pointer">Today</button>
           </div>
-          <input id="dateUtcInput" type="text" placeholder="24DEC26" maxlength="9" class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3.5 py-3 font-mono font-bold text-base uppercase text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition">
+          <input id="dateUtcInput" type="text" placeholder="24DEC26" maxlength="9" class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3 py-2.5 font-mono font-bold text-sm sm:text-base uppercase text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition">
         </div>
       </div>
 
-      <!-- Live Subject Preview Pill -->
-      <div class="rounded-xl bg-slate-900 text-white px-4 py-3 flex items-center justify-between gap-2">
-        <div class="min-w-0">
-          <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Generated Email Subject</span>
-          <span id="liveSubjectPreview" class="block font-mono font-bold text-base sm:text-lg text-amber-400 truncate">GFA---/DDMMMYY</span>
+      <!-- Compact Live Subject Strip -->
+      <div class="rounded-xl bg-slate-900 text-white px-3.5 py-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 shrink-0">Subject:</span>
+          <span id="liveSubjectPreview" class="font-mono font-bold text-sm sm:text-base text-amber-400 truncate">GFA---/DDMMMYY</span>
         </div>
-        <span class="shrink-0 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-slate-800 text-emerald-400 border border-slate-700">
-          Auto-Filled
-        </span>
+        <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-emerald-400 border border-slate-700">UTC</span>
       </div>
 
       <!-- Fuel KG Conversion Subsection -->
-      <div class="pt-3 border-t border-slate-200 space-y-3.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="text-sm font-bold text-slate-900">KG Uplift Calculation</h3>
-            <p id="kgDetectionNote" class="text-xs text-slate-500">Used when KG is missing on the fuel receipt</p>
-          </div>
-
-          <!-- Toggle: Stamp KG on Receipt -->
-          <label class="inline-flex items-center gap-2.5 cursor-pointer select-none bg-slate-100 px-3 py-2 rounded-xl border border-slate-200">
-            <input id="stampEnabledToggle" type="checkbox" checked class="w-4 h-4 rounded text-amber-600 focus:ring-amber-500 cursor-pointer">
-            <span class="text-xs font-bold text-slate-800">Write KG on Receipt</span>
+      <div class="pt-3 border-t border-slate-100 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <p id="kgDetectionNote" class="text-xs text-slate-500">Auto-converts USG/L + SG to whole KG</p>
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none bg-slate-100 px-2.5 py-1.5 rounded-lg border border-slate-200 shrink-0">
+            <input id="stampEnabledToggle" type="checkbox" checked class="w-3.5 h-3.5 rounded text-amber-600 focus:ring-amber-500 cursor-pointer">
+            <span class="text-[11px] font-bold text-slate-800">Stamp KG</span>
           </label>
         </div>
 
-        <!-- Volume + Unit + SG Inputs -->
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-          <!-- Uplift Volume -->
-          <div class="sm:col-span-5 space-y-1">
-            <label for="volumeInput" class="block text-xs font-semibold text-slate-600">Fuel Uplift Volume</label>
-            <input id="volumeInput" type="text" inputmode="decimal" placeholder="e.g. 17393" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 font-mono font-semibold text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500">
+        <!-- Volume + Unit + SG Grid -->
+        <div class="grid grid-cols-12 gap-2">
+          <div class="col-span-5 space-y-1">
+            <label for="volumeInput" class="block text-[11px] font-semibold text-slate-500">Volume</label>
+            <input id="volumeInput" type="text" inputmode="decimal" placeholder="17393" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono font-semibold text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
           </div>
 
-          <!-- Unit Selector (Liters vs USG) -->
-          <div class="sm:col-span-3 space-y-1">
-            <label class="block text-xs font-semibold text-slate-600">Unit</label>
-            <div class="grid grid-cols-2 rounded-xl border border-slate-300 overflow-hidden bg-slate-100 p-0.5">
-              <button type="button" data-unit="L" class="unit-btn py-2 text-xs font-bold rounded-lg bg-slate-900 text-amber-400 transition cursor-pointer">Liters</button>
-              <button type="button" data-unit="USG" class="unit-btn py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">USG</button>
+          <div class="col-span-3 space-y-1">
+            <label class="block text-[11px] font-semibold text-slate-500">Unit</label>
+            <div class="grid grid-cols-2 rounded-xl border border-slate-300 overflow-hidden bg-slate-100 p-0.5 h-[38px]">
+              <button type="button" data-unit="L" class="unit-btn text-[11px] font-bold rounded-lg bg-slate-900 text-amber-400 transition cursor-pointer">L</button>
+              <button type="button" data-unit="USG" class="unit-btn text-[11px] font-bold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">USG</button>
             </div>
           </div>
 
-          <!-- SG / Density Input -->
-          <div class="sm:col-span-4 space-y-1">
-            <label for="sgInput" class="block text-xs font-semibold text-slate-600">SG or kg/m&sup3;</label>
-            <input id="sgInput" type="text" inputmode="decimal" placeholder="0.75 or 795" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 font-mono font-semibold text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500">
+          <div class="col-span-4 space-y-1">
+            <label for="sgInput" class="block text-[11px] font-semibold text-slate-500">SG / kg/m&sup3;</label>
+            <input id="sgInput" type="text" inputmode="decimal" placeholder="0.75" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono font-semibold text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
           </div>
         </div>
 
         <!-- Auto Density Conversion Pill -->
-        <div id="densityConvertedNotice" class="hidden text-xs font-medium text-sky-800 bg-sky-50 border border-sky-200 rounded-xl px-3 py-2 flex items-center gap-2">
-          <svg class="w-4 h-4 shrink-0 text-sky-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-          </svg>
+        <div id="densityConvertedNotice" class="hidden text-[11px] font-medium text-sky-800 bg-sky-50 border border-sky-200 rounded-lg px-3 py-1.5 flex items-center gap-2">
           <span id="densityConvertedText"></span>
         </div>
 
         <!-- Live Calculation Formula Box -->
-        <div id="calcResultBox" class="rounded-xl bg-amber-50 border border-amber-200 p-3.5 space-y-1.5">
+        <div class="rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 space-y-1">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-900">Calculation to Stamp</span>
-            <span id="usgFactorTag" class="text-[11px] font-mono font-semibold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-md border border-amber-200">1 USG = 3.78541 L</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-900">KG Stamp Formula</span>
+            <span id="usgFactorTag" class="text-[10px] font-mono font-semibold text-amber-800">1 USG = 3.78541 L</span>
           </div>
-          <div id="calcFormulaLines" class="font-mono text-xs sm:text-sm font-bold text-slate-900 space-y-0.5">
-            <span class="text-slate-500 font-sans font-normal">Enter Volume &amp; SG (or scan receipt) to auto-calculate KG.</span>
+          <div id="calcFormulaLines" class="font-mono text-xs sm:text-sm font-bold text-slate-900">
+            <span class="text-slate-500 font-sans font-normal text-xs">Enter Volume &amp; SG (or scan receipt) to auto-calculate KG.</span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- STEP 3: DOCUMENT BORDER CROP & INTERACTIVE STAMP CANVAS -->
-    <section id="editorSection" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5">
-          <span class="w-7 h-7 rounded-lg bg-cockpit-900 text-amber-400 font-bold text-xs flex items-center justify-center shrink-0">3</span>
-          <div>
-            <h2 class="text-sm sm:text-base font-bold text-slate-900">Document Crop &amp; Stamp</h2>
-            <p id="editorModeHint" class="text-xs text-slate-500">Auto-detects receipt edges &amp; crops cleanly (original photo look)</p>
-          </div>
+    <!-- ==================== STEP 3: DOCUMENT CROP & STAMP ==================== -->
+    <section id="editorSection" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-6 h-6 rounded-lg bg-cockpit-900 text-amber-400 font-bold text-xs flex items-center justify-center shrink-0">3</span>
+          <h2 class="text-sm font-bold text-slate-900 truncate">Document Crop &amp; Stamp</h2>
         </div>
 
-        <!-- Quick Toolbar: Auto-Find Edges & Rotate 90 Degrees -->
-        <div class="flex items-center gap-1.5">
-          <button id="autoDetectEdgesBtn" type="button" disabled class="disabled:opacity-40 px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-bold border border-amber-300 flex items-center gap-1.5 transition cursor-pointer">
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V6a2 2 0 012-2h2M4 16v2a2 2 0 002 2h2m8-16h2a2 2 0 012 2v2m-4 12h2a2 2 0 002-2v-2"/>
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/>
-            </svg>
-            <span>Auto-Find</span>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="autoDetectEdgesBtn" type="button" disabled class="disabled:opacity-40 px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 text-[11px] font-bold border border-amber-300 transition cursor-pointer">
+            Auto-Find
           </button>
-
-          <button id="rotateBtn" type="button" disabled class="disabled:opacity-40 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-200 flex items-center gap-1.5 transition cursor-pointer">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-            </svg>
-            <span>Rotate</span>
+          <button id="rotateBtn" type="button" disabled class="disabled:opacity-40 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold border border-slate-200 transition cursor-pointer">
+            Rotate 90&deg;
           </button>
         </div>
       </div>
 
-      <!-- Editor Mode Switcher: Adjust Document Borders vs Stamp & Final Preview -->
-      <div class="grid grid-cols-2 gap-2">
-        <button type="button" data-editor-mode="crop" class="editor-mode-btn py-2.5 px-3 rounded-xl text-xs font-bold border bg-slate-900 text-amber-400 border-slate-900 flex items-center justify-center gap-1.5 transition cursor-pointer">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
-          </svg>
-          <span>1. Adjust Borders</span>
+      <!-- Segmented Mode Switcher -->
+      <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+        <button type="button" data-editor-mode="crop" class="editor-mode-btn py-2 px-3 rounded-lg text-xs font-bold bg-slate-900 text-amber-400 transition cursor-pointer">
+          1. Adjust Borders
         </button>
-        <button type="button" data-editor-mode="stamp" class="editor-mode-btn py-2.5 px-3 rounded-xl text-xs font-bold border bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100 flex items-center justify-center gap-1.5 transition cursor-pointer">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-          </svg>
-          <span>2. Stamp &amp; Preview</span>
+        <button type="button" data-editor-mode="stamp" class="editor-mode-btn py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+          2. Stamp &amp; Preview
         </button>
       </div>
 
-      <!-- Auto-Edge Detection Status Pill -->
-      <div id="edgeStatusPill" class="hidden rounded-xl px-3.5 py-2 text-xs font-semibold border flex items-center justify-between gap-2 bg-emerald-50 border-emerald-200 text-emerald-900">
+      <!-- Auto-Edge Status Pill -->
+      <div id="edgeStatusPill" class="hidden rounded-xl px-3 py-2 text-[11px] font-semibold border flex items-center justify-between gap-2 bg-emerald-50 border-emerald-200 text-emerald-900">
         <div class="flex items-center gap-2 min-w-0">
           <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
-          <span id="edgeStatusText" class="truncate">Receipt edges auto-detected &amp; cropped</span>
+          <span id="edgeStatusText" class="truncate">Receipt edges auto-detected</span>
         </div>
-        <button id="edgeStatusActionBtn" type="button" class="shrink-0 text-[11px] font-bold underline text-emerald-800 hover:text-emerald-950 cursor-pointer">
-          Adjust Borders
+        <button id="edgeStatusActionBtn" type="button" class="shrink-0 font-bold underline text-emerald-800 hover:text-emerald-950 cursor-pointer">
+          Adjust
         </button>
       </div>
 
-      <!-- Canvas Workspace Container -->
-      <div id="canvasWrapper" class="relative w-full rounded-2xl bg-slate-200/80 border-2 border-dashed border-slate-300 overflow-hidden min-h-[260px] flex items-center justify-center">
-        <!-- Empty Placeholder State -->
-        <div id="canvasEmptyState" class="text-center p-8 space-y-2">
-          <div class="w-14 h-14 rounded-2xl bg-slate-300/70 text-slate-500 mx-auto flex items-center justify-center">
-            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+      <!-- Canvas Workspace -->
+      <div id="canvasWrapper" class="relative w-full rounded-xl bg-slate-200/75 border-2 border-dashed border-slate-300 overflow-hidden min-h-[220px] flex items-center justify-center">
+        <div id="canvasEmptyState" class="text-center p-6 space-y-1.5">
+          <div class="w-12 h-12 rounded-2xl bg-slate-300/70 text-slate-500 mx-auto flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
             </svg>
           </div>
-          <p class="text-sm font-bold text-slate-600">No Receipt Loaded Yet</p>
-          <p class="text-xs text-slate-500 max-w-xs mx-auto">Tap <strong>Take Receipt Photo</strong> or <strong>Choose from Photos</strong> above (or drop an image here).</p>
+          <p class="text-xs font-bold text-slate-600">No Receipt Loaded</p>
+          <p class="text-[11px] text-slate-500">Tap <strong>Take Photo</strong> or <strong>Choose Photo</strong> above</p>
         </div>
 
-        <!-- Interactive Receipt Canvas -->
         <canvas id="receiptCanvas" class="hidden w-full h-auto block cursor-crosshair"></canvas>
 
-        <!-- AI Scanning Overlay Animation -->
-        <div id="scanningOverlay" class="hidden absolute inset-0 bg-slate-900/55 backdrop-blur-[2px] flex flex-col items-center justify-center z-10 p-4 text-center">
+        <!-- AI Scanning Overlay -->
+        <div id="scanningOverlay" class="hidden absolute inset-0 bg-slate-900/60 backdrop-blur-[2px] flex flex-col items-center justify-center z-10 p-4 text-center">
           <div class="absolute inset-x-0 top-0 h-1 bg-amber-400 shadow-[0_0_16px_4px_rgba(251,191,36,0.85)] animate-scanline"></div>
-          <div class="w-12 h-12 rounded-2xl bg-slate-900 border border-amber-400/50 flex items-center justify-center mb-3 shadow-xl">
-            <svg class="w-6 h-6 text-amber-400 animate-spin" fill="none" viewBox="0 0 24 24">
+          <div class="w-11 h-11 rounded-2xl bg-slate-900 border border-amber-400/50 flex items-center justify-center mb-2.5 shadow-xl">
+            <svg class="w-5 h-5 text-amber-400 animate-spin" fill="none" viewBox="0 0 24 24">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
               <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
             </svg>
           </div>
-          <p id="scanningModelLabel" class="text-white font-bold text-sm sm:text-base">Reading Receipt with Gemini Helium...</p>
-          <p class="text-amber-300 text-xs mt-1">Detecting Flight #, UTC Date, Fuel Uplift, SG &amp; Document Edges</p>
+          <p id="scanningModelLabel" class="text-white font-bold text-sm">Reading Receipt with Gemini Helium...</p>
+          <p class="text-amber-300 text-[11px] mt-0.5">Flight #, UTC Date, Fuel &amp; Document Edges</p>
         </div>
       </div>
 
-      <!-- Border Crop Controls Panel (Shown in Adjust Borders Mode) -->
-      <div id="cropControlsPanel" class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-3">
-        <p class="text-xs text-slate-600 leading-relaxed">
-          Edges are detected automatically. Drag any <strong>corner circle</strong> or <strong>edge handle</strong> to fine-tune the outline&mdash;your photo keeps its natural original colors and brightness with zero filters.
-        </p>
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="applyCropBtn" type="button" disabled class="disabled:opacity-40 flex-1 min-w-[160px] py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm shadow-sm transition cursor-pointer">
-            Apply Crop &amp; View Stamp
-          </button>
-          <button id="fullPhotoBorderBtn" type="button" disabled class="disabled:opacity-40 py-2.5 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-700 font-semibold text-xs border border-slate-300 transition cursor-pointer">
-            Full Photo
-          </button>
-          <button id="resetBorderBtn" type="button" disabled class="disabled:opacity-40 py-2.5 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-700 font-semibold text-xs border border-slate-300 transition cursor-pointer">
-            Re-Detect
-          </button>
-        </div>
+      <!-- Border Controls (Adjust Borders Mode) -->
+      <div id="cropControlsPanel" class="flex items-center gap-2">
+        <button id="applyCropBtn" type="button" disabled class="disabled:opacity-40 flex-1 py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-sm transition cursor-pointer">
+          Apply Crop &amp; View Stamp
+        </button>
+        <button id="fullPhotoBorderBtn" type="button" disabled class="disabled:opacity-40 py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs border border-slate-200 transition cursor-pointer">
+          Full Photo
+        </button>
       </div>
 
-      <!-- Stamp Size & Ink Styling Controls (Shown in Stamp & Preview Mode) -->
-      <div id="stampControlsPanel" class="hidden bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-3">
-        <!-- Stamp Size Slider -->
-        <div class="space-y-1">
-          <div class="flex items-center justify-between text-xs font-semibold text-slate-700">
-            <span>Stamp Text Size</span>
-            <span id="stampSizeLabel" class="font-mono text-slate-500">100%</span>
-          </div>
-          <input id="stampSizeSlider" type="range" min="0.55" max="1.75" step="0.05" value="1.0" class="w-full accent-amber-500 cursor-pointer">
+      <!-- Stamp Controls (Stamp & Preview Mode) -->
+      <div id="stampControlsPanel" class="hidden bg-slate-50 rounded-xl border border-slate-200 p-3 space-y-2.5">
+        <div class="flex items-center gap-3">
+          <span class="text-[11px] font-semibold text-slate-600 shrink-0">Size</span>
+          <input id="stampSizeSlider" type="range" min="0.55" max="1.75" step="0.05" value="1.0" class="flex-1 accent-amber-500 cursor-pointer">
+          <span id="stampSizeLabel" class="text-[11px] font-mono text-slate-500 w-9 text-right">100%</span>
         </div>
 
-        <!-- Ink Color & White Backdrop Controls -->
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200">
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200">
           <div class="flex items-center gap-2">
-            <span class="text-xs font-semibold text-slate-600">Ink:</span>
-            <button type="button" data-color="#1e3a8a" title="Blue Pen Ink" class="ink-btn w-7 h-7 rounded-full bg-blue-900 ring-2 ring-offset-2 ring-amber-500 cursor-pointer transition"></button>
-            <button type="button" data-color="#0f172a" title="Black Ink" class="ink-btn w-7 h-7 rounded-full bg-slate-900 ring-offset-2 cursor-pointer transition"></button>
-            <button type="button" data-color="#b91c1c" title="Red Stamp Ink" class="ink-btn w-7 h-7 rounded-full bg-red-700 ring-offset-2 cursor-pointer transition"></button>
+            <span class="text-[11px] font-semibold text-slate-600">Ink:</span>
+            <button type="button" data-color="#1e3a8a" title="Blue Ink" class="ink-btn w-6 h-6 rounded-full bg-blue-900 ring-2 ring-offset-2 ring-amber-500 cursor-pointer transition"></button>
+            <button type="button" data-color="#0f172a" title="Black Ink" class="ink-btn w-6 h-6 rounded-full bg-slate-900 ring-offset-2 cursor-pointer transition"></button>
+            <button type="button" data-color="#b91c1c" title="Red Ink" class="ink-btn w-6 h-6 rounded-full bg-red-700 ring-offset-2 cursor-pointer transition"></button>
           </div>
 
-          <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
-            <input id="stampBackdropToggle" type="checkbox" checked class="w-4 h-4 rounded text-amber-600 focus:ring-amber-500">
-            <span>Clean White Box Behind Text</span>
+          <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer">
+            <input id="stampBackdropToggle" type="checkbox" checked class="w-3.5 h-3.5 rounded text-amber-600 focus:ring-amber-500">
+            <span>White Box</span>
           </label>
         </div>
       </div>
     </section>
 
-    <!-- STEP 4: SINGLE-BUTTON OUTLOOK SEND -->
-    <section class="bg-cockpit-900 text-white rounded-2xl shadow-xl border border-slate-800 p-4 sm:p-5 space-y-4">
+    <!-- ==================== STEP 4: ONE-CLICK OUTLOOK SEND ==================== -->
+    <section class="bg-cockpit-900 text-white rounded-2xl shadow-lg border border-slate-800 p-4 space-y-3.5">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
-          <span class="w-7 h-7 rounded-lg bg-amber-500 text-slate-950 font-extrabold text-xs flex items-center justify-center shrink-0">4</span>
+          <span class="w-6 h-6 rounded-lg bg-amber-500 text-slate-950 font-extrabold text-xs flex items-center justify-center shrink-0">4</span>
           <div>
-            <h2 class="text-sm sm:text-base font-bold text-white">Send via Work Outlook</h2>
-            <p class="text-xs text-slate-400">From <span id="senderEmailLabel" class="text-amber-300 font-mono">523712@gulfair.com</span> &bull; Body left blank per SOP</p>
+            <h2 class="text-sm font-bold text-white leading-tight">Send via Outlook</h2>
+            <p class="text-[11px] text-slate-400">From <span id="senderEmailLabel" class="text-amber-300 font-mono">523712@gulfair.com</span> &bull; Blank body</p>
           </div>
         </div>
-        <span id="sendModeBadge" class="shrink-0 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-800 text-amber-300 border border-slate-700">
-          1-Tap Outlook
+        <span class="shrink-0 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-800 text-emerald-400 border border-slate-700">
+          1-Click
         </span>
       </div>
 
-      <!-- Compact Read-Only Email Preview Card -->
-      <div class="rounded-xl bg-slate-800/90 border border-slate-700 divide-y divide-slate-700/80 text-xs sm:text-sm overflow-hidden">
-        <div id="summaryToRow" role="button" tabindex="0" title="Tap to copy recipient email if needed" class="p-3 flex items-center justify-between gap-2 hover:bg-slate-800 transition cursor-pointer">
-          <div class="min-w-0">
-            <span class="text-[10px] uppercase tracking-wider text-slate-400 block">To</span>
-            <span id="summaryToEmail" class="font-mono font-semibold text-slate-100 break-all">Fuel.datavalidation@gulfair.com</span>
-          </div>
-          <span class="shrink-0 text-[10px] text-emerald-400 font-semibold">Ready</span>
+      <!-- Compact Read-Only Email Summary (Tap To or Subject anytime to copy) -->
+      <div class="rounded-xl bg-slate-800/80 border border-slate-700/90 divide-y divide-slate-700/80 text-xs overflow-hidden">
+        <div id="summaryToRow" role="button" tabindex="0" class="px-3 py-2.5 flex items-center justify-between gap-2 hover:bg-slate-800 transition cursor-pointer">
+          <span class="text-slate-400 shrink-0 w-14">To</span>
+          <span id="summaryToEmail" class="font-mono font-semibold text-slate-100 truncate flex-1 text-right">Fuel.datavalidation@gulfair.com</span>
         </div>
 
-        <div id="summarySubjectRow" role="button" tabindex="0" title="Tap to copy subject if needed" class="p-3 flex items-center justify-between gap-2 hover:bg-slate-800 transition cursor-pointer">
-          <div class="min-w-0">
-            <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Subject</span>
-            <span id="summarySubject" class="font-mono font-bold text-amber-400 text-sm sm:text-base break-all">GFA---/DDMMMYY</span>
-          </div>
-          <span class="shrink-0 text-[10px] text-amber-300 font-semibold">Included</span>
+        <div id="summarySubjectRow" role="button" tabindex="0" class="px-3 py-2.5 flex items-center justify-between gap-2 hover:bg-slate-800 transition cursor-pointer">
+          <span class="text-slate-400 shrink-0 w-14">Subject</span>
+          <span id="summarySubject" class="font-mono font-bold text-amber-400 truncate flex-1 text-right">GFA---/DDMMMYY</span>
         </div>
 
-        <div class="p-3 flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Attachment &amp; Body</span>
-            <span class="text-slate-300 text-xs">File: <span id="summaryFileName" class="font-mono text-emerald-400">GFA_RECEIPT.jpg</span> &bull; Body: <strong class="text-white">(Blank)</strong></span>
-          </div>
-          <span class="shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">JPG</span>
+        <div class="px-3 py-2.5 flex items-center justify-between gap-2">
+          <span class="text-slate-400 shrink-0 w-14">Picture</span>
+          <span class="text-slate-300 truncate flex-1 text-right"><span id="summaryFileName" class="font-mono text-emerald-400">GFA_RECEIPT.jpg</span> &bull; Body: <strong class="text-white">Blank</strong></span>
         </div>
       </div>
 
-      <!-- ONE UNIFIED PRIMARY ACTION BUTTON -->
-      <button id="oneTapOutlookBtn" type="button" class="w-full py-4 px-5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 active:scale-[0.99] disabled:opacity-60 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg flex items-center justify-center gap-2.5 transition cursor-pointer">
+      <!-- SINGLE PRIMARY BUTTON: COPIES PICTURE + OPENS OUTLOOK WITH TO & SUBJECT -->
+      <button id="oneTapOutlookBtn" type="button" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 active:scale-[0.98] disabled:opacity-60 text-slate-950 font-extrabold text-sm shadow-lg flex items-center justify-center gap-2 transition cursor-pointer">
         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
         </svg>
-        <span id="oneTapOutlookBtnLabel">Open Outlook with Receipt &amp; Subject</span>
+        <span id="oneTapOutlookBtnLabel">Open Outlook (To + Subject + Picture)</span>
       </button>
 
-      <!-- Concise Status / Upgrade Hint -->
-      <div id="oneTapOutlookSubtext" class="text-[11px] text-slate-400 leading-relaxed bg-slate-800/50 rounded-xl p-3 border border-slate-800 space-y-1.5">
-        <p>Sends your cropped receipt JPG + <strong class="text-slate-200">Subject</strong> together in one tap (body kept blank). On iPhone, tap <strong class="text-white">Outlook</strong> in the popup.</p>
-        <p class="text-slate-400">Want <strong class="text-amber-300">To + Subject + Picture</strong> filled automatically with zero extra taps? <button id="openOutlookConnectBtn" type="button" class="text-amber-300 underline font-semibold hover:text-amber-200 cursor-pointer">Connect 1-Tap Work Outlook (2 min)</button></p>
+      <!-- Subtle Helper Footer & Optional Save JPG Link -->
+      <div class="flex items-center justify-between gap-2 text-[11px] text-slate-400 pt-0.5">
+        <span class="leading-snug">Copies picture &amp; opens Outlook with <strong class="text-slate-200">To</strong> + <strong class="text-slate-200">Subject</strong> &mdash; just tap <strong class="text-amber-300">Paste &rarr; Send</strong>.</span>
+        <button id="saveJpgLinkBtn" type="button" class="shrink-0 text-slate-300 hover:text-white underline font-semibold cursor-pointer">
+          Save .JPG
+        </button>
       </div>
     </section>
 
   </main>
 
-  <!-- ==================== SETTINGS & GITHUB GUIDE MODAL ==================== -->
+  <!-- ==================== SETTINGS MODAL ==================== -->
   <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden">
-      <!-- Modal Header -->
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[88vh] flex flex-col overflow-hidden">
       <div class="px-5 py-4 bg-cockpit-900 text-white flex items-center justify-between">
         <div>
-          <h3 class="text-base font-bold">Settings &amp; GitHub / iPhone Setup</h3>
-          <p class="text-xs text-slate-400">Saved permanently on your iPhone</p>
+          <h3 class="text-base font-bold">Settings</h3>
+          <p class="text-xs text-slate-400">Saved locally on your iPhone</p>
         </div>
         <button id="closeSettingsBtn" type="button" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -508,95 +430,57 @@
         </button>
       </div>
 
-      <!-- Modal Body -->
-      <div class="p-5 overflow-y-auto space-y-5 text-sm">
-        <div class="space-y-3.5">
+      <div class="p-5 overflow-y-auto space-y-4 text-sm">
+        <div>
+          <label for="settingRecipient" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Recipient Email</label>
+          <input id="settingRecipient" type="email" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500">
+        </div>
+
+        <div>
+          <label for="settingSender" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Your Work Outlook Email</label>
+          <input id="settingSender" type="email" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
           <div>
-            <label for="settingRecipient" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Default Recipient Email</label>
-            <input id="settingRecipient" type="email" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <label for="settingUsgFactor" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">USG to L Factor</label>
+            <input id="settingUsgFactor" type="number" step="0.00001" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500">
           </div>
 
           <div>
-            <label for="settingSender" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Your Work Outlook Email (Reference)</label>
-            <input id="settingSender" type="email" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500">
-          </div>
-
-          <div>
-            <label for="settingUsgFactor" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">USG to Liter Factor</label>
-            <input id="settingUsgFactor" type="number" step="0.00001" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500">
-          </div>
-
-          <div>
-            <label for="settingAiModel" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">AI Vision Model</label>
-            <select id="settingAiModel" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
-              <option value="gemini-helium">Gemini Helium — Fast &amp; Smart (Default)</option>
-              <option value="gemini-4-hydrogen">Gemini 4 Hydrogen — High-Accuracy Vision</option>
-              <option value="gemini-3.8-flash">Gemini 3.8 Flash — Ultra-Fast Vision</option>
-              <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite — Fastest Extraction</option>
-              <option value="gemini-2.5-flash">Gemini 2.5 Flash — Classic Fast</option>
+            <label for="settingAiModel" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">AI Model</label>
+            <select id="settingAiModel" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2.5 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="gemini-helium">Gemini Helium</option>
+              <option value="gemini-4-hydrogen">Gemini 4 Hydrogen</option>
+              <option value="gemini-3.8-flash">Gemini 3.8 Flash</option>
+              <option value="gemini-3.5-flash-lite">Gemini 3.5 Lite</option>
+              <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
             </select>
-          </div>
-
-          <!-- Gemini API Key Field (Stored privately on device only — never in GitHub code) -->
-          <div>
-            <div class="flex items-center justify-between mb-1">
-              <label for="settingApiKey" class="block text-xs font-bold uppercase tracking-wider text-slate-600">Gemini API Key (AQ. or AIza)</label>
-              <button id="testApiKeyBtn" type="button" class="text-[11px] font-bold text-amber-700 hover:text-amber-800 underline cursor-pointer">
-                Test API Key
-              </button>
-            </div>
-            <div class="flex items-center gap-2">
-              <input id="settingApiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your AQ... or AIza... key" class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500">
-              <button id="toggleApiKeyVisBtn" type="button" class="shrink-0 px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-300 transition cursor-pointer">
-                Show
-              </button>
-            </div>
-            <p class="mt-1 text-[11px] text-slate-500">Stored locally in your iPhone browser so GitHub never flags a secret.</p>
-            <p id="apiKeyTestResult" class="hidden mt-1.5 text-xs font-medium rounded-lg px-2.5 py-1.5 border"></p>
-          </div>
-
-          <div class="pt-2 border-t border-slate-200 space-y-2.5">
-            <div>
-              <label for="settingPowerAutomateUrl" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">1-Tap Direct Work Outlook (Power Automate URL)</label>
-              <input id="settingPowerAutomateUrl" type="url" placeholder="https://prod-xx.logic.azure.com/workflows/..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500">
-            </div>
-
-            <!-- 2-Minute Power Automate Guide for True Zero-Step Sending from 523712@gulfair.com -->
-            <div class="rounded-xl bg-amber-50/80 border border-amber-200 p-3 space-y-2 text-xs text-slate-700">
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-bold text-amber-950">How to enable 100% 1-Tap Outlook (To + Subject + Picture)</span>
-                <button id="copyFlowSchemaBtn" type="button" class="shrink-0 px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] transition cursor-pointer">
-                  Copy JSON Schema
-                </button>
-              </div>
-              <ol class="list-decimal list-inside space-y-1 leading-relaxed text-[11px]">
-                <li>Open <strong>make.powerautomate.com</strong> signed into <strong>523712@gulfair.com</strong> &rarr; <strong>Create &rarr; Instant cloud flow &rarr; Skip</strong>.</li>
-                <li>Add trigger <strong>When an HTTP request is received</strong> &rarr; tap <strong>Use sample payload / Paste JSON Schema</strong> above.</li>
-                <li>Add action <strong>Office 365 Outlook &rarr; Send an email (V2)</strong>: set <strong>To</strong> = <code class="bg-white px-1 rounded">to</code>, <strong>Subject</strong> = <code class="bg-white px-1 rounded">subject</code>, <strong>Body</strong> = blank, <strong>Attachment Name</strong> = <code class="bg-white px-1 rounded">fileName</code>, <strong>Attachment Content</strong> = <code class="bg-white px-1 rounded">base64ToBinary(triggerBody()?['fileBase64'])</code>.</li>
-                <li>Save the flow, copy the generated <strong>HTTP POST URL</strong>, and paste it above.</li>
-              </ol>
-            </div>
           </div>
         </div>
 
-        <!-- GitHub Pages & iPhone Home Screen Instructions -->
-        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2.5 text-xs text-slate-700">
-          <h4 class="font-bold text-slate-900 text-sm flex items-center gap-2">
-            <span class="w-5 h-5 rounded-md bg-amber-500 text-slate-950 font-bold flex items-center justify-center text-[11px]">i</span>
-            How to Put This App on Your iPhone Home Screen
-          </h4>
-          <ol class="list-decimal list-inside space-y-1.5 leading-relaxed">
-            <li>Create a new GitHub repository (e.g., <code class="bg-slate-200 px-1 rounded">gfa-fuel-scanner</code>).</li>
-            <li>Upload this single file named <code class="bg-slate-200 px-1 rounded">index.html</code> (contains zero secrets, so GitHub accepts it right away).</li>
-            <li>In GitHub: go to <strong>Settings &rarr; Pages &rarr; Deploy from branch (main)</strong> and copy your live URL.</li>
-            <li>Open that URL in <strong>Safari on your iPhone</strong>, tap <strong>Share &rarr; Add to Home Screen</strong>.</li>
-            <li>Open the app from your <strong>Home Screen icon</strong>, paste your Gemini API key once in the top bar (or Settings), and you're ready to fly!</li>
-          </ol>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="settingApiKey" class="block text-xs font-bold uppercase tracking-wider text-slate-600">Gemini API Key</label>
+            <button id="testApiKeyBtn" type="button" class="text-[11px] font-bold text-amber-700 hover:text-amber-800 underline cursor-pointer">Test Key</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="settingApiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste AQ... or AIza... key" class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <button id="toggleApiKeyVisBtn" type="button" class="shrink-0 px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-300 transition cursor-pointer">
+              Show
+            </button>
+          </div>
+          <p id="apiKeyTestResult" class="hidden mt-1.5 text-xs font-medium rounded-lg px-2.5 py-1.5 border"></p>
+        </div>
+
+        <!-- Compact GitHub / iPhone Home Screen Note -->
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-xs text-slate-600 space-y-1">
+          <p class="font-bold text-slate-800">Add to iPhone Home Screen</p>
+          <p>Upload <code class="bg-slate-200 px-1 rounded">index.html</code> to GitHub &rarr; enable <strong>Pages</strong> &rarr; open in iPhone Safari &rarr; tap <strong>Share &rarr; Add to Home Screen</strong>.</p>
         </div>
       </div>
 
-      <!-- Modal Footer -->
-      <div class="p-4 border-t border-slate-200 bg-slate-50 flex justify-end gap-2">
+      <div class="p-4 border-t border-slate-200 bg-slate-50">
         <button id="saveSettingsBtn" type="button" class="w-full py-3 px-4 rounded-xl bg-cockpit-900 hover:bg-slate-800 text-amber-400 font-bold text-sm transition cursor-pointer">
           Save Settings
         </button>
@@ -606,11 +490,11 @@
 
   <!-- ==================== RECENT RECEIPTS LOG MODAL ==================== -->
   <div id="historyModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[85vh] flex flex-col overflow-hidden">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[82vh] flex flex-col overflow-hidden">
       <div class="px-5 py-4 bg-cockpit-900 text-white flex items-center justify-between">
         <div>
-          <h3 class="text-base font-bold">Recent Fuel Receipts Log</h3>
-          <p class="text-xs text-slate-400">Stored locally on your device</p>
+          <h3 class="text-base font-bold">Recent Fuel Receipts</h3>
+          <p class="text-xs text-slate-400">Saved locally on your iPhone</p>
         </div>
         <button id="closeHistoryBtn" type="button" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -619,15 +503,13 @@
         </button>
       </div>
 
-      <div id="historyListContainer" class="p-4 overflow-y-auto space-y-2.5 flex-1 min-h-[180px]">
-        <!-- Populated dynamically -->
-      </div>
+      <div id="historyListContainer" class="p-4 overflow-y-auto space-y-2 flex-1 min-h-[160px]"></div>
 
       <div class="p-4 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-3">
         <button id="clearHistoryBtn" type="button" class="text-xs font-semibold text-rose-600 hover:text-rose-700 px-3 py-2 rounded-lg hover:bg-rose-50 transition cursor-pointer">
           Clear Log
         </button>
-        <button id="closeHistoryFooterBtn" type="button" class="px-5 py-2.5 rounded-xl bg-cockpit-900 text-white text-xs font-bold cursor-pointer">
+        <button id="closeHistoryFooterBtn" type="button" class="px-5 py-2 rounded-xl bg-cockpit-900 text-white text-xs font-bold cursor-pointer">
           Done
         </button>
       </div>
@@ -637,27 +519,23 @@
   <!-- ==================== APPLICATION SCRIPT ==================== -->
   <script>
     /**
-     * Gulf Air Fuel Receipt Scanner (Single-File PWA — GitHub-Safe, Zero Embedded Secrets)
-     * ------------------------------------------------------------------------------------
-     * 1. Gemini Vision AI extraction supporting both AQ. and AIza keys (stored privately
-     *    in device localStorage so GitHub Push Protection never blocks commits).
-     * 2. Universal fuel conversion: USG -> Liters (3.78541), kg/m3 -> SG auto-conversion,
-     *    and nearest whole KG rounding.
-     * 3. On-device automatic document edge finding + interactive 4-corner perspective crop
-     *    with 2.2x precision zoom loupe and ZERO color/brightness filters.
-     * 4. AI empty-space stamp placement with smooth finger drag, tap-to-place, and resize.
-     * 5. Single unified Outlook button: packages cropped JPG + Subject (body blank) in one tap,
-     *    or sends directly from 523712@gulfair.com if a Power Automate URL is configured.
+     * Gulf Air Fuel Receipt Scanner (Single-File PWA — GitHub-Safe, Zero External Apps)
+     * ---------------------------------------------------------------------------------
+     * 1. Gemini Vision AI extraction supporting AQ. and AIza keys (stored privately on device).
+     * 2. Fuel conversion: USG -> Liters (3.78541), kg/m3 -> SG auto-conversion, whole-KG rounding.
+     * 3. Automatic on-device document edge finding + 4-corner perspective crop (zero filters).
+     * 4. Interactive KG stamp placement with tap/drag & size/ink controls.
+     * 5. One-Click Outlook Handoff (zero external apps): copies cropped & stamped receipt image
+     *    directly to the iPhone clipboard AND immediately opens Outlook pre-filled with To,
+     *    Subject (GFAXXXX/DDMMMYY), and blank body — just tap Paste -> Send.
      */
     (function () {
       'use strict';
 
       // =========================================================================
-      // 1. CONFIGURATION, MODELS & PERSISTENT SETTINGS
+      // 1. CONFIGURATION, MODELS & STORAGE
       // =========================================================================
 
-      // Intentionally blank so GitHub Secret Scanning never flags or blocks your repo.
-      // Paste your Gemini API key once inside the app on your iPhone (saved locally).
       const DEFAULT_GEMINI_API_KEY = '';
 
       const STORAGE_KEYS = {
@@ -708,15 +586,11 @@
         senderEmail: '523712@gulfair.com',
         usgToLiter: 3.78541,
         aiModel: 'gemini-helium',
-        apiKey: DEFAULT_GEMINI_API_KEY,
-        powerAutomateUrl: ''
+        apiKey: DEFAULT_GEMINI_API_KEY
       };
 
       const MONTHS_UTC = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 
-      /**
-       * Safely loads persisted user settings from localStorage (migrating older keys if present).
-       */
       function loadSettings() {
         try {
           const raw = localStorage.getItem(STORAGE_KEYS.SETTINGS);
@@ -729,7 +603,6 @@
               apiKey: String(parsed.apiKey || '').trim()
             };
           }
-
           for (const key of STORAGE_KEYS.LEGACY_KEYS) {
             const legacyRaw = localStorage.getItem(key);
             if (legacyRaw) {
@@ -745,14 +618,11 @@
             }
           }
         } catch (err) {
-          // Ignore storage restrictions in private browsing / sandboxed iframes
+          // Ignore storage restrictions
         }
         return { ...DEFAULT_SETTINGS };
       }
 
-      /**
-       * Persists user settings safely to localStorage.
-       */
       function saveSettings(newSettings) {
         try {
           localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(newSettings));
@@ -761,9 +631,6 @@
         }
       }
 
-      /**
-       * Loads recent receipt history from localStorage.
-       */
       function loadHistory() {
         try {
           const raw = localStorage.getItem(STORAGE_KEYS.HISTORY);
@@ -773,9 +640,6 @@
         }
       }
 
-      /**
-       * Saves a submitted receipt entry to localStorage (keeps latest 30).
-       */
       function addHistoryEntry(entry) {
         try {
           const history = loadHistory();
@@ -798,40 +662,33 @@
       let settings = loadSettings();
 
       const state = {
-        sourceImage: null,         // HTMLImageElement of loaded receipt
-        sourceBase64: null,        // Compressed JPEG base64 sent to Gemini Vision
-        rotationDeg: 0,            // 0, 90, 180, 270
-        editorMode: 'crop',        // 'crop' (adjust 4-corner document border) | 'stamp' (cropped preview + KG stamp)
-        unit: 'L',                 // 'L' | 'USG'
+        sourceImage: null,
+        sourceBase64: null,
+        rotationDeg: 0,
+        editorMode: 'crop',
+        unit: 'L',
         stampEnabled: true,
         stampBackdrop: true,
         stampColor: '#1e3a8a',
         stampScale: 1.0,
-        // Normalized (0..1) 4-corner document border [TL, TR, BR, BL] on the rotated photo
         cropCorners: [
           { x: 0.06, y: 0.06 },
           { x: 0.94, y: 0.06 },
           { x: 0.94, y: 0.94 },
           { x: 0.06, y: 0.94 }
         ],
-        autoDetectedCorners: null, // On-device computer vision detected corners
-        autoEdgeConfidence: 0,     // Confidence score (0..1) of on-device edge finding
-        aiDetectedCorners: null,   // Optional AI-detected receipt corners
-        userAdjustedBorders: false,// Prevents AI from overriding manual corner edits
-        // Normalized (0..1) stamp center position on the cropped document
+        autoDetectedCorners: null,
+        autoEdgeConfidence: 0,
+        aiDetectedCorners: null,
+        userAdjustedBorders: false,
         stampX: 0.72,
         stampY: 0.84,
-        // Cached last stamp bounding box in canvas pixel coordinates (for drag hit-test)
         lastStampRect: null,
-        // Drag interaction state (corner, edge, or stamp)
         dragTarget: null,
-        activePointerPx: null,
-        // Cached canvases: rotated original photo (no filter) & perspective-cropped document (no filter)
         rotatedCanvas: document.createElement('canvas'),
         rotatedDirty: true,
         croppedCanvas: document.createElement('canvas'),
         croppedDirty: true,
-        // Latest computed fuel math
         calc: {
           valid: false,
           volume: null,
@@ -843,7 +700,6 @@
         }
       };
 
-      // Cache all DOM elements
       const els = {
         utcClockBadge: document.getElementById('utcClockBadge'),
         openHistoryBtn: document.getElementById('openHistoryBtn'),
@@ -884,7 +740,6 @@
         usgFactorTag: document.getElementById('usgFactorTag'),
         calcFormulaLines: document.getElementById('calcFormulaLines'),
 
-        editorModeHint: document.getElementById('editorModeHint'),
         autoDetectEdgesBtn: document.getElementById('autoDetectEdgesBtn'),
         rotateBtn: document.getElementById('rotateBtn'),
         editorModeButtons: document.querySelectorAll('.editor-mode-btn'),
@@ -899,7 +754,6 @@
         cropControlsPanel: document.getElementById('cropControlsPanel'),
         applyCropBtn: document.getElementById('applyCropBtn'),
         fullPhotoBorderBtn: document.getElementById('fullPhotoBorderBtn'),
-        resetBorderBtn: document.getElementById('resetBorderBtn'),
         stampControlsPanel: document.getElementById('stampControlsPanel'),
         stampSizeSlider: document.getElementById('stampSizeSlider'),
         stampSizeLabel: document.getElementById('stampSizeLabel'),
@@ -907,7 +761,6 @@
         stampBackdropToggle: document.getElementById('stampBackdropToggle'),
 
         senderEmailLabel: document.getElementById('senderEmailLabel'),
-        sendModeBadge: document.getElementById('sendModeBadge'),
         summaryToRow: document.getElementById('summaryToRow'),
         summaryToEmail: document.getElementById('summaryToEmail'),
         summarySubjectRow: document.getElementById('summarySubjectRow'),
@@ -915,9 +768,7 @@
         summaryFileName: document.getElementById('summaryFileName'),
         oneTapOutlookBtn: document.getElementById('oneTapOutlookBtn'),
         oneTapOutlookBtnLabel: document.getElementById('oneTapOutlookBtnLabel'),
-        saveReceiptBtn: document.getElementById('saveReceiptBtn'),
-        oneTapOutlookSubtext: document.getElementById('oneTapOutlookSubtext'),
-        openOutlookConnectBtn: document.getElementById('openOutlookConnectBtn'),
+        saveJpgLinkBtn: document.getElementById('saveJpgLinkBtn'),
 
         settingsModal: document.getElementById('settingsModal'),
         closeSettingsBtn: document.getElementById('closeSettingsBtn'),
@@ -929,8 +780,6 @@
         toggleApiKeyVisBtn: document.getElementById('toggleApiKeyVisBtn'),
         testApiKeyBtn: document.getElementById('testApiKeyBtn'),
         apiKeyTestResult: document.getElementById('apiKeyTestResult'),
-        settingPowerAutomateUrl: document.getElementById('settingPowerAutomateUrl'),
-        copyFlowSchemaBtn: document.getElementById('copyFlowSchemaBtn'),
         saveSettingsBtn: document.getElementById('saveSettingsBtn'),
 
         historyModal: document.getElementById('historyModal'),
@@ -943,147 +792,17 @@
       const ctx = els.receiptCanvas.getContext('2d');
 
       // =========================================================================
-      // 3. UTC CLOCK, FORMATTING, TOAST & CLIPBOARD UTILITIES
+      // 3. UTC DATE, CLOCK, FORMATTING, TOAST & CLIPBOARD UTILITIES
       // =========================================================================
 
-      /**
-       * Saves the cropped & KG-stamped receipt JPG to iPhone Photos/Files (via native share)
-       * or downloads it directly on desktop so it can be attached in Outlook.
-       */
-      async function handleSaveReceiptJpg() {
-        if (!state.sourceImage) {
-          showToast('Please take or choose a fuel receipt photo first.', 'warning');
-          return;
-        }
-
-        let payload;
-        try {
-          payload = buildFinalJpgPayloadSync();
-        } catch (err) {
-          showToast(err.message || 'Could not prepare receipt JPG.', 'error');
-          return;
-        }
-
-        const canShareFile = Boolean(
-          navigator.share &&
-          (!navigator.canShare || navigator.canShare({ files: [payload.file] }))
-        );
-
-        if (canShareFile) {
-          try {
-            await navigator.share({ files: [payload.file] });
-            showToast(`Saved ${payload.fileName}! Now tap Open Outlook (To + Subject).`, 'success');
-            return;
-          } catch (err) {
-            if (err && err.name === 'AbortError') return;
-          }
-        }
-
-        try {
-          const url = URL.createObjectURL(payload.blob);
-          const link = document.createElement('a');
-          link.href = url;
-          link.download = payload.fileName;
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-          setTimeout(() => URL.revokeObjectURL(url), 4000);
-          showToast(`Saved ${payload.fileName}! Now tap Open Outlook (To + Subject).`, 'success');
-        } catch (err) {
-          showToast('Could not save JPG on this browser.', 'error');
-        }
+      function formatUtcDate(dateObj) {
+        const d = dateObj instanceof Date ? dateObj : new Date();
+        const dd = String(d.getUTCDate()).padStart(2, '0');
+        const mmm = MONTHS_UTC[d.getUTCMonth()];
+        const yy = String(d.getUTCFullYear()).slice(-2);
+        return `${dd}${mmm}${yy}`;
       }
 
-      /**
-       * Primary Outlook Send Action:
-       * - Mode A (Power Automate URL set in Settings): sends To + Subject + Blank Body + JPG
-       *   directly from 523712@gulfair.com in 1 single tap.
-       * - Mode B (Default zero-setup on iPhone/Desktop): opens Microsoft Outlook directly via
-       *   ms-outlook://compose?to=...&subject=... (with mailto: fallback) so To, Subject, and
-       *   Blank Body are always pre-filled accurately.
-       */
-      async function handleOneTapOutlookSend() {
-        const subject = getEmailSubject();
-        const recipient = settings.recipientEmail;
-        const powerAutomateUrl = (settings.powerAutomateUrl || '').trim();
-
-        // MODE A: True 1-Tap Direct Send via Work Outlook (Power Automate)
-        if (powerAutomateUrl) {
-          if (!state.sourceImage) {
-            showToast('Please take or choose a fuel receipt photo first.', 'warning');
-            return;
-          }
-
-          let payload;
-          try {
-            payload = buildFinalJpgPayloadSync();
-          } catch (err) {
-            showToast(err.message || 'Could not prepare receipt JPG.', 'error');
-            return;
-          }
-
-          els.oneTapOutlookBtn.disabled = true;
-          els.oneTapOutlookBtnLabel.textContent = 'Sending via Work Outlook...';
-          try {
-            const resp = await fetch(powerAutomateUrl, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                to: recipient,
-                subject: subject,
-                body: '',
-                fileName: payload.fileName,
-                contentType: 'image/jpeg',
-                fileBase64: payload.base64
-              })
-            });
-
-            if (!resp.ok) {
-              throw new Error(`Outlook flow returned status ${resp.status}`);
-            }
-
-            logCurrentReceipt('Sent Directly via Outlook');
-            showToast(`Email ${subject} sent to ${recipient}!`, 'success');
-          } catch (err) {
-            showToast(`Direct send failed (${err.message}). Check your Power Automate URL in Settings.`, 'error');
-          } finally {
-            els.oneTapOutlookBtn.disabled = false;
-            syncSettingsToUi();
-          }
-          return;
-        }
-
-        // MODE B (Default Zero-Setup): Launch Microsoft Outlook with To + Subject + Blank Body
-        const toEnc = encodeURIComponent(recipient);
-        const subjEnc = encodeURIComponent(subject);
-        const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
-        const inIframe = window.self !== window.top;
-
-        logCurrentReceipt('Opened Outlook (To + Subject)');
-
-        if (inIframe) {
-          copyTextToClipboard(subject, 'Subject');
-          showToast('Open this app from GitHub Pages on iPhone Safari to launch Outlook directly.', 'info');
-          return;
-        }
-
-        if (isIOS) {
-          window.location.href = `ms-outlook://compose?to=${toEnc}&subject=${subjEnc}`;
-          setTimeout(() => {
-            if (!document.hidden) {
-              window.location.href = `mailto:${recipient}?subject=${subjEnc}`;
-            }
-          }, 1000);
-        } else {
-          window.location.href = `mailto:${recipient}?subject=${subjEnc}`;
-        }
-
-        showToast(`Opening Outlook with To: ${recipient} & Subject: ${subject}`, 'success');
-      }
-
-      /**
-       * Updates the Zulu clock badge in the top bar.
-       */
       function updateUtcClock() {
         const now = new Date();
         const hh = String(now.getUTCHours()).padStart(2, '0');
@@ -1091,41 +810,26 @@
         els.utcClockBadge.textContent = `${hh}:${mm}Z`;
       }
 
-      /**
-       * Strips everything except digits while strictly preserving leading zeros (e.g. 013).
-       */
       function cleanFlightDigits(val) {
         return String(val || '').replace(/[^0-9]/g, '').slice(0, 6);
       }
 
-      /**
-       * Cleans a typed UTC date to uppercase alphanumeric DDMMMYY without spaces.
-       */
       function cleanUtcDate(val) {
         return String(val || '').toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, 7);
       }
 
-      /**
-       * Builds the strict Gulf Air email subject: GFAXXXX/DDMMMYY (no spaces around /).
-       */
       function getEmailSubject() {
         const digits = cleanFlightDigits(els.flightNumberInput.value);
         const dateStr = cleanUtcDate(els.dateUtcInput.value) || formatUtcDate();
         return `GFA${digits || '---'}/${dateStr}`;
       }
 
-      /**
-       * Builds a clean attachment filename matching the flight subject.
-       */
       function getOutputFileName() {
         const digits = cleanFlightDigits(els.flightNumberInput.value) || 'RECEIPT';
         const dateStr = cleanUtcDate(els.dateUtcInput.value) || formatUtcDate();
         return `GFA${digits}_${dateStr}.jpg`;
       }
 
-      /**
-       * Formats numbers with thousand separators cleanly.
-       */
       function formatNumber(num, maxDecimals) {
         if (!Number.isFinite(num)) return '';
         const decimals = typeof maxDecimals === 'number' ? maxDecimals : 0;
@@ -1135,9 +839,6 @@
         });
       }
 
-      /**
-       * Parses numeric inputs supporting both US (17,393.5) and European (17.393,5 or 0,795) styles.
-       */
       function parseLooseNumber(raw) {
         if (typeof raw === 'number') return Number.isFinite(raw) ? raw : NaN;
         let s = String(raw || '').trim().replace(/\s+/g, '');
@@ -1162,9 +863,6 @@
         return Number.isFinite(n) ? n : NaN;
       }
 
-      /**
-       * Displays a non-blocking floating toast notification (replaces alert()).
-       */
       function showToast(message, type) {
         const styles = {
           success: 'bg-emerald-900/95 text-emerald-50 border-emerald-500/40',
@@ -1181,13 +879,10 @@
           toast.style.opacity = '0';
           toast.style.transform = 'translateY(-8px)';
           setTimeout(() => toast.remove(), 300);
-        }, 3400);
+        }, 3600);
       }
 
-      /**
-       * Synchronously copies text using document.execCommand('copy') for iFrame & iOS compatibility.
-       */
-      function silentCopySync(text) {
+      function copyTextToClipboard(text, label) {
         try {
           const temp = document.createElement('textarea');
           temp.value = text;
@@ -1200,27 +895,16 @@
           temp.setSelectionRange(0, temp.value.length);
           const ok = document.execCommand('copy');
           document.body.removeChild(temp);
-          return ok;
+          if (ok) {
+            showToast(`${label} copied: ${text}`, 'success');
+          } else {
+            showToast(`Could not copy ${label}.`, 'warning');
+          }
         } catch (err) {
-          return false;
+          showToast(`Could not copy ${label}.`, 'warning');
         }
       }
 
-      /**
-       * Copies text to clipboard and displays a friendly toast confirmation.
-       */
-      function copyTextToClipboard(text, label) {
-        const ok = silentCopySync(text);
-        if (ok) {
-          showToast(`${label} copied: ${text}`, 'success');
-        } else {
-          showToast(`Could not auto-copy ${label}. Please copy manually.`, 'warning');
-        }
-      }
-
-      /**
-       * Updates the AI status notification banner in Step 1.
-       */
       function setAiBanner(variant, title, desc, showRescan) {
         const palette = {
           loading: 'bg-amber-50 border-amber-200 text-amber-950',
@@ -1229,22 +913,19 @@
           error: 'bg-rose-50 border-rose-200 text-rose-950'
         };
         const icons = {
-          loading: `<svg class="w-5 h-5 text-amber-600 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path></svg>`,
-          success: `<svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
-          warning: `<svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>`,
-          error: `<svg class="w-5 h-5 text-rose-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`
+          loading: `<svg class="w-4 h-4 text-amber-600 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path></svg>`,
+          success: `<svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+          warning: `<svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>`,
+          error: `<svg class="w-4 h-4 text-rose-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`
         };
 
-        els.aiStatusBanner.className = `rounded-xl p-3.5 text-xs sm:text-sm border flex items-start gap-3 ${palette[variant] || palette.warning}`;
+        els.aiStatusBanner.className = `rounded-xl p-3 text-xs border flex items-start gap-2.5 ${palette[variant] || palette.warning}`;
         els.aiStatusIcon.innerHTML = icons[variant] || icons.warning;
         els.aiStatusTitle.textContent = title;
         els.aiStatusDesc.textContent = desc;
         els.rescanAiBtn.classList.toggle('hidden', !showRescan);
       }
 
-      /**
-       * Updates the automatic edge-detection pill in Step 3.
-       */
       function updateEdgeStatusPill(variant, text) {
         const isAuto = variant === 'auto';
         els.edgeStatusPill.classList.remove(
@@ -1258,12 +939,9 @@
           els.edgeStatusPill.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-900');
         }
         els.edgeStatusText.textContent = text;
-        els.edgeStatusActionBtn.textContent = state.editorMode === 'crop' ? 'Apply Crop' : 'Adjust Borders';
+        els.edgeStatusActionBtn.textContent = state.editorMode === 'crop' ? 'Apply Crop' : 'Adjust';
       }
 
-      /**
-       * Syncs subject, recipient, sender, and filename previews across Steps 2 & 4.
-       */
       function syncSubjectDisplays() {
         const subj = getEmailSubject();
         const fileName = getOutputFileName();
@@ -1275,10 +953,6 @@
         els.usgFactorTag.textContent = `1 USG = ${settings.usgToLiter} L`;
       }
 
-      /**
-       * Generates a crisp Home Screen icon dynamically when hosted on GitHub Pages
-       * (safely skipped inside sandboxed iframes so Preview never stalls).
-       */
       function generateAppleTouchIcon() {
         try {
           if (window.self !== window.top) return;
@@ -1309,7 +983,7 @@
           link.href = iconCanvas.toDataURL('image/png');
           document.head.appendChild(link);
         } catch (err) {
-          // Non-critical visual enhancement
+          // Non-critical
         }
       }
 
@@ -1317,9 +991,6 @@
       // 4. FUEL CONVERSION ENGINE (USG -> L, kg/m3 -> SG, NEAREST WHOLE KG)
       // =========================================================================
 
-      /**
-       * Switches the uplift volume unit between Liters ('L') and US Gallons ('USG').
-       */
       function setVolumeUnit(unit) {
         state.unit = unit === 'USG' ? 'USG' : 'L';
         els.unitButtons.forEach((btn) => {
@@ -1331,10 +1002,6 @@
         recalculateFuel();
       }
 
-      /**
-       * Recomputes Liters, SG (auto-converting kg/m3 > 10), and nearest whole KG,
-       * then updates both the formula box and the receipt stamp canvas.
-       */
       function recalculateFuel() {
         const vol = parseLooseNumber(els.volumeInput.value);
         const rawSg = parseLooseNumber(els.sgInput.value);
@@ -1342,17 +1009,16 @@
 
         let sg = rawSg;
         if (Number.isFinite(rawSg) && rawSg > 10) {
-          // Auto-convert density in kg/m3 (e.g. 795 or 802.5) to Specific Gravity (0.795)
           sg = rawSg / 1000;
           els.densityConvertedNotice.classList.remove('hidden');
-          els.densityConvertedText.textContent = `Auto-converted density ${formatNumber(rawSg, 2)} kg/m³ → SG ${sg.toFixed(4).replace(/0+$/, '').replace(/\.$/, '')}`;
+          els.densityConvertedText.textContent = `Density ${formatNumber(rawSg, 2)} kg/m³ → SG ${sg.toFixed(4).replace(/0+$/, '').replace(/\.$/, '')}`;
         } else {
           els.densityConvertedNotice.classList.add('hidden');
         }
 
         if (!Number.isFinite(vol) || vol <= 0 || !Number.isFinite(sg) || sg <= 0 || sg > 2) {
           state.calc = { valid: false, volume: null, liters: null, sg: null, rawKg: null, roundedKg: null, lines: [] };
-          els.calcFormulaLines.innerHTML = `<span class="text-slate-500 font-sans font-normal">Enter Volume &amp; SG (or scan receipt) to auto-calculate KG.</span>`;
+          els.calcFormulaLines.innerHTML = `<span class="text-slate-500 font-sans font-normal text-xs">Enter Volume &amp; SG (or scan receipt) to auto-calculate KG.</span>`;
           renderReceiptCanvas();
           return;
         }
@@ -1370,31 +1036,20 @@
           lines.push(`${sgStr} × ${formatNumber(vol, 2)} L = ${formatNumber(roundedKg, 0)} kg`);
         }
 
-        state.calc = {
-          valid: true,
-          volume: vol,
-          liters,
-          sg,
-          rawKg,
-          roundedKg,
-          lines
-        };
+        state.calc = { valid: true, volume: vol, liters, sg, rawKg, roundedKg, lines };
 
         els.calcFormulaLines.innerHTML = lines.map((line, idx) => {
           const isFinal = idx === lines.length - 1;
-          return `<div class="${isFinal ? 'text-slate-950 text-sm sm:text-base' : 'text-amber-900/90 text-xs'}">${line}</div>`;
-        }).join('') + `<div class="text-[11px] font-sans font-normal text-amber-800 pt-0.5">Exact: ${formatNumber(rawKg, 2)} kg &rarr; Rounded to nearest whole kg</div>`;
+          return `<div class="${isFinal ? 'text-slate-950 text-sm' : 'text-amber-900/90 text-[11px]'}">${line}</div>`;
+        }).join('') + `<div class="text-[10px] font-sans font-normal text-amber-800 pt-0.5">Exact: ${formatNumber(rawKg, 2)} kg &rarr; Whole kg</div>`;
 
         renderReceiptCanvas();
       }
 
       // =========================================================================
-      // 5. AUTOMATIC DOCUMENT EDGE DETECTION, PERSPECTIVE CROP & STAMP CANVAS
+      // 5. AUTOMATIC EDGE FINDING, PERSPECTIVE CROP & STAMP CANVAS
       // =========================================================================
 
-      /**
-       * Default comfortable inset border [TL, TR, BR, BL] when no clear paper contrast exists.
-       */
       function getDefaultCropCorners() {
         return [
           { x: 0.06, y: 0.06 },
@@ -1404,9 +1059,6 @@
         ];
       }
 
-      /**
-       * Orders any 4 points reliably into [Top-Left, Top-Right, Bottom-Right, Bottom-Left].
-       */
       function orderQuadCorners(pts) {
         if (!Array.isArray(pts) || pts.length !== 4) return getDefaultCropCorners();
         const cx = pts.reduce((s, p) => s + p.x, 0) / 4;
@@ -1429,26 +1081,19 @@
         ];
       }
 
-      /**
-       * Computes a 2D convex hull using Andrew's monotone chain algorithm.
-       */
       function computeConvexHull(points) {
         if (points.length <= 3) return points.slice();
         const pts = points.slice().sort((a, b) => (a.x === b.x ? a.y - b.y : a.x - b.x));
         const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
         const lower = [];
         for (const p of pts) {
-          while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) {
-            lower.pop();
-          }
+          while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) lower.pop();
           lower.push(p);
         }
         const upper = [];
         for (let i = pts.length - 1; i >= 0; i--) {
           const p = pts[i];
-          while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) {
-            upper.pop();
-          }
+          while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) upper.pop();
           upper.push(p);
         }
         upper.pop();
@@ -1456,11 +1101,6 @@
         return lower.concat(upper);
       }
 
-      /**
-       * Fast on-device computer-vision receipt edge detector.
-       * Separates bright paper receipt from surrounding desk/glare-shield background,
-       * finds the largest foreground blob, extracts its convex hull, and fits 4 corners.
-       */
       function detectDocumentCornersOnCanvas(srcCanvas) {
         const sw = srcCanvas.width;
         const sh = srcCanvas.height;
@@ -1478,7 +1118,6 @@
         wctx.drawImage(srcCanvas, 0, 0, w, h);
         const data = wctx.getImageData(0, 0, w, h).data;
 
-        // Sample image perimeter to estimate background color & brightness
         let bgR = 0, bgG = 0, bgB = 0, bgLum = 0, bgCount = 0;
         const borderBand = Math.max(2, Math.round(Math.min(w, h) * 0.04));
         for (let y = 0; y < h; y++) {
@@ -1494,7 +1133,6 @@
         }
         bgR /= bgCount; bgG /= bgCount; bgB /= bgCount; bgLum /= bgCount;
 
-        // Compute foreground paper likelihood score per pixel
         const scores = new Float32Array(w * h);
         let maxScore = 0;
         for (let y = 0; y < h; y++) {
@@ -1517,12 +1155,9 @@
           return { corners: getDefaultCropCorners(), confidence: 0.15 };
         }
 
-        // Build binary mask & find largest connected component near image interior
         const threshold = Math.max(38, maxScore * 0.42);
         const mask = new Uint8Array(w * h);
-        for (let i = 0; i < w * h; i++) {
-          mask[i] = scores[i] >= threshold ? 1 : 0;
-        }
+        for (let i = 0; i < w * h; i++) mask[i] = scores[i] >= threshold ? 1 : 0;
 
         const visited = new Uint8Array(w * h);
         const queue = new Int32Array(w * h);
@@ -1546,7 +1181,6 @@
               sumX += cx;
               sumY += cy;
 
-              // Only store boundary pixels for fast convex hull
               const isEdge =
                 cx === 0 || cx === w - 1 || cy === 0 || cy === h - 1 ||
                 !mask[cur - 1] || !mask[cur + 1] || !mask[cur - w] || !mask[cur + w];
@@ -1586,7 +1220,6 @@
           return { corners: getDefaultCropCorners(), confidence: 0.2 };
         }
 
-        // Extract 4 extremal quadrilateral corners along diagonal projections from the hull
         let tl = hull[0], tr = hull[0], br = hull[0], bl = hull[0];
         let minSum = Infinity, maxSum = -Infinity, minDiff = Infinity, maxDiff = -Infinity;
         for (const p of hull) {
@@ -1598,7 +1231,6 @@
           if (d < minDiff) { minDiff = d; bl = p; }
         }
 
-        // Slightly pad outward by 1% so printed borders near paper edge never get clipped
         const normRaw = [tl, tr, br, bl].map((p) => ({ x: p.x / w, y: p.y / h }));
         const cx = normRaw.reduce((a, p) => a + p.x, 0) / 4;
         const cy = normRaw.reduce((a, p) => a + p.y, 0) / 4;
@@ -1608,8 +1240,6 @@
         }));
 
         const ordered = orderQuadCorners(padded);
-
-        // Sanity check quadrilateral area
         const quadArea = 0.5 * Math.abs(
           ordered[0].x * ordered[1].y - ordered[1].x * ordered[0].y +
           ordered[1].x * ordered[2].y - ordered[2].x * ordered[1].y +
@@ -1626,9 +1256,6 @@
         return { corners: ordered, confidence };
       }
 
-      /**
-       * Runs on-device automatic document edge finding and optionally auto-crops into Stamp view.
-       */
       function runAutoEdgeDetection(autoSwitchToStamp, showFeedbackToast) {
         if (!state.sourceImage) return;
         ensureRotatedCanvas();
@@ -1641,26 +1268,19 @@
         if (result.confidence >= 0.55) {
           if (autoSwitchToStamp) {
             setEditorMode('stamp');
-            updateEdgeStatusPill('auto', 'Receipt edges auto-detected & cropped (original photo look)');
+            updateEdgeStatusPill('auto', 'Receipt edges auto-detected & cropped');
           } else {
             renderReceiptCanvas();
-            updateEdgeStatusPill('auto', 'Receipt edges auto-detected — drag any corner or tap Apply Crop');
+            updateEdgeStatusPill('auto', 'Edges detected — drag corners or tap Apply Crop');
           }
-          if (showFeedbackToast) {
-            showToast('Receipt edges auto-detected cleanly!', 'success');
-          }
+          if (showFeedbackToast) showToast('Receipt edges auto-detected!', 'success');
         } else {
           setEditorMode('crop');
-          updateEdgeStatusPill('manual', 'Low background contrast — drag corners onto receipt edges');
-          if (showFeedbackToast) {
-            showToast('Adjust the 4 corners onto the receipt edges.', 'info');
-          }
+          updateEdgeStatusPill('manual', 'Drag corners onto the receipt edges');
+          if (showFeedbackToast) showToast('Drag the 4 corners onto the receipt edges.', 'info');
         }
       }
 
-      /**
-       * Renders the original photo rotated by 0/90/180/270 degrees with ZERO filters.
-       */
       function ensureRotatedCanvas() {
         if (!state.sourceImage) return;
         if (!state.rotatedDirty && state.rotatedCanvas.width > 0) return;
@@ -1685,13 +1305,9 @@
         rctx.rotate((rot * Math.PI) / 180);
         rctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
         rctx.restore();
-
         state.rotatedDirty = false;
       }
 
-      /**
-       * Solves an 8x8 linear system for planar projective homography mapping dst -> src.
-       */
       function solveHomography(dstPts, srcPts) {
         const A = [];
         const b = [];
@@ -1703,7 +1319,6 @@
           A.push([0, 0, 0, u, v, 1, -u * y, -v * y]);
           b.push(y);
         }
-
         const n = 8;
         for (let col = 0; col < n; col++) {
           let pivot = col;
@@ -1713,11 +1328,9 @@
           if (Math.abs(A[pivot][col]) < 1e-10) return null;
           [A[col], A[pivot]] = [A[pivot], A[col]];
           [b[col], b[pivot]] = [b[pivot], b[col]];
-
           const div = A[col][col];
           for (let j = col; j < n; j++) A[col][j] /= div;
           b[col] /= div;
-
           for (let row = 0; row < n; row++) {
             if (row === col) continue;
             const f = A[row][col];
@@ -1728,10 +1341,6 @@
         return b;
       }
 
-      /**
-       * Straightens and perspective-crops the 4 selected document corners into a clean rectangle,
-       * preserving 100% original photo colors and brightness (zero filters).
-       */
       function ensureCroppedCanvas() {
         if (!state.sourceImage) return;
         ensureRotatedCanvas();
@@ -1742,7 +1351,6 @@
         const sh = src.height;
         const corners = orderQuadCorners(state.cropCorners);
 
-        // Fast path if Full Photo is selected
         const isFullPhoto =
           corners[0].x <= 0.005 && corners[0].y <= 0.005 &&
           corners[1].x >= 0.995 && corners[1].y <= 0.005 &&
@@ -1795,7 +1403,6 @@
         const dstData = dstImg.data;
         const [h0, h1, h2, h3, h4, h5, h6, h7] = H;
 
-        // Bilinear inverse perspective warp (zero color alteration)
         for (let v = 0; v < outH; v++) {
           const rowNumX = h1 * v + h2;
           const rowNumY = h4 * v + h5;
@@ -1846,9 +1453,6 @@
         state.croppedDirty = false;
       }
 
-      /**
-       * Draws the KG calculation stamp cleanly onto a canvas context at the chosen position.
-       */
       function drawStampOnContext(targetCtx, w, h, showDragHint) {
         if (!state.stampEnabled || !state.calc.valid || state.calc.lines.length === 0) {
           state.lastStampRect = null;
@@ -1877,7 +1481,6 @@
         const boxW = maxTextW + padX * 2;
         const boxH = totalTextH + padY * 2;
 
-        // Clamp box strictly inside receipt canvas bounds
         let boxX = state.stampX * w - boxW / 2;
         let boxY = state.stampY * h - boxH / 2;
         boxX = Math.max(8, Math.min(w - boxW - 8, boxX));
@@ -1914,7 +1517,6 @@
         });
 
         if (showDragHint) {
-          // Subtle dashed guide on interactive preview only (never baked into exported JPG)
           targetCtx.strokeStyle = 'rgba(245, 158, 11, 0.85)';
           targetCtx.lineWidth = Math.max(2, Math.round(w * 0.003));
           targetCtx.setLineDash([8, 6]);
@@ -1929,15 +1531,11 @@
         }
       }
 
-      /**
-       * Draws the interactive 4-corner document border overlay and 2.2x finger-offset zoom loupe.
-       */
       function drawCropOverlayOnContext(targetCtx, w, h) {
         const pts = state.cropCorners.map((p) => ({ x: p.x * w, y: p.y * h }));
 
         targetCtx.save();
 
-        // Darken outside of document polygon using even-odd fill rule
         targetCtx.fillStyle = 'rgba(15, 23, 42, 0.52)';
         targetCtx.beginPath();
         targetCtx.rect(0, 0, w, h);
@@ -1948,7 +1546,6 @@
         targetCtx.closePath();
         targetCtx.fill('evenodd');
 
-        // Crisp amber border outline
         const lineW = Math.max(3, Math.round(Math.min(w, h) * 0.005));
         targetCtx.strokeStyle = '#fbbf24';
         targetCtx.lineWidth = lineW;
@@ -1960,7 +1557,6 @@
         targetCtx.closePath();
         targetCtx.stroke();
 
-        // Draw 4 edge midpoint pills
         const edgeRadius = Math.max(10, Math.round(Math.min(w, h) * 0.015));
         for (let i = 0; i < 4; i++) {
           const a = pts[i];
@@ -1976,7 +1572,6 @@
           targetCtx.stroke();
         }
 
-        // Draw 4 large corner grab handles
         const handleRadius = Math.max(16, Math.round(Math.min(w, h) * 0.025));
         pts.forEach((p, idx) => {
           const isActive = state.dragTarget && state.dragTarget.type === 'corner' && state.dragTarget.index === idx;
@@ -1988,14 +1583,13 @@
           targetCtx.fill();
           targetCtx.stroke();
 
-          // Inner white crosshair dot
           targetCtx.fillStyle = '#ffffff';
           targetCtx.beginPath();
           targetCtx.arc(p.x, p.y, handleRadius * 0.3, 0, Math.PI * 2);
           targetCtx.fill();
         });
 
-        // Precision 2.2x zoom loupe while dragging a corner
+        // Precision 2.2x zoom loupe when dragging a corner
         if (state.dragTarget && state.dragTarget.type === 'corner') {
           const p = pts[state.dragTarget.index];
           const loupeR = Math.max(58, Math.round(Math.min(w, h) * 0.13));
@@ -2019,7 +1613,6 @@
             lx - loupeR, ly - loupeR, loupeR * 2, loupeR * 2
           );
 
-          // Loupe center crosshair
           targetCtx.strokeStyle = '#fbbf24';
           targetCtx.lineWidth = 2;
           targetCtx.beginPath();
@@ -2038,9 +1631,6 @@
         targetCtx.restore();
       }
 
-      /**
-       * Main canvas redraw routine (renders either Adjust Borders or Stamp & Preview mode).
-       */
       function renderReceiptCanvas() {
         const hasImg = Boolean(state.sourceImage);
         els.canvasEmptyState.classList.toggle('hidden', hasImg);
@@ -2049,7 +1639,6 @@
         els.rotateBtn.disabled = !hasImg;
         els.applyCropBtn.disabled = !hasImg;
         els.fullPhotoBorderBtn.disabled = !hasImg;
-        els.resetBorderBtn.disabled = !hasImg;
 
         if (!hasImg) return;
 
@@ -2078,13 +1667,9 @@
         }
       }
 
-      /**
-       * Builds the clean final JPG canvas (always perspective-cropped original photo + KG stamp,
-       * never including dashed selection borders or corner handles).
-       */
       function buildFinalExportCanvas() {
         if (!state.sourceImage) {
-          throw new Error('Please capture or upload a receipt photo first.');
+          throw new Error('Please take or choose a fuel receipt photo first.');
         }
         ensureCroppedCanvas();
         const out = document.createElement('canvas');
@@ -2096,9 +1681,6 @@
         return out;
       }
 
-      /**
-       * Converts client mouse/touch coordinates to canvas pixel coordinates.
-       */
       function getCanvasPoint(clientX, clientY) {
         const rect = els.receiptCanvas.getBoundingClientRect();
         if (!rect.width || !rect.height) return { x: 0, y: 0, nx: 0, ny: 0 };
@@ -2112,9 +1694,6 @@
         };
       }
 
-      /**
-       * Handles pointer down on canvas for dragging corners, edges, or KG stamp (plus tap-to-place).
-       */
       function onCanvasPointerDown(clientX, clientY) {
         if (!state.sourceImage) return;
         const pt = getCanvasPoint(clientX, clientY);
@@ -2123,7 +1702,6 @@
 
         if (state.editorMode === 'crop') {
           const hitRadius = Math.max(36, Math.min(w, h) * 0.085);
-          // 1. Check 4 corners first
           let bestIdx = -1;
           let bestDist = hitRadius;
           state.cropCorners.forEach((c, idx) => {
@@ -2140,7 +1718,6 @@
             return;
           }
 
-          // 2. Check 4 edge midpoints
           let bestEdge = -1;
           let bestEdgeDist = hitRadius;
           for (let i = 0; i < 4; i++) {
@@ -2167,7 +1744,6 @@
             return;
           }
         } else if (state.stampEnabled && state.calc.valid) {
-          // Stamp mode: drag existing box or tap any open space to move stamp immediately
           const r = state.lastStampRect;
           if (r && pt.x >= r.x - 16 && pt.x <= r.x + r.w + 16 && pt.y >= r.y - 16 && pt.y <= r.y + r.h + 16) {
             state.dragTarget = {
@@ -2184,9 +1760,6 @@
         }
       }
 
-      /**
-       * Handles smooth pointer movement for corner, edge, or stamp dragging.
-       */
       function onCanvasPointerMove(clientX, clientY) {
         if (!state.dragTarget || !state.sourceImage) return;
         const pt = getCanvasPoint(clientX, clientY);
@@ -2220,23 +1793,17 @@
         }
       }
 
-      /**
-       * Finalizes drag interaction and hides zoom loupe.
-       */
       function onCanvasPointerUp() {
         if (!state.dragTarget) return;
         const wasBorder = state.dragTarget.type === 'corner' || state.dragTarget.type === 'edge';
         state.dragTarget = null;
         if (wasBorder) {
           state.croppedDirty = true;
-          updateEdgeStatusPill('manual', 'Custom border set — tap Apply Crop to view');
+          updateEdgeStatusPill('manual', 'Custom border set — tap Apply Crop');
           renderReceiptCanvas();
         }
       }
 
-      /**
-       * Creates a compressed JPEG base64 string (max 1280px) for fast mobile Gemini Vision upload.
-       */
       function createCompressedBase64(img) {
         const maxDim = 1280;
         const natW = img.naturalWidth || img.width;
@@ -2249,17 +1816,11 @@
         return c.toDataURL('image/jpeg', 0.82).split(',')[1];
       }
 
-      /**
-       * Loads a chosen/captured photo file via ObjectURL (with FileReader fallback),
-       * immediately runs on-device auto edge detection, and triggers Gemini Vision AI.
-       */
       function handleFileSelected(file) {
         if (!file) return;
 
         const onImageReady = (img, revokeUrl) => {
-          if (revokeUrl) {
-            setTimeout(() => URL.revokeObjectURL(revokeUrl), 5000);
-          }
+          if (revokeUrl) setTimeout(() => URL.revokeObjectURL(revokeUrl), 5000);
           state.sourceImage = img;
           state.rotationDeg = 0;
           state.rotatedDirty = true;
@@ -2269,11 +1830,7 @@
           state.sourceBase64 = createCompressedBase64(img);
 
           els.resetAllBtn.classList.remove('hidden');
-
-          // Immediately auto-detect receipt edges and perspective-crop if clear
           runAutoEdgeDetection(true, false);
-
-          // Trigger AI receipt extraction
           analyzeReceiptWithGemini();
         };
 
@@ -2287,7 +1844,7 @@
             reader.onload = (ev) => {
               const fallbackImg = new Image();
               fallbackImg.onload = () => onImageReady(fallbackImg, null);
-              fallbackImg.onerror = () => showToast('Could not read that image format. Please try a JPG or PNG photo.', 'error');
+              fallbackImg.onerror = () => showToast('Could not read that image format.', 'error');
               fallbackImg.src = ev.target.result;
             };
             reader.onerror = () => showToast('Could not load selected photo.', 'error');
@@ -2300,21 +1857,15 @@
       }
 
       // =========================================================================
-      // 6. GEMINI VISION AI ENGINE (AQ. & AIza AUTH + AUTOMATIC MODEL FALLBACK)
+      // 6. GEMINI VISION AI ENGINE (AQ. & AIza SUPPORT + AUTOMATIC FALLBACK)
       // =========================================================================
 
-      /**
-       * Returns the active Gemini API key saved locally on the device (stripped of whitespace/quotes).
-       */
       function getActiveApiKey() {
         return String(settings.apiKey || DEFAULT_GEMINI_API_KEY || '')
           .trim()
           .replace(/^["']|["']$/g, '');
       }
 
-      /**
-       * Extracts the non-thought text payload from a Gemini generateContent JSON response.
-       */
       function extractTextFromGeminiResponse(data) {
         const parts = data && data.candidates && data.candidates[0] &&
           data.candidates[0].content && data.candidates[0].content.parts;
@@ -2324,9 +1875,6 @@
         return sourceParts.map((p) => p.text).join('\n').trim();
       }
 
-      /**
-       * Parses a JSON object cleanly even if wrapped in code fences or extra text.
-       */
       function parseGeminiJson(rawText) {
         const cleaned = rawText.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```$/i, '').trim();
         try {
@@ -2338,55 +1886,34 @@
         }
       }
 
-      /**
-       * Calls the Gemini REST API for a specific model with vision (or text test) payload.
-       * Supports both Google AQ. Authentication Keys (AI Studio & Vertex Express) and AIza keys.
-       */
       async function callGeminiVision(modelId, promptText, base64Data, apiKey) {
         const cleanKey = String(apiKey || '').trim().replace(/^["']|["']$/g, '');
         const modelMeta = AI_MODELS[modelId] || {};
         const generationConfig = {};
 
-        if (base64Data) {
-          generationConfig.responseMimeType = 'application/json';
-        }
+        if (base64Data) generationConfig.responseMimeType = 'application/json';
         if (modelMeta.thinkingLevel) {
           generationConfig.thinkingConfig = { thinkingLevel: modelMeta.thinkingLevel };
         }
 
         const parts = [{ text: promptText }];
         if (base64Data) {
-          parts.push({
-            inlineData: {
-              mimeType: 'image/jpeg',
-              data: base64Data
-            }
-          });
+          parts.push({ inlineData: { mimeType: 'image/jpeg', data: base64Data } });
         }
 
-        const body = {
-          contents: [{ role: 'user', parts }],
-          generationConfig
-        };
+        const body = { contents: [{ role: 'user', parts }], generationConfig };
 
-        // Primary endpoint: Native Google AI Studio Gemini API (x-goog-api-key supports AQ. & AIza)
         const endpoints = [
           {
             url: `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent`,
-            headers: {
-              'Content-Type': 'application/json',
-              'x-goog-api-key': cleanKey
-            }
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cleanKey }
           }
         ];
 
-        // If key starts with AQ., allow automatic fallback to Vertex AI Express Mode if AI Studio rejects auth
         if (cleanKey && cleanKey.startsWith('AQ.')) {
           endpoints.push({
             url: `https://aiplatform.googleapis.com/v1beta1/publishers/google/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(cleanKey)}`,
-            headers: {
-              'Content-Type': 'application/json'
-            }
+            headers: { 'Content-Type': 'application/json' }
           });
         }
 
@@ -2404,43 +1931,33 @@
               let errMsg = `HTTP ${response.status}`;
               try {
                 const errJson = await response.json();
-                if (errJson && errJson.error && errJson.error.message) {
-                  errMsg = errJson.error.message;
-                }
+                if (errJson && errJson.error && errJson.error.message) errMsg = errJson.error.message;
               } catch (e) {}
               const err = new Error(errMsg);
               err.status = response.status;
               if (i === 0) primaryErr = err;
-              if (i === 0 && (response.status === 401 || response.status === 403 || response.status === 404)) {
-                continue;
-              }
+              if (i === 0 && (response.status === 401 || response.status === 403 || response.status === 404)) continue;
               throw err;
             }
 
             const data = await response.json();
             const rawText = extractTextFromGeminiResponse(data);
             if (!rawText) throw new Error('Empty AI response.');
-
             if (!base64Data) return { ok: true, text: rawText };
             return parseGeminiJson(rawText);
           } catch (err) {
             if (i === 0) primaryErr = err;
           }
         }
-
         throw primaryErr || new Error('Gemini API request failed.');
       }
 
-      /**
-       * Normalizes any receipt date string into uppercase aviation DDMMMYY (e.g. 24DEC26).
-       */
       function normalizeAiDate(rawDate) {
         if (!rawDate) return '';
         const str = String(rawDate).trim().toUpperCase();
         const directMatch = str.match(/^(\d{2})([A-Z]{3})(\d{2})$/);
-        if (directMatch && MONTHS_UTC.includes(directMatch[2])) {
-          return str;
-        }
+        if (directMatch && MONTHS_UTC.includes(directMatch[2])) return str;
+
         const isoMatch = str.match(/(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
         if (isoMatch) {
           const yr = isoMatch[1].slice(-2);
@@ -2448,38 +1965,31 @@
           const dd = String(parseInt(isoMatch[3], 10)).padStart(2, '0');
           if (mIdx >= 0 && mIdx < 12) return `${dd}${MONTHS_UTC[mIdx]}${yr}`;
         }
+
         const dmyMatch = str.match(/(\d{1,2})[-/.\s]+([A-Z]{3}|\d{1,2})[-/.\s]+(\d{2,4})/);
         if (dmyMatch) {
           const dd = String(parseInt(dmyMatch[1], 10)).padStart(2, '0');
           const monRaw = dmyMatch[2];
-          const mon = MONTHS_UTC.includes(monRaw)
-            ? monRaw
-            : MONTHS_UTC[parseInt(monRaw, 10) - 1];
+          const mon = MONTHS_UTC.includes(monRaw) ? monRaw : MONTHS_UTC[parseInt(monRaw, 10) - 1];
           const yr = dmyMatch[3].slice(-2);
           if (mon) return `${dd}${mon}${yr}`;
         }
         return cleanUtcDate(str);
       }
 
-      /**
-       * Applies extracted receipt JSON to the form fields, fuel calculator, stamp position, and borders.
-       */
       function applyAiResult(parsed, usedModelLabel) {
         if (!parsed || typeof parsed !== 'object') return;
 
-        // 1. Flight Number (preserve leading zeros like 013)
         if (parsed.flightNumberDigits) {
           const digits = cleanFlightDigits(parsed.flightNumberDigits);
           if (digits) els.flightNumberInput.value = digits;
         }
 
-        // 2. UTC Date (DDMMMYY)
         if (parsed.dateUtcDDMMMYY) {
           const normDate = normalizeAiDate(parsed.dateUtcDDMMMYY);
           if (normDate) els.dateUtcInput.value = normDate;
         }
 
-        // 3. Airport / Station badge
         if (parsed.stationIataOrIcao) {
           els.stationBadge.textContent = String(parsed.stationIataOrIcao).toUpperCase().slice(0, 6);
           els.stationBadge.classList.remove('hidden');
@@ -2487,39 +1997,32 @@
           els.stationBadge.classList.add('hidden');
         }
 
-        // 4. Volume & Unit
         if (parsed.upliftVolume !== null && parsed.upliftVolume !== undefined && parsed.upliftVolume !== '') {
           const v = parseLooseNumber(parsed.upliftVolume);
-          if (Number.isFinite(v) && v > 0) {
-            els.volumeInput.value = String(v);
-          }
+          if (Number.isFinite(v) && v > 0) els.volumeInput.value = String(v);
         }
+
         if (parsed.volumeUnit) {
           const u = String(parsed.volumeUnit).toUpperCase();
           setVolumeUnit(u.includes('USG') || u.includes('GAL') ? 'USG' : 'L');
         }
 
-        // 5. SG / Density
         if (parsed.sgOrDensity !== null && parsed.sgOrDensity !== undefined && parsed.sgOrDensity !== '') {
           const d = parseLooseNumber(parsed.sgOrDensity);
-          if (Number.isFinite(d) && d > 0) {
-            els.sgInput.value = String(d);
-          }
+          if (Number.isFinite(d) && d > 0) els.sgInput.value = String(d);
         }
 
-        // 6. Whether KG is already printed on receipt
         const hasPrintedKg = Boolean(parsed.kgAlreadyPrintedOnReceipt);
         if (hasPrintedKg && parsed.printedKgValue) {
-          els.kgDetectionNote.textContent = `Receipt already prints ${formatNumber(parseLooseNumber(parsed.printedKgValue), 0)} kg — toggle stamp on if you still want to annotate.`;
+          els.kgDetectionNote.textContent = `Receipt prints ${formatNumber(parseLooseNumber(parsed.printedKgValue), 0)} kg — toggle Stamp KG if needed`;
           state.stampEnabled = false;
           els.stampEnabledToggle.checked = false;
         } else {
-          els.kgDetectionNote.textContent = 'KG missing on receipt — auto-calculated and stamped in an open spot!';
+          els.kgDetectionNote.textContent = 'KG missing on receipt — auto-calculated & stamped';
           state.stampEnabled = true;
           els.stampEnabledToggle.checked = true;
         }
 
-        // 7. AI-suggested empty space for stamp
         if (parsed.emptySpaceForStamp && typeof parsed.emptySpaceForStamp === 'object') {
           const sx = Number(parsed.emptySpaceForStamp.x);
           const sy = Number(parsed.emptySpaceForStamp.y);
@@ -2529,7 +2032,6 @@
           }
         }
 
-        // 8. AI-suggested 4 document corners (used automatically when on-device contrast was low)
         if (Array.isArray(parsed.documentCorners) && parsed.documentCorners.length === 4) {
           const validPts = parsed.documentCorners.every((p) =>
             p && Number.isFinite(Number(p.x)) && Number.isFinite(Number(p.y)) &&
@@ -2542,7 +2044,7 @@
               state.cropCorners = orderedAi.map((p) => ({ x: p.x, y: p.y }));
               state.croppedDirty = true;
               setEditorMode('stamp');
-              updateEdgeStatusPill('auto', 'Receipt edges auto-detected by AI & cropped cleanly');
+              updateEdgeStatusPill('auto', 'Receipt edges auto-detected by AI & cropped');
             }
           }
         }
@@ -2554,14 +2056,9 @@
         if (els.flightNumberInput.value) summaryParts.push(`GFA${els.flightNumberInput.value}`);
         if (els.dateUtcInput.value) summaryParts.push(els.dateUtcInput.value);
         if (state.calc.valid) summaryParts.push(`${formatNumber(state.calc.roundedKg, 0)} kg`);
-        const summaryLine = summaryParts.length > 0 ? summaryParts.join(' • ') : 'Please review extracted fields below.';
-
-        setAiBanner('success', `Scanned with ${usedModelLabel}`, summaryLine, true);
+        setAiBanner('success', `Scanned with ${usedModelLabel}`, summaryParts.join(' • ') || 'Review fields below.', true);
       }
 
-      /**
-       * Runs Gemini Vision AI extraction with primary model + automatic fallback chain.
-       */
       async function analyzeReceiptWithGemini() {
         if (!state.sourceBase64) return;
 
@@ -2570,8 +2067,8 @@
           els.quickKeyCard.classList.remove('hidden');
           setAiBanner(
             'warning',
-            'Paste Your Gemini API Key Above to Auto-Read Receipts',
-            'Your photo is loaded & auto-cropped! Paste your key once at the top (saved privately on your iPhone) and tap Re-Scan AI.',
+            'Paste Your Gemini API Key Above to Auto-Read',
+            'Photo is loaded & cropped! Paste your key once above and tap Re-Scan.',
             true
           );
           return;
@@ -2583,7 +2080,7 @@
 
         els.scanningModelLabel.textContent = `Reading Receipt with ${modelInfo.label}...`;
         els.scanningOverlay.classList.remove('hidden');
-        setAiBanner('loading', `Scanning receipt with ${modelInfo.label}...`, 'Extracting Flight #, UTC Date, Fuel Volume, SG & open space.', false);
+        setAiBanner('loading', `Scanning with ${modelInfo.label}...`, 'Reading Flight #, UTC Date, Volume & SG.', false);
 
         const promptText = `You are an airline flight-deck aviation fuel receipt parser for Gulf Air (callsign GFA / GF).
 Analyze this aviation fuel uplift receipt from any country/supplier and return ONLY valid JSON with these exact keys:
@@ -2596,8 +2093,8 @@ Analyze this aviation fuel uplift receipt from any country/supplier and return O
   "sgOrDensity": number or null (actual Specific Gravity like 0.785 or actual density in kg/m3 like 795; prefer actual/ambient over 15C if both exist),
   "kgAlreadyPrintedOnReceipt": boolean (true ONLY if total uplifted weight in KG is explicitly printed on the receipt),
   "printedKgValue": number or null,
-  "emptySpaceForStamp": { "x": number between 0.15 and 0.85, "y": number between 0.15 and 0.85 } (normalized coordinates of a clean blank area on the paper receipt where a KG calculation stamp will not cover printed text),
-  "documentCorners": [ { "x": 0..1, "y": 0..1 }, { "x": 0..1, "y": 0..1 }, { "x": 0..1, "y": 0..1 }, { "x": 0..1, "y": 0..1 } ] (normalized [TL, TR, BR, BL] corners of the paper receipt in the image)
+  "emptySpaceForStamp": { "x": number between 0.15 and 0.85, "y": number between 0.15 and 0.85 },
+  "documentCorners": [ { "x": 0..1, "y": 0..1 }, { "x": 0..1, "y": 0..1 }, { "x": 0..1, "y": 0..1 }, { "x": 0..1, "y": 0..1 } ]
 }`;
 
         let lastError = null;
@@ -2618,159 +2115,171 @@ Analyze this aviation fuel uplift receipt from any country/supplier and return O
         setAiBanner(
           'warning',
           'AI Auto-Read Unavailable — Manual Entry Ready',
-          `Your receipt is cropped and ready. Enter Flight #, Date & Fuel below (${lastError ? lastError.message : 'network error'}).`,
+          `Receipt is cropped and ready. Enter Flight #, Date & Fuel below (${lastError ? lastError.message : 'network error'}).`,
           true
         );
       }
 
       // =========================================================================
-      // 7. UNIFIED SINGLE-BUTTON OUTLOOK SEND
+      // 7. ONE-CLICK OUTLOOK HANDOFF (ZERO EXTERNAL APPS)
       // =========================================================================
 
       /**
-       * Synchronously exports the clean cropped & stamped receipt as a File + Blob + Base64.
-       * Staying synchronous preserves iOS Safari's user-tap activation for navigator.share().
+       * Synchronously builds a clean JPG Blob + File for optional saving.
        */
-      function buildFinalJpgPayloadSync() {
+      function buildFinalJpgSync() {
         const outCanvas = buildFinalExportCanvas();
         const fileName = getOutputFileName();
         const dataUrl = outCanvas.toDataURL('image/jpeg', 0.92);
         const base64 = dataUrl.split(',')[1];
         const bin = atob(base64);
         const bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) {
-          bytes[i] = bin.charCodeAt(i);
-        }
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
         const blob = new Blob([bytes], { type: 'image/jpeg' });
         const file = new File([blob], fileName, { type: 'image/jpeg' });
-        return { file, blob, base64, fileName };
+        return { outCanvas, blob, file, fileName };
       }
 
       /**
-       * Single Unified Outlook Send Action:
-       * - Mode A (Power Automate URL set in Settings): sends To + Subject + Blank Body + JPG
-       *   directly from 523712@gulfair.com in 1 single tap.
-       * - Mode B (Default zero-setup on iPhone Safari / Home Screen PWA): invokes native
-       *   navigator.share({ files, title, text: ' ' }) immediately so Outlook receives BOTH
-       *   the cropped JPG and the formatted Subject together (body left blank).
-       * - Mode C (Desktop / iframe Preview fallback): downloads JPG and opens Outlook compose.
+       * Copies the cropped & KG-stamped receipt image directly onto the iPhone clipboard
+       * using a ClipboardItem Promise (preserves iOS Safari's user gesture activation).
        */
-      async function handleOneTapOutlookSend() {
+      async function copyReceiptImageToClipboard(exportCanvas) {
+        if (!navigator.clipboard || typeof navigator.clipboard.write !== 'function' || typeof ClipboardItem === 'undefined') {
+          return false;
+        }
+        try {
+          const pngBlobPromise = new Promise((resolve, reject) => {
+            exportCanvas.toBlob((blob) => {
+              if (blob) resolve(blob);
+              else reject(new Error('PNG export failed'));
+            }, 'image/png');
+          });
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlobPromise })]);
+          return true;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      /**
+       * ONE-CLICK OUTLOOK ACTION (Zero external apps):
+       * 1. Copies the cropped & KG-stamped receipt picture to the iPhone clipboard.
+       * 2. Immediately opens Microsoft Outlook pre-filled with:
+       *    - To: Fuel.datavalidation@gulfair.com
+       *    - Subject: GFAXXXX/DDMMMYY
+       *    - Body: Blank
+       * 3. In Outlook, tap Paste to insert the receipt picture and tap Send.
+       */
+      async function handleOneClickOutlook() {
         if (!state.sourceImage) {
           showToast('Please take or choose a fuel receipt photo first.', 'warning');
           return;
         }
 
-        const subject = getEmailSubject();
         const recipient = settings.recipientEmail;
-        const powerAutomateUrl = (settings.powerAutomateUrl || '').trim();
+        const subject = getEmailSubject();
+        let exportCanvas;
 
-        let payload;
         try {
-          payload = buildFinalJpgPayloadSync();
+          exportCanvas = buildFinalExportCanvas();
         } catch (err) {
-          showToast(err.message || 'Could not prepare receipt JPG.', 'error');
+          showToast(err.message || 'Could not prepare receipt image.', 'error');
           return;
         }
 
-        // MODE A: True 1-Tap Direct Send via Work Outlook (Power Automate)
-        if (powerAutomateUrl) {
-          els.oneTapOutlookBtn.disabled = true;
-          els.oneTapOutlookBtnLabel.textContent = 'Sending via Work Outlook...';
-          try {
-            const resp = await fetch(powerAutomateUrl, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                to: recipient,
-                subject: subject,
-                body: '',
-                fileName: payload.fileName,
-                contentType: 'image/jpeg',
-                fileBase64: payload.base64
-              })
-            });
+        els.oneTapOutlookBtn.disabled = true;
+        els.oneTapOutlookBtnLabel.textContent = 'Preparing Outlook...';
 
-            if (!resp.ok) {
-              throw new Error(`Outlook flow returned status ${resp.status}`);
-            }
+        // 1. Copy cropped & stamped receipt picture to clipboard
+        const imageCopied = await copyReceiptImageToClipboard(exportCanvas);
 
-            logCurrentReceipt('Sent Directly via Outlook');
-            showToast(`Email ${subject} sent to ${recipient}!`, 'success');
-          } catch (err) {
-            showToast(`Direct send failed (${err.message}). Check your Power Automate URL in Settings.`, 'error');
-          } finally {
-            els.oneTapOutlookBtn.disabled = false;
-            syncSettingsToUi();
-          }
-          return;
-        }
+        els.oneTapOutlookBtn.disabled = false;
+        els.oneTapOutlookBtnLabel.textContent = 'Open Outlook (To + Subject + Picture)';
 
-        // MODE B (Default Zero-Setup on iPhone): Immediate Native Share -> Outlook (Receipt JPG + Subject, Blank Body)
-        const canShareFile = Boolean(
-          navigator.share &&
-          (!navigator.canShare || navigator.canShare({ files: [payload.file] }))
-        );
-
-        if (canShareFile) {
-          try {
-            // Pass title for the Subject line and a single blank space for text so iOS/Outlook
-            // fills in the Subject without copying it into the email body
-            await navigator.share({
-              files: [payload.file],
-              title: subject,
-              text: ' '
-            });
-            logCurrentReceipt('Opened in Outlook');
-            showToast(`Receipt (${payload.fileName}) & Subject ${subject} sent to Outlook!`, 'success');
-            return;
-          } catch (err) {
-            if (err && err.name === 'AbortError') return;
-            // If blocked by Preview iframe sandbox, fall through to Mode C
-          }
-        }
-
-        // MODE C (Desktop / Sandboxed Preview Fallback): Save JPG + Launch Outlook with To & Subject (Blank Body)
-        try {
-          const url = URL.createObjectURL(payload.blob);
-          const link = document.createElement('a');
-          link.href = url;
-          link.download = payload.fileName;
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-          setTimeout(() => URL.revokeObjectURL(url), 4000);
-        } catch (err) {
-          // Non-blocking
-        }
+        logCurrentReceipt(imageCopied ? 'Outlook + Picture Copied' : 'Opened Outlook');
 
         const toEnc = encodeURIComponent(recipient);
         const subjEnc = encodeURIComponent(subject);
         const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
         const inIframe = window.self !== window.top;
-        logCurrentReceipt('Prepared for Outlook');
 
-        if (isIOS && !inIframe) {
+        if (inIframe) {
+          showToast(
+            imageCopied
+              ? 'Picture copied! Open from GitHub Pages on iPhone Safari to launch Outlook directly.'
+              : 'Open from GitHub Pages on iPhone Safari for 1-click Outlook handoff.',
+            'info'
+          );
+          return;
+        }
+
+        // 2. Launch Outlook directly with To + Subject + Blank Body
+        if (isIOS) {
           window.location.href = `ms-outlook://compose?to=${toEnc}&subject=${subjEnc}`;
           setTimeout(() => {
             if (!document.hidden) {
               window.location.href = `mailto:${recipient}?subject=${subjEnc}`;
             }
-          }, 900);
-        } else if (!inIframe) {
+          }, 1100);
+        } else {
           window.location.href = `mailto:${recipient}?subject=${subjEnc}`;
         }
 
-        if (inIframe) {
-          showToast('Saved JPG! Open from GitHub Pages in iPhone Safari for 1-tap Outlook file sharing.', 'info');
+        if (imageCopied) {
+          showToast(`Picture copied! Outlook opening with To + ${subject} — tap Paste & Send.`, 'success');
         } else {
-          showToast(`Opened Outlook with To + Subject & saved ${payload.fileName}.`, 'info');
+          showToast(`Outlook opening with To + ${subject}. Tap "Save .JPG" if you need to attach from Files.`, 'info');
         }
       }
 
       /**
-       * Records the current receipt into local History Log.
+       * Optional Save .JPG helper for pilots who prefer attaching from Photos/Files.
        */
+      async function handleSaveJpgFile() {
+        if (!state.sourceImage) {
+          showToast('Please take or choose a fuel receipt photo first.', 'warning');
+          return;
+        }
+
+        let pkg;
+        try {
+          pkg = buildFinalJpgSync();
+        } catch (err) {
+          showToast(err.message || 'Could not prepare receipt JPG.', 'error');
+          return;
+        }
+
+        const canShareFile = Boolean(
+          navigator.share &&
+          (!navigator.canShare || navigator.canShare({ files: [pkg.file] }))
+        );
+
+        if (canShareFile) {
+          try {
+            await navigator.share({ files: [pkg.file] });
+            showToast(`Saved ${pkg.fileName}`, 'success');
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+
+        try {
+          const url = URL.createObjectURL(pkg.blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = pkg.fileName;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          showToast(`Saved ${pkg.fileName}`, 'success');
+        } catch (err) {
+          showToast('Could not save JPG on this browser.', 'error');
+        }
+      }
+
       function logCurrentReceipt(actionLabel) {
         addHistoryEntry({
           subject: getEmailSubject(),
@@ -2788,7 +2297,6 @@ Analyze this aviation fuel uplift receipt from any country/supplier and return O
 
       function syncSettingsToUi() {
         const modelInfo = AI_MODELS[settings.aiModel] || AI_MODELS['gemini-helium'];
-        const hasDirectSend = Boolean((settings.powerAutomateUrl || '').trim());
         const hasKey = Boolean(getActiveApiKey());
 
         els.quickKeyCard.classList.toggle('hidden', hasKey);
@@ -2798,32 +2306,9 @@ Analyze this aviation fuel uplift receipt from any country/supplier and return O
         els.settingUsgFactor.value = settings.usgToLiter;
         els.settingAiModel.value = settings.aiModel;
         els.settingApiKey.value = settings.apiKey || '';
-        els.settingPowerAutomateUrl.value = settings.powerAutomateUrl || '';
 
-        if (hasDirectSend) {
-          els.sendModeBadge.textContent = '1-Tap Direct Send';
-          els.oneTapOutlookBtnLabel.textContent = 'Send Directly via Work Outlook';
-          if (els.saveReceiptBtn) els.saveReceiptBtn.classList.add('hidden');
-          els.oneTapOutlookSubtext.innerHTML = `<p>Connected to your Power Automate flow. One tap sends <strong class="text-white">To + Subject + Blank Body + Receipt JPG</strong> directly from <span class="text-amber-300 font-mono">${settings.senderEmail}</span>.</p>`;
-        } else {
-          els.sendModeBadge.textContent = 'To + Subject Ready';
-          els.oneTapOutlookBtnLabel.textContent = 'Open Outlook (To + Subject)';
-          if (els.saveReceiptBtn) els.saveReceiptBtn.classList.remove('hidden');
-          els.oneTapOutlookSubtext.innerHTML = `<p><strong class="text-white">Open Outlook</strong> fills <strong class="text-slate-200">To</strong> + <strong class="text-slate-200">Subject</strong> with a blank body automatically. Tap <strong class="text-emerald-300">Save Receipt JPG</strong> first to save the cropped receipt to Photos/Files for attaching.</p><p class="text-slate-400">Want <strong class="text-amber-300">To + Subject + Picture</strong> sent automatically in 1 tap? <button id="openOutlookConnectBtn" type="button" class="text-amber-300 underline font-semibold hover:text-amber-200 cursor-pointer">Connect 1-Tap Work Outlook (2 min)</button></p>`;
-          const linkBtn = document.getElementById('openOutlookConnectBtn');
-          if (linkBtn) {
-            linkBtn.addEventListener('click', () => {
-              openSettings();
-              setTimeout(() => els.settingPowerAutomateUrl.focus(), 150);
-            });
-          }
-        }
-      // --- Outlook Send, Save JPG & Tap-to-Copy Preview Rows ---
-      els.summaryToRow.addEventListener('click', () => copyTextToClipboard(settings.recipientEmail, 'Recipient Email'));
-      els.summarySubjectRow.addEventListener('click', () => copyTextToClipboard(getEmailSubject(), 'Subject'));
-      els.oneTapOutlookBtn.addEventListener('click', handleOneTapOutlookSend);
-      if (els.saveReceiptBtn) {
-        els.saveReceiptBtn.addEventListener('click', handleSaveReceiptJpg);
+        syncSubjectDisplays();
+        recalculateFuel();
       }
 
       function renderHistoryBadge() {
@@ -2840,9 +2325,9 @@ Analyze this aviation fuel uplift receipt from any country/supplier and return O
         const list = loadHistory();
         if (list.length === 0) {
           els.historyListContainer.innerHTML = `
-            <div class="text-center py-10 text-slate-400 text-xs">
+            <div class="text-center py-8 text-slate-400 text-xs">
               <p class="font-semibold text-slate-600 text-sm mb-1">No Receipts Logged Yet</p>
-              <p>Receipts you share or send will appear here for quick reference.</p>
+              <p>Receipts you send will appear here.</p>
             </div>
           `;
           return;
@@ -2879,27 +2364,20 @@ Analyze this aviation fuel uplift receipt from any country/supplier and return O
       function setEditorMode(mode) {
         state.editorMode = mode === 'stamp' ? 'stamp' : 'crop';
         state.dragTarget = null;
-        state.activePointerPx = null;
 
         els.editorModeButtons.forEach((btn) => {
           const active = btn.getAttribute('data-editor-mode') === state.editorMode;
           btn.classList.toggle('bg-slate-900', active);
           btn.classList.toggle('text-amber-400', active);
-          btn.classList.toggle('border-slate-900', active);
-          btn.classList.toggle('bg-slate-50', !active);
-          btn.classList.toggle('text-slate-700', !active);
-          btn.classList.toggle('border-slate-200', !active);
+          btn.classList.toggle('text-slate-600', !active);
         });
 
         const isCrop = state.editorMode === 'crop';
         els.cropControlsPanel.classList.toggle('hidden', !isCrop);
         els.stampControlsPanel.classList.toggle('hidden', isCrop);
-        els.editorModeHint.textContent = isCrop
-          ? 'Drag the 4 corners to fine-tune receipt edges (original photo look)'
-          : 'Auto-cropped document — tap any empty spot or drag the KG stamp';
 
         if (state.sourceImage && !els.edgeStatusPill.classList.contains('hidden')) {
-          els.edgeStatusActionBtn.textContent = isCrop ? 'Apply Crop' : 'Adjust Borders';
+          els.edgeStatusActionBtn.textContent = isCrop ? 'Apply Crop' : 'Adjust';
         }
 
         renderReceiptCanvas();
@@ -2919,7 +2397,6 @@ Analyze this aviation fuel uplift receipt from any country/supplier and return O
         state.stampX = 0.72;
         state.stampY = 0.84;
         state.dragTarget = null;
-        state.activePointerPx = null;
 
         els.cameraInput.value = '';
         els.galleryInput.value = '';
@@ -2931,7 +2408,7 @@ Analyze this aviation fuel uplift receipt from any country/supplier and return O
         els.aiStatusBanner.classList.add('hidden');
         els.edgeStatusPill.classList.add('hidden');
         els.resetAllBtn.classList.add('hidden');
-        els.kgDetectionNote.textContent = 'Used when KG is missing on the fuel receipt';
+        els.kgDetectionNote.textContent = 'Auto-converts USG/L + SG to whole KG';
 
         syncSubjectDisplays();
         recalculateFuel();
@@ -2943,26 +2420,22 @@ Analyze this aviation fuel uplift receipt from any country/supplier and return O
       // 9. EVENT LISTENERS
       // =========================================================================
 
-      // --- Quick One-Time API Key Save Bar ---
-      if (els.quickSaveKeyBtn && els.quickApiKeyInput) {
-        els.quickSaveKeyBtn.addEventListener('click', () => {
-          const val = els.quickApiKeyInput.value.trim();
-          if (!val) {
-            showToast('Please paste your Gemini API key first.', 'warning');
-            return;
-          }
-          settings.apiKey = val;
-          saveSettings(settings);
-          els.quickApiKeyInput.value = '';
-          syncSettingsToUi();
-          showToast('API key saved privately on your device!', 'success');
-          if (state.sourceBase64) {
-            analyzeReceiptWithGemini();
-          }
-        });
-      }
+      // Quick API Key Save Bar
+      els.quickSaveKeyBtn.addEventListener('click', () => {
+        const val = els.quickApiKeyInput.value.trim();
+        if (!val) {
+          showToast('Please paste your Gemini API key first.', 'warning');
+          return;
+        }
+        settings.apiKey = val;
+        saveSettings(settings);
+        els.quickApiKeyInput.value = '';
+        syncSettingsToUi();
+        showToast('API key saved on your iPhone!', 'success');
+        if (state.sourceBase64) analyzeReceiptWithGemini();
+      });
 
-      // --- Photo Capture & Upload (Camera, Photo Library, Keyboard & Drag-Drop) ---
+      // Photo Capture & Upload
       els.cameraInput.addEventListener('change', (e) => {
         const file = e.target.files && e.target.files[0];
         if (file) {
@@ -2983,70 +2456,57 @@ Analyze this aviation fuel uplift receipt from any country/supplier and return O
         lbl.addEventListener('keydown', (e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
-            const targetId = lbl.getAttribute('for');
-            const input = targetId && document.getElementById(targetId);
+            const input = document.getElementById(lbl.getAttribute('for'));
             if (input) input.click();
           }
         });
       });
 
-      ['dragenter', 'dragover'].forEach((evtName) => {
-        els.canvasWrapper.addEventListener(evtName, (e) => {
+      ['dragenter', 'dragover'].forEach((evt) => {
+        els.canvasWrapper.addEventListener(evt, (e) => {
           e.preventDefault();
           els.canvasWrapper.classList.add('border-amber-500', 'bg-amber-50/40');
         });
       });
-
-      ['dragleave', 'drop'].forEach((evtName) => {
-        els.canvasWrapper.addEventListener(evtName, (e) => {
+      ['dragleave', 'drop'].forEach((evt) => {
+        els.canvasWrapper.addEventListener(evt, (e) => {
           e.preventDefault();
           els.canvasWrapper.classList.remove('border-amber-500', 'bg-amber-50/40');
         });
       });
-
       els.canvasWrapper.addEventListener('drop', (e) => {
         const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-        if (file && file.type.startsWith('image/')) {
-          handleFileSelected(file);
-        }
+        if (file && file.type.startsWith('image/')) handleFileSelected(file);
       });
 
       els.resetAllBtn.addEventListener('click', resetForNewReceipt);
       els.rescanAiBtn.addEventListener('click', analyzeReceiptWithGemini);
 
-      // --- Flight Number, UTC Date & Fuel Conversion Inputs ---
-      els.flightNumberInput.addEventListener('input', () => {
-        syncSubjectDisplays();
-      });
-
+      // Flight & Fuel Inputs
+      els.flightNumberInput.addEventListener('input', syncSubjectDisplays);
       els.dateUtcInput.addEventListener('input', () => {
         els.dateUtcInput.value = cleanUtcDate(els.dateUtcInput.value);
         syncSubjectDisplays();
       });
-
       els.setTodayUtcBtn.addEventListener('click', () => {
         els.dateUtcInput.value = formatUtcDate();
         syncSubjectDisplays();
       });
-
       els.stampEnabledToggle.addEventListener('change', () => {
         state.stampEnabled = els.stampEnabledToggle.checked;
         renderReceiptCanvas();
       });
-
       els.volumeInput.addEventListener('input', recalculateFuel);
       els.sgInput.addEventListener('input', recalculateFuel);
-
       els.unitButtons.forEach((btn) => {
         btn.addEventListener('click', () => setVolumeUnit(btn.getAttribute('data-unit')));
       });
 
-      // --- Canvas Controls (Auto-Find, Rotate, Border Crop, Stamp Size, Ink, Backdrop) ---
+      // Crop & Stamp Controls
       els.autoDetectEdgesBtn.addEventListener('click', () => {
         if (!state.sourceImage) return;
         state.userAdjustedBorders = false;
-        const autoSwitch = state.editorMode === 'stamp';
-        runAutoEdgeDetection(autoSwitch, true);
+        runAutoEdgeDetection(state.editorMode === 'stamp', true);
       });
 
       els.edgeStatusActionBtn.addEventListener('click', () => {
@@ -3062,24 +2522,12 @@ Analyze this aviation fuel uplift receipt from any country/supplier and return O
       els.rotateBtn.addEventListener('click', () => {
         if (!state.sourceImage) return;
         state.rotationDeg = (state.rotationDeg + 90) % 360;
-
-        // Rotate normalized 4-corner border 90 degrees clockwise to stay locked onto the receipt
         const rotPt = (p) => ({ x: 1 - p.y, y: p.x });
         const c = state.cropCorners;
         state.cropCorners = [rotPt(c[3]), rotPt(c[0]), rotPt(c[1]), rotPt(c[2])];
-        if (state.autoDetectedCorners) {
-          const ad = state.autoDetectedCorners;
-          state.autoDetectedCorners = [rotPt(ad[3]), rotPt(ad[0]), rotPt(ad[1]), rotPt(ad[2])];
-        }
-        if (state.aiDetectedCorners) {
-          const a = state.aiDetectedCorners;
-          state.aiDetectedCorners = [rotPt(a[3]), rotPt(a[0]), rotPt(a[1]), rotPt(a[2])];
-        }
-
         const oldSx = state.stampX;
         state.stampX = 1 - state.stampY;
         state.stampY = oldSx;
-
         state.rotatedDirty = true;
         state.croppedDirty = true;
         renderReceiptCanvas();
@@ -3093,8 +2541,8 @@ Analyze this aviation fuel uplift receipt from any country/supplier and return O
         if (!state.sourceImage) return;
         state.croppedDirty = true;
         setEditorMode('stamp');
-        updateEdgeStatusPill('auto', 'Receipt cropped cleanly (original photo look)');
-        showToast('Document cropped cleanly with original photo colors!', 'success');
+        updateEdgeStatusPill('auto', 'Receipt cropped cleanly');
+        showToast('Document cropped!', 'success');
       });
 
       els.fullPhotoBorderBtn.addEventListener('click', () => {
@@ -3107,14 +2555,8 @@ Analyze this aviation fuel uplift receipt from any country/supplier and return O
           { x: 0, y: 1 }
         ];
         state.croppedDirty = true;
-        updateEdgeStatusPill('manual', 'Full photo selected — tap Apply Crop to view');
+        updateEdgeStatusPill('manual', 'Full photo selected — tap Apply Crop');
         renderReceiptCanvas();
-      });
-
-      els.resetBorderBtn.addEventListener('click', () => {
-        if (!state.sourceImage) return;
-        state.userAdjustedBorders = false;
-        runAutoEdgeDetection(false, true);
       });
 
       els.stampSizeSlider.addEventListener('input', () => {
@@ -3137,7 +2579,7 @@ Analyze this aviation fuel uplift receipt from any country/supplier and return O
         renderReceiptCanvas();
       });
 
-      // --- Canvas Mouse & Touch Dragging ---
+      // Canvas Mouse & Touch Dragging
       els.receiptCanvas.addEventListener('mousedown', (e) => onCanvasPointerDown(e.clientX, e.clientY));
       window.addEventListener('mousemove', (e) => onCanvasPointerMove(e.clientX, e.clientY));
       window.addEventListener('mouseup', onCanvasPointerUp);
@@ -3159,15 +2601,16 @@ Analyze this aviation fuel uplift receipt from any country/supplier and return O
       els.receiptCanvas.addEventListener('touchend', onCanvasPointerUp);
       els.receiptCanvas.addEventListener('touchcancel', onCanvasPointerUp);
 
-      // --- Unified Single-Button Outlook Send & Optional Tap-to-Copy Preview Rows ---
+      // Step 4: One-Click Outlook + Subtle Save JPG Link + Tap-to-Copy Rows
       els.summaryToRow.addEventListener('click', () => copyTextToClipboard(settings.recipientEmail, 'Recipient Email'));
       els.summarySubjectRow.addEventListener('click', () => copyTextToClipboard(getEmailSubject(), 'Subject'));
-      els.oneTapOutlookBtn.addEventListener('click', handleOneTapOutlookSend);
+      els.oneTapOutlookBtn.addEventListener('click', handleOneClickOutlook);
+      els.saveJpgLinkBtn.addEventListener('click', handleSaveJpgFile);
 
-      // --- Settings Modal Listeners ---
+      // Settings Modal
       function openSettings() {
         syncSettingsToUi();
-        if (els.apiKeyTestResult) els.apiKeyTestResult.classList.add('hidden');
+        els.apiKeyTestResult.classList.add('hidden');
         els.settingsModal.classList.remove('hidden');
       }
       function closeSettings() {
@@ -3181,63 +2624,44 @@ Analyze this aviation fuel uplift receipt from any country/supplier and return O
         if (e.target === els.settingsModal) closeSettings();
       });
 
-      if (els.toggleApiKeyVisBtn && els.settingApiKey) {
-        els.toggleApiKeyVisBtn.addEventListener('click', () => {
-          const isHidden = els.settingApiKey.type === 'password';
-          els.settingApiKey.type = isHidden ? 'text' : 'password';
-          els.toggleApiKeyVisBtn.textContent = isHidden ? 'Hide' : 'Show';
-        });
-      }
+      els.toggleApiKeyVisBtn.addEventListener('click', () => {
+        const isHidden = els.settingApiKey.type === 'password';
+        els.settingApiKey.type = isHidden ? 'text' : 'password';
+        els.toggleApiKeyVisBtn.textContent = isHidden ? 'Hide' : 'Show';
+      });
 
-      if (els.testApiKeyBtn && els.settingApiKey && els.apiKeyTestResult) {
-        els.testApiKeyBtn.addEventListener('click', async () => {
-          const testKey = els.settingApiKey.value.trim();
-          const selectedModel = AI_MODELS[els.settingAiModel.value] ? els.settingAiModel.value : 'gemini-helium';
-          const queue = [selectedModel, ...(AI_MODELS[selectedModel].fallbacks || [])];
+      els.testApiKeyBtn.addEventListener('click', async () => {
+        const testKey = els.settingApiKey.value.trim();
+        const selectedModel = AI_MODELS[els.settingAiModel.value] ? els.settingAiModel.value : 'gemini-helium';
+        const queue = [selectedModel, ...(AI_MODELS[selectedModel].fallbacks || [])];
 
-          if (!testKey) {
-            els.apiKeyTestResult.textContent = 'Please paste a Gemini API key first.';
-            els.apiKeyTestResult.className = 'mt-1.5 text-xs font-medium rounded-lg px-2.5 py-1.5 border bg-rose-50 border-rose-200 text-rose-800';
-            return;
-          }
-
-          els.testApiKeyBtn.disabled = true;
-          els.apiKeyTestResult.textContent = 'Testing API key connection...';
-          els.apiKeyTestResult.className = 'mt-1.5 text-xs font-medium rounded-lg px-2.5 py-1.5 border bg-amber-50 border-amber-200 text-amber-900';
-
-          let lastErr = null;
-          for (const m of queue) {
-            try {
-              await callGeminiVision(m, 'Reply with OK.', null, testKey);
-              const label = (AI_MODELS[m] && AI_MODELS[m].label) || m;
-              els.apiKeyTestResult.textContent = `Connected! Your key works with ${label}. Tap Save Settings.`;
-              els.apiKeyTestResult.className = 'mt-1.5 text-xs font-medium rounded-lg px-2.5 py-1.5 border bg-emerald-50 border-emerald-200 text-emerald-800';
-              els.testApiKeyBtn.disabled = false;
-              return;
-            } catch (err) {
-              lastErr = err;
-            }
-          }
-
-          els.apiKeyTestResult.textContent = `Connection failed: ${lastErr ? lastErr.message : 'Check API key restrictions.'}`;
+        if (!testKey) {
+          els.apiKeyTestResult.textContent = 'Please paste a Gemini API key first.';
           els.apiKeyTestResult.className = 'mt-1.5 text-xs font-medium rounded-lg px-2.5 py-1.5 border bg-rose-50 border-rose-200 text-rose-800';
-          els.testApiKeyBtn.disabled = false;
-        });
-      }
+          return;
+        }
 
-      els.copyFlowSchemaBtn.addEventListener('click', () => {
-        const schema = JSON.stringify({
-          type: 'object',
-          properties: {
-            to: { type: 'string' },
-            subject: { type: 'string' },
-            body: { type: 'string' },
-            fileName: { type: 'string' },
-            contentType: { type: 'string' },
-            fileBase64: { type: 'string' }
+        els.testApiKeyBtn.disabled = true;
+        els.apiKeyTestResult.textContent = 'Testing API key...';
+        els.apiKeyTestResult.className = 'mt-1.5 text-xs font-medium rounded-lg px-2.5 py-1.5 border bg-amber-50 border-amber-200 text-amber-900';
+
+        let lastErr = null;
+        for (const m of queue) {
+          try {
+            await callGeminiVision(m, 'Reply with OK.', null, testKey);
+            const label = (AI_MODELS[m] && AI_MODELS[m].label) || m;
+            els.apiKeyTestResult.textContent = `Connected! Working with ${label}. Tap Save Settings.`;
+            els.apiKeyTestResult.className = 'mt-1.5 text-xs font-medium rounded-lg px-2.5 py-1.5 border bg-emerald-50 border-emerald-200 text-emerald-800';
+            els.testApiKeyBtn.disabled = false;
+            return;
+          } catch (err) {
+            lastErr = err;
           }
-        }, null, 2);
-        copyTextToClipboard(schema, 'Power Automate JSON Schema');
+        }
+
+        els.apiKeyTestResult.textContent = `Connection failed: ${lastErr ? lastErr.message : 'Check API key.'}`;
+        els.apiKeyTestResult.className = 'mt-1.5 text-xs font-medium rounded-lg px-2.5 py-1.5 border bg-rose-50 border-rose-200 text-rose-800';
+        els.testApiKeyBtn.disabled = false;
       });
 
       els.saveSettingsBtn.addEventListener('click', () => {
@@ -3247,8 +2671,7 @@ Analyze this aviation fuel uplift receipt from any country/supplier and return O
           senderEmail: els.settingSender.value.trim() || DEFAULT_SETTINGS.senderEmail,
           usgToLiter: Number.isFinite(factorVal) && factorVal > 0 ? factorVal : DEFAULT_SETTINGS.usgToLiter,
           aiModel: AI_MODELS[els.settingAiModel.value] ? els.settingAiModel.value : 'gemini-helium',
-          apiKey: els.settingApiKey ? els.settingApiKey.value.trim() : '',
-          powerAutomateUrl: els.settingPowerAutomateUrl.value.trim()
+          apiKey: els.settingApiKey.value.trim()
         };
         saveSettings(settings);
         syncSettingsToUi();
@@ -3256,7 +2679,7 @@ Analyze this aviation fuel uplift receipt from any country/supplier and return O
         showToast('Settings saved!', 'success');
       });
 
-      // --- History Modal Listeners ---
+      // History Modal
       function openHistory() {
         renderHistoryModal();
         els.historyModal.classList.remove('hidden');
@@ -3272,9 +2695,7 @@ Analyze this aviation fuel uplift receipt from any country/supplier and return O
         if (e.target === els.historyModal) closeHistory();
       });
       els.clearHistoryBtn.addEventListener('click', () => {
-        try {
-          localStorage.removeItem(STORAGE_KEYS.HISTORY);
-        } catch (err) {}
+        try { localStorage.removeItem(STORAGE_KEYS.HISTORY); } catch (err) {}
         renderHistoryBadge();
         renderHistoryModal();
         showToast('Receipt log cleared.', 'info');
@@ -3292,7 +2713,7 @@ Analyze this aviation fuel uplift receipt from any country/supplier and return O
           syncSettingsToUi();
           renderHistoryBadge();
         } catch (err) {
-          // Prevent any startup error from blocking UI rendering
+          // Safe fallback
         }
       }
 
