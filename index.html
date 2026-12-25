@@ -110,27 +110,27 @@
       </div>
     </div>
   </header>
-
-  <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
-  <div id="toastContainer" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none space-y-2"></div>
-
-  <!-- ==================== MAIN WORKFLOW CONTAINER ==================== -->
-  <main class="max-w-2xl mx-auto px-4 pt-5 space-y-5">
-
-    <!-- ONE-TIME QUICK API KEY BAR (Shown only until key is saved privately on device) -->
-    <section id="quickKeyCard" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-4 shadow-sm space-y-2.5">
-      <div class="flex items-start justify-between gap-2">
-        <div>
-          <h2 class="text-xs sm:text-sm font-extrabold text-amber-950">One-Time Setup: Paste Your Gemini API Key</h2>
-          <p class="text-[11px] text-amber-900 mt-0.5">Saved privately on your iPhone only (never stored in GitHub).</p>
-        </div>
-        <span class="shrink-0 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-200 text-amber-950">Private</span>
-      </div>
-      <div class="flex items-center gap-2">
-        <input id="quickApiKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="Paste AQ... or AIza... key here" class="flex-1 rounded-xl border border-amber-300 bg-white px-3 py-2.5 text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500">
-        <button id="quickSaveKeyBtn" type="button" class="shrink-0 px-4 py-2.5 rounded-xl bg-cockpit-900 hover:bg-slate-800 text-amber-400 font-bold text-xs sm:text-sm transition cursor-pointer">
-          Save Key
+      <!-- PRIMARY OUTLOOK ACTION & SAVE RECEIPT JPG -->
+      <div class="space-y-2.5">
+        <button id="oneTapOutlookBtn" type="button" class="w-full py-4 px-5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 active:scale-[0.99] disabled:opacity-60 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg flex items-center justify-center gap-2.5 transition cursor-pointer">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+          </svg>
+          <span id="oneTapOutlookBtnLabel">Open Outlook (To + Subject)</span>
         </button>
+
+        <button id="saveReceiptBtn" type="button" class="w-full py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-[0.99] text-slate-100 font-bold text-xs sm:text-sm border border-slate-700 flex items-center justify-center gap-2 transition cursor-pointer">
+          <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+          </svg>
+          <span>Save Receipt JPG (to Attach in Outlook)</span>
+        </button>
+      </div>
+
+      <!-- Concise Status / Upgrade Hint -->
+      <div id="oneTapOutlookSubtext" class="text-[11px] text-slate-400 leading-relaxed bg-slate-800/50 rounded-xl p-3 border border-slate-800 space-y-1.5">
+        <p><strong class="text-white">Open Outlook</strong> fills <strong class="text-slate-200">To</strong> + <strong class="text-slate-200">Subject</strong> with a blank body automatically. Tap <strong class="text-emerald-300">Save Receipt JPG</strong> first to save the cropped receipt to Photos/Files for attaching.</p>
+        <p class="text-slate-400">Want <strong class="text-amber-300">To + Subject + Picture</strong> sent automatically in 1 tap? <button id="openOutlookConnectBtn" type="button" class="text-amber-300 underline font-semibold hover:text-amber-200 cursor-pointer">Connect 1-Tap Work Outlook (2 min)</button></p>
       </div>
     </section>
 
@@ -915,6 +915,7 @@
         summaryFileName: document.getElementById('summaryFileName'),
         oneTapOutlookBtn: document.getElementById('oneTapOutlookBtn'),
         oneTapOutlookBtnLabel: document.getElementById('oneTapOutlookBtnLabel'),
+        saveReceiptBtn: document.getElementById('saveReceiptBtn'),
         oneTapOutlookSubtext: document.getElementById('oneTapOutlookSubtext'),
         openOutlookConnectBtn: document.getElementById('openOutlookConnectBtn'),
 
@@ -946,14 +947,138 @@
       // =========================================================================
 
       /**
-       * Formats a Date object (or current time) into uppercase UTC DDMMMYY (e.g. 24DEC26).
+       * Saves the cropped & KG-stamped receipt JPG to iPhone Photos/Files (via native share)
+       * or downloads it directly on desktop so it can be attached in Outlook.
        */
-      function formatUtcDate(dateObj) {
-        const d = dateObj || new Date();
-        const dd = String(d.getUTCDate()).padStart(2, '0');
-        const mmm = MONTHS_UTC[d.getUTCMonth()];
-        const yy = String(d.getUTCFullYear()).slice(-2);
-        return `${dd}${mmm}${yy}`;
+      async function handleSaveReceiptJpg() {
+        if (!state.sourceImage) {
+          showToast('Please take or choose a fuel receipt photo first.', 'warning');
+          return;
+        }
+
+        let payload;
+        try {
+          payload = buildFinalJpgPayloadSync();
+        } catch (err) {
+          showToast(err.message || 'Could not prepare receipt JPG.', 'error');
+          return;
+        }
+
+        const canShareFile = Boolean(
+          navigator.share &&
+          (!navigator.canShare || navigator.canShare({ files: [payload.file] }))
+        );
+
+        if (canShareFile) {
+          try {
+            await navigator.share({ files: [payload.file] });
+            showToast(`Saved ${payload.fileName}! Now tap Open Outlook (To + Subject).`, 'success');
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+
+        try {
+          const url = URL.createObjectURL(payload.blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = payload.fileName;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          showToast(`Saved ${payload.fileName}! Now tap Open Outlook (To + Subject).`, 'success');
+        } catch (err) {
+          showToast('Could not save JPG on this browser.', 'error');
+        }
+      }
+
+      /**
+       * Primary Outlook Send Action:
+       * - Mode A (Power Automate URL set in Settings): sends To + Subject + Blank Body + JPG
+       *   directly from 523712@gulfair.com in 1 single tap.
+       * - Mode B (Default zero-setup on iPhone/Desktop): opens Microsoft Outlook directly via
+       *   ms-outlook://compose?to=...&subject=... (with mailto: fallback) so To, Subject, and
+       *   Blank Body are always pre-filled accurately.
+       */
+      async function handleOneTapOutlookSend() {
+        const subject = getEmailSubject();
+        const recipient = settings.recipientEmail;
+        const powerAutomateUrl = (settings.powerAutomateUrl || '').trim();
+
+        // MODE A: True 1-Tap Direct Send via Work Outlook (Power Automate)
+        if (powerAutomateUrl) {
+          if (!state.sourceImage) {
+            showToast('Please take or choose a fuel receipt photo first.', 'warning');
+            return;
+          }
+
+          let payload;
+          try {
+            payload = buildFinalJpgPayloadSync();
+          } catch (err) {
+            showToast(err.message || 'Could not prepare receipt JPG.', 'error');
+            return;
+          }
+
+          els.oneTapOutlookBtn.disabled = true;
+          els.oneTapOutlookBtnLabel.textContent = 'Sending via Work Outlook...';
+          try {
+            const resp = await fetch(powerAutomateUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                to: recipient,
+                subject: subject,
+                body: '',
+                fileName: payload.fileName,
+                contentType: 'image/jpeg',
+                fileBase64: payload.base64
+              })
+            });
+
+            if (!resp.ok) {
+              throw new Error(`Outlook flow returned status ${resp.status}`);
+            }
+
+            logCurrentReceipt('Sent Directly via Outlook');
+            showToast(`Email ${subject} sent to ${recipient}!`, 'success');
+          } catch (err) {
+            showToast(`Direct send failed (${err.message}). Check your Power Automate URL in Settings.`, 'error');
+          } finally {
+            els.oneTapOutlookBtn.disabled = false;
+            syncSettingsToUi();
+          }
+          return;
+        }
+
+        // MODE B (Default Zero-Setup): Launch Microsoft Outlook with To + Subject + Blank Body
+        const toEnc = encodeURIComponent(recipient);
+        const subjEnc = encodeURIComponent(subject);
+        const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+        const inIframe = window.self !== window.top;
+
+        logCurrentReceipt('Opened Outlook (To + Subject)');
+
+        if (inIframe) {
+          copyTextToClipboard(subject, 'Subject');
+          showToast('Open this app from GitHub Pages on iPhone Safari to launch Outlook directly.', 'info');
+          return;
+        }
+
+        if (isIOS) {
+          window.location.href = `ms-outlook://compose?to=${toEnc}&subject=${subjEnc}`;
+          setTimeout(() => {
+            if (!document.hidden) {
+              window.location.href = `mailto:${recipient}?subject=${subjEnc}`;
+            }
+          }, 1000);
+        } else {
+          window.location.href = `mailto:${recipient}?subject=${subjEnc}`;
+        }
+
+        showToast(`Opening Outlook with To: ${recipient} & Subject: ${subject}`, 'success');
       }
 
       /**
@@ -2678,11 +2803,13 @@ Analyze this aviation fuel uplift receipt from any country/supplier and return O
         if (hasDirectSend) {
           els.sendModeBadge.textContent = '1-Tap Direct Send';
           els.oneTapOutlookBtnLabel.textContent = 'Send Directly via Work Outlook';
+          if (els.saveReceiptBtn) els.saveReceiptBtn.classList.add('hidden');
           els.oneTapOutlookSubtext.innerHTML = `<p>Connected to your Power Automate flow. One tap sends <strong class="text-white">To + Subject + Blank Body + Receipt JPG</strong> directly from <span class="text-amber-300 font-mono">${settings.senderEmail}</span>.</p>`;
         } else {
-          els.sendModeBadge.textContent = '1-Tap Outlook';
-          els.oneTapOutlookBtnLabel.textContent = 'Open Outlook with Receipt & Subject';
-          els.oneTapOutlookSubtext.innerHTML = `<p>Sends your cropped receipt JPG + <strong class="text-slate-200">Subject</strong> together in one tap (body kept blank). On iPhone, tap <strong class="text-white">Outlook</strong> in the popup.</p><p class="text-slate-400">Want <strong class="text-amber-300">To + Subject + Picture</strong> filled automatically with zero extra taps? <button id="openOutlookConnectBtn" type="button" class="text-amber-300 underline font-semibold hover:text-amber-200 cursor-pointer">Connect 1-Tap Work Outlook (2 min)</button></p>`;
+          els.sendModeBadge.textContent = 'To + Subject Ready';
+          els.oneTapOutlookBtnLabel.textContent = 'Open Outlook (To + Subject)';
+          if (els.saveReceiptBtn) els.saveReceiptBtn.classList.remove('hidden');
+          els.oneTapOutlookSubtext.innerHTML = `<p><strong class="text-white">Open Outlook</strong> fills <strong class="text-slate-200">To</strong> + <strong class="text-slate-200">Subject</strong> with a blank body automatically. Tap <strong class="text-emerald-300">Save Receipt JPG</strong> first to save the cropped receipt to Photos/Files for attaching.</p><p class="text-slate-400">Want <strong class="text-amber-300">To + Subject + Picture</strong> sent automatically in 1 tap? <button id="openOutlookConnectBtn" type="button" class="text-amber-300 underline font-semibold hover:text-amber-200 cursor-pointer">Connect 1-Tap Work Outlook (2 min)</button></p>`;
           const linkBtn = document.getElementById('openOutlookConnectBtn');
           if (linkBtn) {
             linkBtn.addEventListener('click', () => {
@@ -2691,9 +2818,12 @@ Analyze this aviation fuel uplift receipt from any country/supplier and return O
             });
           }
         }
-
-        syncSubjectDisplays();
-        recalculateFuel();
+      // --- Outlook Send, Save JPG & Tap-to-Copy Preview Rows ---
+      els.summaryToRow.addEventListener('click', () => copyTextToClipboard(settings.recipientEmail, 'Recipient Email'));
+      els.summarySubjectRow.addEventListener('click', () => copyTextToClipboard(getEmailSubject(), 'Subject'));
+      els.oneTapOutlookBtn.addEventListener('click', handleOneTapOutlookSend);
+      if (els.saveReceiptBtn) {
+        els.saveReceiptBtn.addEventListener('click', handleSaveReceiptJpg);
       }
 
       function renderHistoryBadge() {
