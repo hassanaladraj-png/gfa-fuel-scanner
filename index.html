@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GFA Fuel Receipt Scanner (v2.0)</title>
+  <title>GFA Fuel Receipt Scanner (v2.1)</title>
 
   <!-- iPhone Home Screen (PWA) Configuration -->
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -80,7 +80,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-base font-extrabold tracking-tight leading-none truncate">GFA Fuel</h1>
-            <span id="appVersionBadge" class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30 shrink-0">v2.0</span>
+            <span id="appVersionBadge" class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30 shrink-0">v2.1</span>
             <span id="utcClockBadge" class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md bg-slate-800 text-amber-300 border border-slate-700">--:--Z</span>
           </div>
           <p class="text-[11px] text-slate-400 truncate mt-0.5">Receipt AI &bull; Auto Crop &bull; KG Stamp</p>
@@ -341,6 +341,7 @@
 
       <!-- Stamp Controls (Stamp & Preview Mode) -->
       <div id="stampControlsPanel" class="hidden bg-slate-50 rounded-xl border border-slate-200 p-3 space-y-2.5">
+        <p class="text-[11px] text-slate-500">Tap or drag anywhere on the receipt to position the KG stamp.</p>
         <div class="flex items-center gap-3">
           <span class="text-[11px] font-semibold text-slate-600 shrink-0">Size</span>
           <input id="stampSizeSlider" type="range" min="0.55" max="1.75" step="0.05" value="1.0" class="flex-1 accent-amber-500 cursor-pointer">
@@ -421,7 +422,7 @@
       <div class="px-5 py-4 bg-cockpit-900 text-white flex items-center justify-between">
         <div>
           <h3 class="text-base font-bold">Settings</h3>
-          <p id="settingsVersionSubtitle" class="text-xs text-slate-400">v2.0 &bull; Saved locally on your iPhone</p>
+          <p id="settingsVersionSubtitle" class="text-xs text-slate-400">v2.1 &bull; Saved locally on your iPhone</p>
         </div>
         <button id="closeSettingsBtn" type="button" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -453,7 +454,7 @@
               <option value="gemini-helium">Gemini Helium</option>
               <option value="gemini-4-hydrogen">Gemini 4 Hydrogen</option>
               <option value="gemini-3.8-flash">Gemini 3.8 Flash</option>
-              <option value="gemini-3.5-flash-lite">Gemini 3.5 Lite</option>
+              <option value="gemini-3-flash-preview">Gemini 3 Flash</option>
               <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
             </select>
           </div>
@@ -519,12 +520,12 @@
   <!-- ==================== APPLICATION SCRIPT ==================== -->
   <script>
     /**
-     * Gulf Air Fuel Receipt Scanner (Single-File PWA — GitHub-Safe, Zero External Apps)
-     * ---------------------------------------------------------------------------------
+     * Gulf Air Fuel Receipt Scanner v2.1 (Single-File PWA — GitHub-Safe, Zero External Apps)
+     * --------------------------------------------------------------------------------------
      * 1. Gemini Vision AI extraction supporting AQ. and AIza keys (stored privately on device).
      * 2. Fuel conversion: USG -> Liters (3.78541), kg/m3 -> SG auto-conversion, whole-KG rounding.
-     * 3. Automatic on-device document edge finding + 4-corner perspective crop (zero filters).
-     * 4. Interactive KG stamp placement with tap/drag & size/ink controls.
+     * 3. Automatic on-device document edge finding + 4-corner perspective crop (100% original colors).
+     * 4. Interactive KG stamp placement with tap/drag, resize, ink color, and backdrop toggle.
      * 5. One-Click Outlook Handoff (zero external apps): copies cropped & stamped receipt image
      *    directly to the iPhone clipboard AND immediately opens Outlook pre-filled with To,
      *    Subject (GFAXXXX/DDMMMYY), and blank body — just tap Paste -> Send.
@@ -536,7 +537,7 @@
       // 1. CONFIGURATION, MODELS & STORAGE
       // =========================================================================
 
-      const APP_VERSION = 'v2.0';
+      const APP_VERSION = 'v2.1';
       const DEFAULT_GEMINI_API_KEY = '';
 
       const STORAGE_KEYS = {
@@ -568,17 +569,11 @@
           thinkingLevel: 'low',
           fallbacks: ['gemini-helium', 'gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-2.0-flash']
         },
-        'gemini-3.5-flash-lite': {
-          label: 'Gemini 3.5 Flash-Lite',
-          shortLabel: 'Gemini 3.5 Lite',
-          thinkingLevel: 'minimal',
-          fallbacks: ['gemini-helium', 'gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-2.0-flash']
-        },
         'gemini-3-flash-preview': {
           label: 'Gemini 3 Flash',
           shortLabel: 'Gemini 3 Flash',
           thinkingLevel: null,
-          fallbacks: ['gemini-2.5-flash', 'gemini-2.0-flash']
+          fallbacks: ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-helium']
         },
         'gemini-2.5-flash': {
           label: 'Gemini 2.5 Flash',
@@ -595,15 +590,318 @@
       };
 
       const DEFAULT_SETTINGS = {
-// ... existing code ... -->
+        recipientEmail: 'Fuel.datavalidation@gulfair.com',
+        senderEmail: '523712@gulfair.com',
+        usgToLiterFactor: 3.78541,
+        aiModel: 'gemini-helium',
+        apiKey: DEFAULT_GEMINI_API_KEY
+      };
+
+      const MONTH_NAMES = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+
+      // =========================================================================
+      // 2. STATE & DOM REFERENCES
+      // =========================================================================
+
+      const state = {
+        // Working original image (safe max 2000px so iPhone 48MP photos never crash canvas)
+        baseCanvas: null,
+        // Rotated full photo canvas (baseCanvas rotated by rotationDeg)
+        rotatedCanvas: null,
+        // Perspective-cropped document canvas (100% natural colors, zero filters)
+        croppedCanvas: null,
+        rotationDeg: 0,
+        editorMode: 'crop', // 'crop' | 'stamp'
+        // 4 corners in normalized [0..1] coords on rotatedCanvas: [TL, TR, BR, BL]
+        corners: [
+          { x: 0.06, y: 0.06 },
+          { x: 0.94, y: 0.06 },
+          { x: 0.94, y: 0.94 },
+          { x: 0.06, y: 0.94 }
+        ],
+        userAdjustedBorders: false,
+        edgeAutoConfident: false,
+        // Interactive drag state
+        dragType: null, // 'corner' | 'edge' | 'stamp' | null
+        dragIndex: -1,
+        dragPointerCanvas: null,
+        stampDragOffset: { x: 0, y: 0 },
+        // Receipt & fuel calculation state
+        unit: 'L', // 'L' | 'USG'
+        station: '',
+        stampEnabled: true,
+        stampPos: { x: 0.5, y: 0.84 }, // Normalized center on croppedCanvas
+        stampScale: 1.0,
+        stampColor: '#1e3a8a',
+        stampBackdrop: true,
+        calcResult: null, // { lines: string[], kgRounded: number, liters: number, sg: number, summaryText: string }
+        sourceBase64: '',
+        isScanning: false
+      };
+
       const els = {
         appVersionBadge: document.getElementById('appVersionBadge'),
         settingsVersionSubtitle: document.getElementById('settingsVersionSubtitle'),
         utcClockBadge: document.getElementById('utcClockBadge'),
         openHistoryBtn: document.getElementById('openHistoryBtn'),
-// ... existing code ... -->
-      function cleanUtcDate(val) {
-        return String(val || '').toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, 7);
+        historyCountDot: document.getElementById('historyCountDot'),
+        openSettingsBtn: document.getElementById('openSettingsBtn'),
+        toastContainer: document.getElementById('toastContainer'),
+
+        quickKeyCard: document.getElementById('quickKeyCard'),
+        quickApiKeyInput: document.getElementById('quickApiKeyInput'),
+        quickSaveKeyBtn: document.getElementById('quickSaveKeyBtn'),
+
+        activeModelBadge: document.getElementById('activeModelBadge'),
+        resetAllBtn: document.getElementById('resetAllBtn'),
+        cameraInput: document.getElementById('cameraInput'),
+        galleryInput: document.getElementById('galleryInput'),
+        emptyStateInput: document.getElementById('emptyStateInput'),
+        aiStatusBanner: document.getElementById('aiStatusBanner'),
+        aiStatusIcon: document.getElementById('aiStatusIcon'),
+        aiStatusTitle: document.getElementById('aiStatusTitle'),
+        aiStatusDesc: document.getElementById('aiStatusDesc'),
+        rescanAiBtn: document.getElementById('rescanAiBtn'),
+
+        stationBadge: document.getElementById('stationBadge'),
+        flightNumberInput: document.getElementById('flightNumberInput'),
+        dateUtcInput: document.getElementById('dateUtcInput'),
+        setTodayUtcBtn: document.getElementById('setTodayUtcBtn'),
+        liveSubjectPreview: document.getElementById('liveSubjectPreview'),
+        kgDetectionNote: document.getElementById('kgDetectionNote'),
+        stampEnabledToggle: document.getElementById('stampEnabledToggle'),
+        volumeInput: document.getElementById('volumeInput'),
+        sgInput: document.getElementById('sgInput'),
+        densityConvertedNotice: document.getElementById('densityConvertedNotice'),
+        densityConvertedText: document.getElementById('densityConvertedText'),
+        usgFactorTag: document.getElementById('usgFactorTag'),
+        calcFormulaLines: document.getElementById('calcFormulaLines'),
+        unitBtns: Array.from(document.querySelectorAll('.unit-btn')),
+
+        autoDetectEdgesBtn: document.getElementById('autoDetectEdgesBtn'),
+        rotateBtn: document.getElementById('rotateBtn'),
+        editorModeBtns: Array.from(document.querySelectorAll('.editor-mode-btn')),
+        edgeStatusPill: document.getElementById('edgeStatusPill'),
+        edgeStatusText: document.getElementById('edgeStatusText'),
+        edgeStatusActionBtn: document.getElementById('edgeStatusActionBtn'),
+        canvasWrapper: document.getElementById('canvasWrapper'),
+        canvasEmptyState: document.getElementById('canvasEmptyState'),
+        receiptCanvas: document.getElementById('receiptCanvas'),
+        scanningOverlay: document.getElementById('scanningOverlay'),
+        scanningModelLabel: document.getElementById('scanningModelLabel'),
+        cropControlsPanel: document.getElementById('cropControlsPanel'),
+        applyCropBtn: document.getElementById('applyCropBtn'),
+        fullPhotoBorderBtn: document.getElementById('fullPhotoBorderBtn'),
+        stampControlsPanel: document.getElementById('stampControlsPanel'),
+        stampSizeSlider: document.getElementById('stampSizeSlider'),
+        stampSizeLabel: document.getElementById('stampSizeLabel'),
+        inkBtns: Array.from(document.querySelectorAll('.ink-btn')),
+        stampBackdropToggle: document.getElementById('stampBackdropToggle'),
+
+        senderEmailLabel: document.getElementById('senderEmailLabel'),
+        summaryToRow: document.getElementById('summaryToRow'),
+        summaryToEmail: document.getElementById('summaryToEmail'),
+        summarySubjectRow: document.getElementById('summarySubjectRow'),
+        summarySubject: document.getElementById('summarySubject'),
+        summaryFileName: document.getElementById('summaryFileName'),
+        oneTapOutlookBtn: document.getElementById('oneTapOutlookBtn'),
+        oneTapOutlookBtnLabel: document.getElementById('oneTapOutlookBtnLabel'),
+        saveJpgLinkBtn: document.getElementById('saveJpgLinkBtn'),
+
+        settingsModal: document.getElementById('settingsModal'),
+        closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+        settingRecipient: document.getElementById('settingRecipient'),
+        settingSender: document.getElementById('settingSender'),
+        settingUsgFactor: document.getElementById('settingUsgFactor'),
+        settingAiModel: document.getElementById('settingAiModel'),
+        settingApiKey: document.getElementById('settingApiKey'),
+        testApiKeyBtn: document.getElementById('testApiKeyBtn'),
+        toggleApiKeyVisBtn: document.getElementById('toggleApiKeyVisBtn'),
+        apiKeyTestResult: document.getElementById('apiKeyTestResult'),
+        saveSettingsBtn: document.getElementById('saveSettingsBtn'),
+
+        historyModal: document.getElementById('historyModal'),
+        closeHistoryBtn: document.getElementById('closeHistoryBtn'),
+        historyListContainer: document.getElementById('historyListContainer'),
+        clearHistoryBtn: document.getElementById('clearHistoryBtn'),
+        closeHistoryFooterBtn: document.getElementById('closeHistoryFooterBtn')
+      };
+
+      const ctx = els.receiptCanvas.getContext('2d');
+      let settings = loadSettings();
+
+      // =========================================================================
+      // 3. SETTINGS & HISTORY STORAGE HELPERS
+      // =========================================================================
+
+      function loadSettings() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return normalizeSettings(parsed);
+          }
+          // Migrate legacy settings if present
+          for (const legacyKey of STORAGE_KEYS.LEGACY_KEYS) {
+            const legRaw = localStorage.getItem(legacyKey);
+            if (legRaw) {
+              const parsed = JSON.parse(legRaw);
+              const migrated = normalizeSettings(parsed);
+              saveSettings(migrated);
+              return migrated;
+            }
+          }
+        } catch (err) {
+          // Ignore storage errors in private mode
+        }
+        return Object.assign({}, DEFAULT_SETTINGS);
+      }
+
+      function normalizeSettings(obj) {
+        const merged = Object.assign({}, DEFAULT_SETTINGS, obj || {});
+        if (!AI_MODELS[merged.aiModel]) {
+          merged.aiModel = 'gemini-helium';
+        }
+        const factor = parseFloat(merged.usgToLiterFactor);
+        merged.usgToLiterFactor = isFinite(factor) && factor > 0 ? factor : 3.78541;
+        merged.recipientEmail = String(merged.recipientEmail || DEFAULT_SETTINGS.recipientEmail).trim();
+        merged.senderEmail = String(merged.senderEmail || DEFAULT_SETTINGS.senderEmail).trim();
+        merged.apiKey = String(merged.apiKey || '').trim().replace(/^["']|["']$/g, '');
+        return merged;
+      }
+
+      function saveSettings(newSettings) {
+        settings = normalizeSettings(newSettings);
+        try {
+          localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
+        } catch (err) {
+          // Ignore storage quota errors
+        }
+      }
+
+      function loadHistory() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.HISTORY);
+          const list = raw ? JSON.parse(raw) : [];
+          return Array.isArray(list) ? list : [];
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function saveHistoryEntry(entry) {
+        try {
+          const list = loadHistory();
+          list.unshift(entry);
+          const trimmed = list.slice(0, 30);
+          localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(trimmed));
+          renderHistoryBadge();
+        } catch (err) {
+          // Ignore storage errors
+        }
+      }
+
+      function renderHistoryBadge() {
+        const list = loadHistory();
+        if (list.length > 0) {
+          els.historyCountDot.textContent = String(Math.min(list.length, 99));
+          els.historyCountDot.classList.remove('hidden');
+        } else {
+          els.historyCountDot.classList.add('hidden');
+        }
+      }
+
+      function renderHistoryModal() {
+        const list = loadHistory();
+        if (!list.length) {
+          els.historyListContainer.innerHTML = '<p class="text-xs text-slate-500 text-center py-8">No receipts logged yet. Send or save a receipt to see it here.</p>';
+          return;
+        }
+        els.historyListContainer.innerHTML = list.map((item) => {
+          const dt = new Date(item.timestampUtc);
+          const timeStr = isNaN(dt.getTime())
+            ? ''
+            : `${String(dt.getUTCHours()).padStart(2, '0')}:${String(dt.getUTCMinutes()).padStart(2, '0')}Z`;
+          const safeSubject = escapeHtml(item.subject);
+          const safeStation = escapeHtml(item.station);
+          const safeKgText = escapeHtml(item.kgText || 'Receipt');
+          const safeAction = escapeHtml(item.action || 'Logged');
+          return `
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono font-bold text-sm text-slate-900">${safeSubject}</span>
+                  ${safeStation ? `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">${safeStation}</span>` : ''}
+                </div>
+                <p class="text-[11px] text-slate-500 mt-0.5">${safeKgText} &bull; ${safeAction} &bull; ${timeStr}</p>
+              </div>
+              <button type="button" data-copy-subject="${safeSubject}" class="history-copy-btn shrink-0 px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700 cursor-pointer">
+                Copy
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        els.historyListContainer.querySelectorAll('.history-copy-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            copyTextToClipboard(btn.getAttribute('data-copy-subject') || '', 'Subject');
+          });
+        });
+      }
+
+      // =========================================================================
+      // 4. UI UTILITIES: TOAST, CLIPBOARD, UTC DATE & SUBJECT FORMATTERS
+      // =========================================================================
+
+      function showToast(message, type) {
+        const toast = document.createElement('div');
+        const palette = {
+          success: 'bg-emerald-950/95 text-emerald-100 border-emerald-500/50',
+          warning: 'bg-amber-950/95 text-amber-100 border-amber-500/50',
+          error: 'bg-rose-950/95 text-rose-100 border-rose-500/50',
+          info: 'bg-slate-900/95 text-slate-100 border-slate-600/60'
+        }[type || 'info'] || 'bg-slate-900/95 text-slate-100 border-slate-600/60';
+
+        toast.className = `pointer-events-auto rounded-xl border px-3.5 py-2.5 text-xs font-semibold shadow-xl backdrop-blur-md transition-all duration-200 ${palette}`;
+        toast.textContent = message;
+        els.toastContainer.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(-6px)';
+          setTimeout(() => toast.remove(), 220);
+        }, 3400);
+      }
+
+      function copyTextToClipboard(text, label) {
+        if (!text) return false;
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          ta.style.top = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          ta.setSelectionRange(0, text.length);
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok) {
+            if (label) showToast(`${label} copied!`, 'success');
+            return true;
+          }
+        } catch (err) {
+          // Ignore and try fallback
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            if (label) showToast(`${label} copied!`, 'success');
+          }).catch(() => {});
+          return true;
+        }
+        return false;
       }
 
       function escapeHtml(str) {
@@ -615,8 +913,1227 @@
           .replace(/'/g, '&#39;');
       }
 
+      function formatUtcDate(dateObj) {
+        const d = dateObj instanceof Date ? dateObj : new Date();
+        const dd = String(d.getUTCDate()).padStart(2, '0');
+        const mmm = MONTH_NAMES[d.getUTCMonth()];
+        const yy = String(d.getUTCFullYear()).slice(-2);
+        return `${dd}${mmm}${yy}`;
+      }
+
+      function updateUtcClock() {
+        const now = new Date();
+        const hh = String(now.getUTCHours()).padStart(2, '0');
+        const mm = String(now.getUTCMinutes()).padStart(2, '0');
+        els.utcClockBadge.textContent = `${hh}:${mm}Z`;
+      }
+
+      function cleanFlightNumber(val) {
+        return String(val || '').toUpperCase().replace(/^GFA|^GF/i, '').replace(/[^0-9A-Z]/g, '').slice(0, 6);
+      }
+
+      function cleanUtcDate(val) {
+        return String(val || '').toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, 7);
+      }
+
       function getEmailSubject() {
-// ... existing code ... -->
+        const flt = cleanFlightNumber(els.flightNumberInput.value);
+        const dt = cleanUtcDate(els.dateUtcInput.value);
+        return `GFA${flt || '---'}/${dt || 'DDMMMYY'}`;
+      }
+
+      function getSafeFileName() {
+        const flt = cleanFlightNumber(els.flightNumberInput.value);
+        const dt = cleanUtcDate(els.dateUtcInput.value);
+        if (flt && dt) return `GFA${flt}_${dt}.jpg`;
+        return `GFA_RECEIPT_${formatUtcDate()}.jpg`;
+      }
+
+      function updateSubjectAndSummaryUi() {
+        const subj = getEmailSubject();
+        const fname = getSafeFileName();
+        els.liveSubjectPreview.textContent = subj;
+        els.summarySubject.textContent = subj;
+        els.summaryFileName.textContent = fname;
+        els.summaryToEmail.textContent = settings.recipientEmail;
+        els.senderEmailLabel.textContent = settings.senderEmail;
+      }
+
+      function syncSettingsToUi() {
+        const meta = AI_MODELS[settings.aiModel] || AI_MODELS['gemini-helium'];
+        els.activeModelBadge.textContent = meta.shortLabel;
+        els.scanningModelLabel.textContent = `Reading Receipt with ${meta.label}...`;
+        els.usgFactorTag.textContent = `1 USG = ${settings.usgToLiterFactor} L`;
+
+        // Show one-time API key card only when no key is saved yet
+        if (!settings.apiKey) {
+          els.quickKeyCard.classList.remove('hidden');
+        } else {
+          els.quickKeyCard.classList.add('hidden');
+        }
+
+        updateSubjectAndSummaryUi();
+        recalculateFuelKg();
+      }
+
+      function setAiStatusBanner(variant, title, desc, showRescan) {
+        const styles = {
+          info: 'bg-sky-50 border-sky-200 text-sky-900',
+          success: 'bg-emerald-50 border-emerald-200 text-emerald-900',
+          warning: 'bg-amber-50 border-amber-200 text-amber-950',
+          error: 'bg-rose-50 border-rose-200 text-rose-900'
+        };
+        const icons = {
+          info: '<svg class="w-4 h-4 text-sky-600 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path></svg>',
+          success: '<svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>',
+          warning: '<svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z"/></svg>',
+          error: '<svg class="w-4 h-4 text-rose-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>'
+        };
+
+        els.aiStatusBanner.className = `rounded-xl p-3 text-xs border flex items-start gap-2.5 ${styles[variant] || styles.info}`;
+        els.aiStatusIcon.innerHTML = icons[variant] || icons.info;
+        els.aiStatusTitle.textContent = title || '';
+        els.aiStatusDesc.textContent = desc || '';
+        els.aiStatusBanner.classList.remove('hidden');
+
+        if (showRescan && state.sourceBase64) {
+          els.rescanAiBtn.classList.remove('hidden');
+        } else {
+          els.rescanAiBtn.classList.add('hidden');
+        }
+      }
+
+      // =========================================================================
+      // 5. FUEL CONVERSION & WHOLE-KG ROUNDING ENGINE
+      // =========================================================================
+
+      function parseNumericInput(str) {
+        if (str === null || str === undefined) return NaN;
+        let s = String(str).trim().replace(/\s+/g, '');
+        if (!s) return NaN;
+        // Handle European decimal comma (e.g., "0,795" or "17.393,5") vs thousands comma ("17,393")
+        if (s.includes(',') && s.includes('.')) {
+          if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+            s = s.replace(/\./g, '').replace(',', '.');
+          } else {
+            s = s.replace(/,/g, '');
+          }
+        } else if (s.includes(',')) {
+          const parts = s.split(',');
+          if (parts.length === 2 && parts[1].length !== 3) {
+            s = parts[0] + '.' + parts[1];
+          } else {
+            s = s.replace(/,/g, '');
+          }
+        }
+        return parseFloat(s);
+      }
+
+      function formatNumber(n, decimals) {
+        if (!isFinite(n)) return '';
+        if (typeof decimals === 'number') {
+          return n.toLocaleString('en-US', {
+            minimumFractionDigits: decimals,
+            maximumFractionDigits: decimals
+          });
+        }
+        return n.toLocaleString('en-US', { maximumFractionDigits: 4 });
+      }
+
+      function formatSgDisplay(sg) {
+        // Keep clean precision without trailing noise (e.g. 0.75, 0.795, 0.8025)
+        const s = Number(sg.toFixed(4)).toString();
+        return s;
+      }
+
+      function setUnit(unit) {
+        state.unit = unit === 'USG' ? 'USG' : 'L';
+        els.unitBtns.forEach((btn) => {
+          const isActive = btn.getAttribute('data-unit') === state.unit;
+          btn.className = isActive
+            ? 'unit-btn text-[11px] font-bold rounded-lg bg-slate-900 text-amber-400 transition cursor-pointer'
+            : 'unit-btn text-[11px] font-bold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        });
+        recalculateFuelKg();
+      }
+
+      function recalculateFuelKg() {
+        const rawVol = parseNumericInput(els.volumeInput.value);
+        const rawSg = parseNumericInput(els.sgInput.value);
+
+        els.densityConvertedNotice.classList.add('hidden');
+
+        if (!isFinite(rawVol) || rawVol <= 0 || !isFinite(rawSg) || rawSg <= 0) {
+          state.calcResult = null;
+          els.calcFormulaLines.innerHTML = '<span class="text-slate-500 font-sans font-normal text-xs">Enter Volume &amp; SG (or scan receipt) to auto-calculate KG.</span>';
+          renderCanvas();
+          return;
+        }
+
+        // Auto-convert density in kg/m3 (e.g. 795 -> 0.795) to SG
+        let sg = rawSg;
+        if (rawSg > 2.5 && rawSg <= 1500) {
+          sg = rawSg / 1000;
+          els.densityConvertedText.textContent = `Density ${rawSg} kg/m³ auto-converted to SG ${formatSgDisplay(sg)}`;
+          els.densityConvertedNotice.classList.remove('hidden');
+        }
+
+        const factor = settings.usgToLiterFactor || 3.78541;
+        let liters = rawVol;
+        const lines = [];
+
+        if (state.unit === 'USG') {
+          liters = rawVol * factor;
+          const litersRoundedDisplay = Math.round(liters);
+          lines.push(`${formatNumber(rawVol)} USG × ${factor} = ${formatNumber(litersRoundedDisplay, 0)} L`);
+          const kgExact = liters * sg;
+          const kgRounded = Math.round(kgExact);
+          lines.push(`${formatSgDisplay(sg)} × ${formatNumber(litersRoundedDisplay, 0)} L = ${formatNumber(kgRounded, 0)} kg`);
+          state.calcResult = {
+            lines,
+            liters,
+            sg,
+            kgExact,
+            kgRounded,
+            summaryText: `${formatNumber(kgRounded, 0)} kg`
+          };
+        } else {
+          const kgExact = liters * sg;
+          const kgRounded = Math.round(kgExact);
+          const volDisplay = Number.isInteger(liters) ? formatNumber(liters, 0) : formatNumber(liters);
+          lines.push(`${formatSgDisplay(sg)} × ${volDisplay} L = ${formatNumber(kgRounded, 0)} kg`);
+          state.calcResult = {
+            lines,
+            liters,
+            sg,
+            kgExact,
+            kgRounded,
+            summaryText: `${formatNumber(kgRounded, 0)} kg`
+          };
+        }
+
+        els.calcFormulaLines.innerHTML = state.calcResult.lines
+          .map((line) => `<div>${escapeHtml(line)}</div>`)
+          .join('');
+
+        renderCanvas();
+      }
+
+      // =========================================================================
+      // 6. IMAGE LOADING (iOS 48MP-SAFE 3-TIER DECODER)
+      // =========================================================================
+
+      async function decodeImageFile(file) {
+        // Tier 1: ObjectURL + HTMLImageElement
+        try {
+          const url = URL.createObjectURL(file);
+          try {
+            const img = await new Promise((resolve, reject) => {
+              const el = new Image();
+              el.onload = () => resolve(el);
+              el.onerror = () => reject(new Error('Image load failed'));
+              el.src = url;
+            });
+            if (img.decode) {
+              try { await img.decode(); } catch (e) {}
+            }
+            if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+              return img;
+            }
+          } finally {
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+          }
+        } catch (err) {
+          // Continue to Tier 2
+        }
+
+        // Tier 2: FileReader DataURL
+        try {
+          const dataUrl = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = () => reject(new Error('FileReader failed'));
+            reader.readAsDataURL(file);
+          });
+          const img = await new Promise((resolve, reject) => {
+            const el = new Image();
+            el.onload = () => resolve(el);
+            el.onerror = () => reject(new Error('DataURL image decode failed'));
+            el.src = dataUrl;
+          });
+          if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+            return img;
+          }
+        } catch (err) {
+          // Continue to Tier 3
+        }
+
+        // Tier 3: createImageBitmap
+        if (typeof createImageBitmap === 'function') {
+          return await createImageBitmap(file);
+        }
+
+        throw new Error('Could not read photo format. Please try a JPG or PNG image.');
+      }
+
+      function drawSourceToSafeCanvas(source, maxDim) {
+        const srcW = source.naturalWidth || source.width;
+        const srcH = source.naturalHeight || source.height;
+        const scale = Math.min(1, maxDim / Math.max(srcW, srcH));
+        const w = Math.max(1, Math.round(srcW * scale));
+        const h = Math.max(1, Math.round(srcH * scale));
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const cctx = c.getContext('2d');
+        cctx.drawImage(source, 0, 0, w, h);
+        return c;
+      }
+
+      function createRotatedCanvas(baseCanvas, rotationDeg) {
+        const deg = ((rotationDeg % 360) + 360) % 360;
+        const swap = deg === 90 || deg === 270;
+        const c = document.createElement('canvas');
+        c.width = swap ? baseCanvas.height : baseCanvas.width;
+        c.height = swap ? baseCanvas.width : baseCanvas.height;
+        const cctx = c.getContext('2d');
+        cctx.translate(c.width / 2, c.height / 2);
+        cctx.rotate((deg * Math.PI) / 180);
+        cctx.drawImage(baseCanvas, -baseCanvas.width / 2, -baseCanvas.height / 2);
+        return c;
+      }
+
+      function createCompressedBase64FromCanvas(canvas, maxDim, quality) {
+        const scale = Math.min(1, maxDim / Math.max(canvas.width, canvas.height));
+        const w = Math.max(1, Math.round(canvas.width * scale));
+        const h = Math.max(1, Math.round(canvas.height * scale));
+        const tmp = document.createElement('canvas');
+        tmp.width = w;
+        tmp.height = h;
+        const tctx = tmp.getContext('2d');
+        tctx.drawImage(canvas, 0, 0, w, h);
+        const dataUrl = tmp.toDataURL('image/jpeg', quality || 0.84);
+        return dataUrl.split(',')[1] || '';
+      }
+
+      async function handleFileSelected(file) {
+        if (!file) return;
+        showToast('Loading receipt photo...', 'info');
+
+        try {
+          const decoded = await decodeImageFile(file);
+          // Normalize to max 2000px so 48MP iPhone photos stay ultra-fast and never hit Safari memory limits
+          state.baseCanvas = drawSourceToSafeCanvas(decoded, 2000);
+          state.rotationDeg = 0;
+          state.userAdjustedBorders = false;
+          state.edgeAutoConfident = false;
+          state.station = '';
+          els.stationBadge.classList.add('hidden');
+
+          rebuildRotatedAndAutoCrop(true);
+
+          // Enable editor buttons & reveal canvas
+          els.canvasEmptyState.classList.add('hidden');
+          els.receiptCanvas.classList.remove('hidden');
+          els.resetAllBtn.classList.remove('hidden');
+          els.autoDetectEdgesBtn.disabled = false;
+          els.rotateBtn.disabled = false;
+          els.applyCropBtn.disabled = false;
+          els.fullPhotoBorderBtn.disabled = false;
+
+          // Prepare compressed base64 from rotated full photo for Gemini Vision
+          state.sourceBase64 = createCompressedBase64FromCanvas(state.rotatedCanvas, 1280, 0.84);
+
+          if (settings.apiKey) {
+            analyzeReceiptWithGemini();
+          } else {
+            setAiStatusBanner(
+              'warning',
+              'Receipt loaded — paste Gemini API Key for AI auto-fill',
+              'Paste your Gemini key in the amber bar above (or Settings) once, or enter Flight # & KG manually below.',
+              false
+            );
+          }
+        } catch (err) {
+          showToast(err && err.message ? err.message : 'Failed to load photo.', 'error');
+        }
+      }
+
+      // =========================================================================
+      // 7. ON-DEVICE AUTOMATIC DOCUMENT EDGE FINDING & PERSPECTIVE CROP
+      // =========================================================================
+
+      function orderQuadCorners(pts) {
+        // Order 4 points as [TL, TR, BR, BL]
+        const cx = pts.reduce((s, p) => s + p.x, 0) / 4;
+        const cy = pts.reduce((s, p) => s + p.y, 0) / 4;
+        const sorted = pts.slice().sort((a, b) => Math.atan2(a.y - cy, a.x - cx) - Math.atan2(b.y - cy, b.x - cx));
+        // Rotate array so index 0 has smallest (x + y) -> Top-Left
+        let tlIdx = 0;
+        let bestSum = Infinity;
+        for (let i = 0; i < 4; i++) {
+          const sum = sorted[i].x + sorted[i].y;
+          if (sum < bestSum) {
+            bestSum = sum;
+            tlIdx = i;
+          }
+        }
+        return [
+          sorted[tlIdx],
+          sorted[(tlIdx + 1) % 4],
+          sorted[(tlIdx + 2) % 4],
+          sorted[(tlIdx + 3) % 4]
+        ];
+      }
+
+      function polygonArea(pts) {
+        let area = 0;
+        for (let i = 0; i < pts.length; i++) {
+          const j = (i + 1) % pts.length;
+          area += pts[i].x * pts[j].y - pts[j].x * pts[i].y;
+        }
+        return Math.abs(area) * 0.5;
+      }
+
+      function isQuadConvex(pts) {
+        if (!pts || pts.length !== 4) return false;
+        let sign = 0;
+        for (let i = 0; i < 4; i++) {
+          const a = pts[i];
+          const b = pts[(i + 1) % 4];
+          const c = pts[(i + 2) % 4];
+          const cross = (b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x);
+          if (Math.abs(cross) < 1e-6) return false;
+          const s = cross > 0 ? 1 : -1;
+          if (sign === 0) sign = s;
+          else if (sign !== s) return false;
+        }
+        return true;
+      }
+
+      function computeConvexHull(points) {
+        if (points.length <= 3) return points.slice();
+        const pts = points.slice().sort((a, b) => (a.x === b.x ? a.y - b.y : a.x - b.x));
+        const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+        const lower = [];
+        for (const p of pts) {
+          while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) {
+            lower.pop();
+          }
+          lower.push(p);
+        }
+        const upper = [];
+        for (let i = pts.length - 1; i >= 0; i--) {
+          const p = pts[i];
+          while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) {
+            upper.pop();
+          }
+          upper.push(p);
+        }
+        upper.pop();
+        lower.pop();
+        return lower.concat(upper);
+      }
+
+      function fitBestQuadToHull(hull) {
+        if (!hull || hull.length < 4) return null;
+        // Subsample hull if very large to keep search ultra-fast
+        let pts = hull;
+        if (pts.length > 36) {
+          const step = pts.length / 36;
+          const reduced = [];
+          for (let i = 0; i < 36; i++) reduced.push(pts[Math.floor(i * step)]);
+          pts = reduced;
+        }
+        const n = pts.length;
+        // Start with 4 extreme diagonal corners
+        let bestQuad = null;
+        let bestArea = 0;
+
+        // Fast exact search for maximum-area inscribed quadrilateral on convex hull
+        for (let a = 0; a < n - 3; a++) {
+          for (let c = a + 2; c < n - 1; c++) {
+            // Find best b between a and c, and best d after c
+            const ax = pts[a].x, ay = pts[a].y;
+            const cx = pts[c].x, cy = pts[c].y;
+            const dxAC = cx - ax, dyAC = cy - ay;
+
+            let bestB = a + 1;
+            let bestBVal = -1;
+            for (let b = a + 1; b < c; b++) {
+              const area2 = Math.abs(dxAC * (pts[b].y - ay) - dyAC * (pts[b].x - ax));
+              if (area2 > bestBVal) {
+                bestBVal = area2;
+                bestB = b;
+              }
+            }
+
+            let bestD = c + 1;
+            let bestDVal = -1;
+            for (let d = c + 1; d < n; d++) {
+              const area2 = Math.abs(dxAC * (pts[d].y - ay) - dyAC * (pts[d].x - ax));
+              if (area2 > bestDVal) {
+                bestDVal = area2;
+                bestD = d;
+              }
+            }
+
+            const totalArea = (bestBVal + bestDVal) * 0.5;
+            if (totalArea > bestArea) {
+              bestArea = totalArea;
+              bestQuad = [pts[a], pts[bestB], pts[c], pts[bestD]];
+            }
+          }
+        }
+        return bestQuad ? orderQuadCorners(bestQuad) : null;
+      }
+
+      function detectDocumentCornersOnDevice(srcCanvas) {
+        const fallback = {
+          confident: false,
+          corners: [
+            { x: 0.05, y: 0.05 },
+            { x: 0.95, y: 0.05 },
+            { x: 0.95, y: 0.95 },
+            { x: 0.05, y: 0.95 }
+          ]
+        };
+
+        try {
+          const maxSide = 200;
+          const scale = Math.min(1, maxSide / Math.max(srcCanvas.width, srcCanvas.height));
+          const w = Math.max(32, Math.round(srcCanvas.width * scale));
+          const h = Math.max(32, Math.round(srcCanvas.height * scale));
+          const tmp = document.createElement('canvas');
+          tmp.width = w;
+          tmp.height = h;
+          const tctx = tmp.getContext('2d');
+          tctx.drawImage(srcCanvas, 0, 0, w, h);
+          const data = tctx.getImageData(0, 0, w, h).data;
+
+          // Estimate background color from outer 5% border pixels
+          const bgRs = [], bgGs = [], bgBs = [], bgLums = [];
+          const marginX = Math.max(2, Math.floor(w * 0.05));
+          const marginY = Math.max(2, Math.floor(h * 0.05));
+
+          for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+              if (x < marginX || x >= w - marginX || y < marginY || y >= h - marginY) {
+                const idx = (y * w + x) * 4;
+                const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+                bgRs.push(r);
+                bgGs.push(g);
+                bgBs.push(b);
+                bgLums.push(0.299 * r + 0.587 * g + 0.114 * b);
+              }
+            }
+          }
+
+          const median = (arr) => {
+            arr.sort((a, b) => a - b);
+            return arr[Math.floor(arr.length / 2)] || 0;
+          };
+
+          const bgR = median(bgRs);
+          const bgG = median(bgGs);
+          const bgB = median(bgBs);
+          const bgLum = median(bgLums);
+
+          // Score each pixel for likelihood of belonging to paper receipt vs background
+          const mask = new Uint8Array(w * h);
+          const scores = new Float32Array(w * h);
+          let maxScore = 0;
+
+          for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+              const p = y * w + x;
+              const idx = p * 4;
+              const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+              const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+              const dr = r - bgR, dg = g - bgG, db = b - bgB;
+              const colorDist = Math.sqrt(dr * dr + dg * dg + db * db);
+              const maxC = Math.max(r, g, b);
+              const minC = Math.min(r, g, b);
+              const sat = maxC > 0 ? (maxC - minC) / maxC : 0;
+
+              // Paper boost: receipts are generally brighter than dark desks/glare shields & lower saturation
+              const lumBoost = Math.max(0, lum - bgLum) * 0.7;
+              const paperBonus = (lum > 115 && sat < 0.32) ? 18 : 0;
+              const score = colorDist + lumBoost + paperBonus;
+              scores[p] = score;
+              if (score > maxScore) maxScore = score;
+            }
+          }
+
+          if (maxScore < 42) return fallback;
+
+          // Dynamic threshold separating background from receipt paper
+          const threshold = Math.max(36, maxScore * 0.34);
+          for (let i = 0; i < w * h; i++) {
+            mask[i] = scores[i] >= threshold ? 1 : 0;
+          }
+
+          // Light morphological closing (dilate -> erode) to fill printed text gaps inside receipt
+          const dilate = new Uint8Array(w * h);
+          for (let y = 1; y < h - 1; y++) {
+            for (let x = 1; x < w - 1; x++) {
+              const p = y * w + x;
+              if (mask[p] || mask[p - 1] || mask[p + 1] || mask[p - w] || mask[p + w]) {
+                dilate[p] = 1;
+              }
+            }
+          }
+          const clean = new Uint8Array(w * h);
+          for (let y = 1; y < h - 1; y++) {
+            for (let x = 1; x < w - 1; x++) {
+              const p = y * w + x;
+              if (dilate[p] && dilate[p - 1] && dilate[p + 1] && dilate[p - w] && dilate[p + w]) {
+                clean[p] = 1;
+              }
+            }
+          }
+
+          // Find largest connected foreground component (BFS)
+          const visited = new Uint8Array(w * h);
+          let bestComp = [];
+          const queue = new Int32Array(w * h);
+
+          for (let i = 0; i < w * h; i++) {
+            if (!clean[i] || visited[i]) continue;
+            let qHead = 0, qTail = 0;
+            queue[qTail++] = i;
+            visited[i] = 1;
+            const comp = [];
+
+            while (qHead < qTail) {
+              const cur = queue[qHead++];
+              comp.push(cur);
+              const cx = cur % w;
+              const cy = (cur - cx) / w;
+              if (cx > 0 && clean[cur - 1] && !visited[cur - 1]) { visited[cur - 1] = 1; queue[qTail++] = cur - 1; }
+              if (cx < w - 1 && clean[cur + 1] && !visited[cur + 1]) { visited[cur + 1] = 1; queue[qTail++] = cur + 1; }
+              if (cy > 0 && clean[cur - w] && !visited[cur - w]) { visited[cur - w] = 1; queue[qTail++] = cur - w; }
+              if (cy < h - 1 && clean[cur + w] && !visited[cur + w]) { visited[cur + w] = 1; queue[qTail++] = cur + w; }
+            }
+
+            if (comp.length > bestComp.length) {
+              bestComp = comp;
+            }
+          }
+
+          const totalPixels = w * h;
+          const compRatio = bestComp.length / totalPixels;
+          if (compRatio < 0.12 || compRatio > 0.94) return fallback;
+
+          // Collect boundary pixels of the largest component
+          const compMask = new Uint8Array(w * h);
+          for (let i = 0; i < bestComp.length; i++) compMask[bestComp[i]] = 1;
+
+          const boundaryPts = [];
+          for (let i = 0; i < bestComp.length; i++) {
+            const p = bestComp[i];
+            const x = p % w;
+            const y = (p - x) / w;
+            if (
+              x === 0 || x === w - 1 || y === 0 || y === h - 1 ||
+              !compMask[p - 1] || !compMask[p + 1] || !compMask[p - w] || !compMask[p + w]
+            ) {
+              boundaryPts.push({ x: x / (w - 1), y: y / (h - 1) });
+            }
+          }
+
+          if (boundaryPts.length < 12) return fallback;
+
+          const hull = computeConvexHull(boundaryPts);
+          const quad = fitBestQuadToHull(hull);
+          if (!quad || !isQuadConvex(quad)) return fallback;
+
+          const quadArea = polygonArea(quad);
+          const fillRatio = compRatio / Math.max(0.001, quadArea);
+          if (quadArea < 0.14 || quadArea > 0.95 || fillRatio < 0.58) {
+            return fallback;
+          }
+
+          // Clamp slightly inside [0.005..0.995] for clean handles
+          const clamped = quad.map((pt) => ({
+            x: Math.max(0.005, Math.min(0.995, pt.x)),
+            y: Math.max(0.005, Math.min(0.995, pt.y))
+          }));
+
+          return { confident: true, corners: clamped };
+        } catch (err) {
+          return fallback;
+        }
+      }
+
+      // Solve 8x8 linear system Ax = b via Gaussian elimination with partial pivoting
+      function solveLinearSystem8(A, b) {
+        const n = 8;
+        const M = A.map((row, i) => row.concat([b[i]]));
+
+        for (let col = 0; col < n; col++) {
+          let pivotRow = col;
+          let maxVal = Math.abs(M[col][col]);
+          for (let r = col + 1; r < n; r++) {
+            const v = Math.abs(M[r][col]);
+            if (v > maxVal) {
+              maxVal = v;
+              pivotRow = r;
+            }
+          }
+          if (maxVal < 1e-10) return null;
+          if (pivotRow !== col) {
+            const tmp = M[col];
+            M[col] = M[pivotRow];
+            M[pivotRow] = tmp;
+          }
+          const pivot = M[col][col];
+          for (let c = col; c <= n; c++) M[col][c] /= pivot;
+          for (let r = 0; r < n; r++) {
+            if (r === col) continue;
+            const factor = M[r][col];
+            if (Math.abs(factor) < 1e-12) continue;
+            for (let c = col; c <= n; c++) {
+              M[r][c] -= factor * M[col][c];
+            }
+          }
+        }
+        return M.map((row) => row[n]);
+      }
+
+      function computeHomography(dstPts, srcPts) {
+        const A = [];
+        const b = [];
+        for (let i = 0; i < 4; i++) {
+          const u = dstPts[i].x, v = dstPts[i].y;
+          const x = srcPts[i].x, y = srcPts[i].y;
+          A.push([u, v, 1, 0, 0, 0, -u * x, -v * x]);
+          b.push(x);
+          A.push([0, 0, 0, u, v, 1, -u * y, -v * y]);
+          b.push(y);
+        }
+        const h = solveLinearSystem8(A, b);
+        if (!h) return null;
+        return [h[0], h[1], h[2], h[3], h[4], h[5], h[6], h[7], 1];
+      }
+
+      // Perspective-straighten & crop receipt preserving 100% original natural colors (zero filters)
+      function buildPerspectiveCroppedCanvas(srcCanvas, normCorners) {
+        const sw = srcCanvas.width;
+        const sh = srcCanvas.height;
+
+        // Fast path: if corners cover practically the full photo, return exact natural clone
+        const isFullFrame =
+          normCorners[0].x <= 0.015 && normCorners[0].y <= 0.015 &&
+          normCorners[1].x >= 0.985 && normCorners[1].y <= 0.015 &&
+          normCorners[2].x >= 0.985 && normCorners[2].y >= 0.985 &&
+          normCorners[3].x <= 0.015 && normCorners[3].y >= 0.985;
+
+        if (isFullFrame) {
+          const c = document.createElement('canvas');
+          c.width = sw;
+          c.height = sh;
+          c.getContext('2d').drawImage(srcCanvas, 0, 0);
+          return c;
+        }
+
+        const p = normCorners.map((pt) => ({ x: pt.x * (sw - 1), y: pt.y * (sh - 1) }));
+        const topW = Math.hypot(p[1].x - p[0].x, p[1].y - p[0].y);
+        const botW = Math.hypot(p[2].x - p[3].x, p[2].y - p[3].y);
+        const leftH = Math.hypot(p[3].x - p[0].x, p[3].y - p[0].y);
+        const rightH = Math.hypot(p[2].x - p[1].x, p[2].y - p[1].y);
+
+        let outW = Math.max(120, Math.round(Math.max(topW, botW)));
+        let outH = Math.max(120, Math.round(Math.max(leftH, rightH)));
+
+        // Cap cropped output to max 1400px longest side for razor-sharp text & instant iPhone rendering
+        const maxOut = 1400;
+        if (Math.max(outW, outH) > maxOut) {
+          const s = maxOut / Math.max(outW, outH);
+          outW = Math.max(120, Math.round(outW * s));
+          outH = Math.max(120, Math.round(outH * s));
+        }
+
+        const dstQuad = [
+          { x: 0, y: 0 },
+          { x: outW - 1, y: 0 },
+          { x: outW - 1, y: outH - 1 },
+          { x: 0, y: outH - 1 }
+        ];
+        const H = computeHomography(dstQuad, p);
+
+        const outCanvas = document.createElement('canvas');
+        outCanvas.width = outW;
+        outCanvas.height = outH;
+        const octx = outCanvas.getContext('2d');
+
+        if (!H) {
+          octx.drawImage(srcCanvas, 0, 0, outW, outH);
+          return outCanvas;
+        }
+
+        const srcData = srcCanvas.getContext('2d').getImageData(0, 0, sw, sh).data;
+        const dstImg = octx.createImageData(outW, outH);
+        const dstData = dstImg.data;
+
+        const h0 = H[0], h1 = H[1], h2 = H[2];
+        const h3 = H[3], h4 = H[4], h5 = H[5];
+        const h6 = H[6], h7 = H[7];
+
+        const maxX = sw - 1;
+        const maxY = sh - 1;
+
+        for (let v = 0; v < outH; v++) {
+          const rowNumX = h1 * v + h2;
+          const rowNumY = h4 * v + h5;
+          const rowDen = h7 * v + 1;
+          let dstIdx = v * outW * 4;
+
+          for (let u = 0; u < outW; u++) {
+            const denom = h6 * u + rowDen;
+            const sx = (h0 * u + rowNumX) / denom;
+            const sy = (h3 * u + rowNumY) / denom;
+
+            const x0 = sx < 0 ? 0 : (sx >= maxX ? maxX : sx | 0);
+            const y0 = sy < 0 ? 0 : (sy >= maxY ? maxY : sy | 0);
+            const x1 = x0 < maxX ? x0 + 1 : maxX;
+            const y1 = y0 < maxY ? y0 + 1 : maxY;
+
+            const fx = Math.max(0, Math.min(1, sx - x0));
+            const fy = Math.max(0, Math.min(1, sy - y0));
+            const w00 = (1 - fx) * (1 - fy);
+            const w10 = fx * (1 - fy);
+            const w01 = (1 - fx) * fy;
+            const w11 = fx * fy;
+
+            const i00 = (y0 * sw + x0) * 4;
+            const i10 = (y0 * sw + x1) * 4;
+            const i01 = (y1 * sw + x0) * 4;
+            const i11 = (y1 * sw + x1) * 4;
+
+            dstData[dstIdx] = srcData[i00] * w00 + srcData[i10] * w10 + srcData[i01] * w01 + srcData[i11] * w11;
+            dstData[dstIdx + 1] = srcData[i00 + 1] * w00 + srcData[i10 + 1] * w10 + srcData[i01 + 1] * w01 + srcData[i11 + 1] * w11;
+            dstData[dstIdx + 2] = srcData[i00 + 2] * w00 + srcData[i10 + 2] * w10 + srcData[i01 + 2] * w01 + srcData[i11 + 2] * w11;
+            dstData[dstIdx + 3] = 255;
+            dstIdx += 4;
+          }
+        }
+
+        octx.putImageData(dstImg, 0, 0);
+        return outCanvas;
+      }
+
+      function setEditorMode(mode) {
+        state.editorMode = mode === 'stamp' ? 'stamp' : 'crop';
+        els.editorModeBtns.forEach((btn) => {
+          const active = btn.getAttribute('data-editor-mode') === state.editorMode;
+          btn.className = active
+            ? 'editor-mode-btn py-2 px-3 rounded-lg text-xs font-bold bg-slate-900 text-amber-400 transition cursor-pointer'
+            : 'editor-mode-btn py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        });
+
+        if (state.editorMode === 'crop') {
+          els.cropControlsPanel.classList.remove('hidden');
+          els.stampControlsPanel.classList.add('hidden');
+        } else {
+          if (state.rotatedCanvas) {
+            state.croppedCanvas = buildPerspectiveCroppedCanvas(state.rotatedCanvas, state.corners);
+          }
+          els.cropControlsPanel.classList.add('hidden');
+          els.stampControlsPanel.classList.remove('hidden');
+        }
+        renderCanvas();
+      }
+
+      function updateEdgeStatusPill(text, actionLabel, isConfident) {
+        els.edgeStatusText.textContent = text;
+        els.edgeStatusActionBtn.textContent = actionLabel;
+        els.edgeStatusPill.className = isConfident
+          ? 'rounded-xl px-3 py-2 text-[11px] font-semibold border flex items-center justify-between gap-2 bg-emerald-50 border-emerald-200 text-emerald-900'
+          : 'rounded-xl px-3 py-2 text-[11px] font-semibold border flex items-center justify-between gap-2 bg-amber-50 border-amber-200 text-amber-950';
+        els.edgeStatusPill.classList.remove('hidden');
+      }
+
+      function rebuildRotatedAndAutoCrop(autoSwitchToStamp) {
+        if (!state.baseCanvas) return;
+        state.rotatedCanvas = createRotatedCanvas(state.baseCanvas, state.rotationDeg);
+        const det = detectDocumentCornersOnDevice(state.rotatedCanvas);
+        state.corners = det.corners;
+        state.edgeAutoConfident = det.confident;
+        state.croppedCanvas = buildPerspectiveCroppedCanvas(state.rotatedCanvas, state.corners);
+
+        if (det.confident) {
+          updateEdgeStatusPill('Receipt borders auto-detected & cropped', 'Adjust', true);
+          setEditorMode(autoSwitchToStamp ? 'stamp' : state.editorMode);
+        } else {
+          updateEdgeStatusPill('Drag the 4 corners onto the receipt edges', 'Apply Crop', false);
+          setEditorMode('crop');
+        }
+      }
+
+      // =========================================================================
+      // 8. CANVAS RENDERING (CROP OVERLAY + LOUPE + KG STAMP)
+      // =========================================================================
+
+      function getStampMetrics(targetW, targetH) {
+        if (!state.stampEnabled || !state.calcResult || !state.calcResult.lines.length) {
+          return null;
+        }
+        const lines = state.calcResult.lines;
+        const baseFontPx = Math.max(18, Math.round(Math.min(targetW, targetH) * 0.036 * state.stampScale));
+        const fontStr = `800 ${baseFontPx}px ui-monospace, SFMono-Regular, Menlo, Monaco, monospace`;
+        const padX = Math.round(baseFontPx * 0.65);
+        const padY = Math.round(baseFontPx * 0.45);
+        const lineH = Math.round(baseFontPx * 1.32);
+
+        const measCanvas = document.createElement('canvas');
+        const mctx = measCanvas.getContext('2d');
+        mctx.font = fontStr;
+        let maxLineW = 0;
+        for (const l of lines) {
+          maxLineW = Math.max(maxLineW, mctx.measureText(l).width);
+        }
+
+        const boxW = Math.min(targetW - 12, Math.ceil(maxLineW + padX * 2));
+        const boxH = Math.ceil(lines.length * lineH + padY * 2 - (lineH - baseFontPx) * 0.4);
+        const cx = Math.max(boxW / 2 + 6, Math.min(targetW - boxW / 2 - 6, state.stampPos.x * targetW));
+        const cy = Math.max(boxH / 2 + 6, Math.min(targetH - boxH / 2 - 6, state.stampPos.y * targetH));
+
+        return {
+          lines,
+          fontStr,
+          baseFontPx,
+          lineH,
+          padX,
+          padY,
+          boxW,
+          boxH,
+          x: cx - boxW / 2,
+          y: cy - boxH / 2,
+          cx,
+          cy
+        };
+      }
+
+      function drawRoundedRectPath(c, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        c.beginPath();
+        c.moveTo(x + radius, y);
+        c.lineTo(x + w - radius, y);
+        c.quadraticCurveTo(x + w, y, x + w, y + radius);
+        c.lineTo(x + w, y + h - radius);
+        c.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+        c.lineTo(x + radius, y + h);
+        c.quadraticCurveTo(x, y + h, x, y + h - radius);
+        c.lineTo(x, y + radius);
+        c.quadraticCurveTo(x, y, x + radius, y);
+        c.closePath();
+      }
+
+      function drawStampOnContext(c, targetW, targetH, showDragOutline) {
+        const m = getStampMetrics(targetW, targetH);
+        if (!m) return;
+
+        c.save();
+        if (state.stampBackdrop) {
+          drawRoundedRectPath(c, m.x, m.y, m.boxW, m.boxH, Math.max(8, m.baseFontPx * 0.35));
+          c.fillStyle = 'rgba(255, 255, 255, 0.90)';
+          c.fill();
+          c.lineWidth = Math.max(2, Math.round(m.baseFontPx * 0.1));
+          c.strokeStyle = state.stampColor;
+          c.stroke();
+        } else if (showDragOutline) {
+          drawRoundedRectPath(c, m.x, m.y, m.boxW, m.boxH, 8);
+          c.setLineDash([6, 4]);
+          c.lineWidth = 2;
+          c.strokeStyle = 'rgba(245, 158, 11, 0.9)';
+          c.stroke();
+          c.setLineDash([]);
+        }
+
+        c.font = m.fontStr;
+        c.fillStyle = state.stampColor;
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+
+        // Fit text cleanly if very narrow
+        const maxTextW = m.boxW - m.padX * 1.4;
+        const firstLineY = m.y + m.padY + m.baseFontPx * 0.52;
+        for (let i = 0; i < m.lines.length; i++) {
+          c.fillText(m.lines[i], m.cx, firstLineY + i * m.lineH, maxTextW);
+        }
+        c.restore();
+      }
+
+      function renderCanvas() {
+        const activeImg = state.editorMode === 'crop' ? state.rotatedCanvas : (state.croppedCanvas || state.rotatedCanvas);
+        if (!activeImg) return;
+
+        const w = activeImg.width;
+        const h = activeImg.height;
+        if (els.receiptCanvas.width !== w || els.receiptCanvas.height !== h) {
+          els.receiptCanvas.width = w;
+          els.receiptCanvas.height = h;
+        }
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(activeImg, 0, 0, w, h);
+
+        if (state.editorMode === 'crop') {
+          drawCropOverlay(ctx, w, h);
+        } else {
+          drawStampOnContext(ctx, w, h, true);
+        }
+      }
+
+      function drawCropOverlay(c, w, h) {
+        const pts = state.corners.map((p) => ({ x: p.x * w, y: p.y * h }));
+        const unit = Math.max(1, Math.min(w, h) / 420);
+
+        // Semi-transparent darkened mask outside the selected document border
+        c.save();
+        c.fillStyle = 'rgba(7, 11, 20, 0.52)';
+        c.beginPath();
+        c.rect(0, 0, w, h);
+        c.moveTo(pts[0].x, pts[0].y);
+        c.lineTo(pts[1].x, pts[1].y);
+        c.lineTo(pts[2].x, pts[2].y);
+        c.lineTo(pts[3].x, pts[3].y);
+        c.closePath();
+        c.fill('evenodd');
+
+        // Crisp amber border outline
+        c.strokeStyle = '#fbbf24';
+        c.lineWidth = Math.max(3, 3.2 * unit);
+        c.lineJoin = 'round';
+        c.beginPath();
+        c.moveTo(pts[0].x, pts[0].y);
+        c.lineTo(pts[1].x, pts[1].y);
+        c.lineTo(pts[2].x, pts[2].y);
+        c.lineTo(pts[3].x, pts[3].y);
+        c.closePath();
+        c.stroke();
+
+        // 4 Edge midpoint pills
+        for (let i = 0; i < 4; i++) {
+          const a = pts[i];
+          const b = pts[(i + 1) % 4];
+          const mx = (a.x + b.x) / 2;
+          const my = (a.y + b.y) / 2;
+          c.beginPath();
+          c.arc(mx, my, Math.max(7, 7 * unit), 0, Math.PI * 2);
+          c.fillStyle = '#0f172a';
+          c.fill();
+          c.lineWidth = Math.max(2, 2.2 * unit);
+          c.strokeStyle = '#fbbf24';
+          c.stroke();
+        }
+
+        // 4 Corner handles
+        const cornerR = Math.max(13, 13 * unit);
+        for (let i = 0; i < 4; i++) {
+          const active = state.dragType === 'corner' && state.dragIndex === i;
+          c.beginPath();
+          c.arc(pts[i].x, pts[i].y, active ? cornerR * 1.25 : cornerR, 0, Math.PI * 2);
+          c.fillStyle = active ? '#fbbf24' : '#ffffff';
+          c.fill();
+          c.lineWidth = Math.max(3, 3.2 * unit);
+          c.strokeStyle = active ? '#0f172a' : '#f59e0b';
+          c.stroke();
+        }
+
+        // 2.2x Precision Zoom Loupe while dragging a corner
+        if (state.dragType === 'corner' && state.dragIndex >= 0 && state.rotatedCanvas) {
+          const pt = pts[state.dragIndex];
+          const loupeR = Math.max(58, Math.round(Math.min(w, h) * 0.14));
+          const offsetY = pt.y > loupeR * 2.4 ? -loupeR * 1.55 : loupeR * 1.55;
+          const lx = Math.max(loupeR + 12, Math.min(w - loupeR - 12, pt.x));
+          const ly = Math.max(loupeR + 12, Math.min(h - loupeR - 12, pt.y + offsetY));
+          const zoom = 2.2;
+          const srcSize = (loupeR * 2) / zoom;
+
+          c.save();
+          c.beginPath();
+          c.arc(lx, ly, loupeR, 0, Math.PI * 2);
+          c.closePath();
+          c.clip();
+          c.fillStyle = '#0f172a';
+          c.fillRect(lx - loupeR, ly - loupeR, loupeR * 2, loupeR * 2);
+          c.drawImage(
+            state.rotatedCanvas,
+            pt.x - srcSize / 2, pt.y - srcSize / 2, srcSize, srcSize,
+            lx - loupeR, ly - loupeR, loupeR * 2, loupeR * 2
+          );
+          // Crosshair inside loupe
+          c.strokeStyle = '#fbbf24';
+          c.lineWidth = Math.max(2, 2 * unit);
+          c.beginPath();
+          c.moveTo(lx - 14 * unit, ly);
+          c.lineTo(lx + 14 * unit, ly);
+          c.moveTo(lx, ly - 14 * unit);
+          c.lineTo(lx, ly + 14 * unit);
+          c.stroke();
+          c.restore();
+
+          // Loupe ring
+          c.beginPath();
+          c.arc(lx, ly, loupeR, 0, Math.PI * 2);
+          c.lineWidth = Math.max(3.5, 3.5 * unit);
+          c.strokeStyle = '#fbbf24';
+          c.stroke();
+        }
+        c.restore();
+      }
+
+      // =========================================================================
+      // 9. POINTER INTERACTION ON CANVAS (CORNERS, EDGES, STAMP TAP & DRAG)
+      // =========================================================================
+
+      function getCanvasPointFromEvent(e) {
+        const rect = els.receiptCanvas.getBoundingClientRect();
+        const clientX = e.touches && e.touches[0] ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches && e.touches[0] ? e.touches[0].clientY : e.clientY;
+        const x = ((clientX - rect.left) / Math.max(1, rect.width)) * els.receiptCanvas.width;
+        const y = ((clientY - rect.top) / Math.max(1, rect.height)) * els.receiptCanvas.height;
+        return { x, y, nx: Math.max(0, Math.min(1, x / els.receiptCanvas.width)), ny: Math.max(0, Math.min(1, y / els.receiptCanvas.height)) };
+      }
+
+      function onCanvasPointerDown(e) {
+        if (!state.rotatedCanvas) return;
+        e.preventDefault();
+        const pt = getCanvasPointFromEvent(e);
+        const w = els.receiptCanvas.width;
+        const h = els.receiptCanvas.height;
+
+        if (state.editorMode === 'crop') {
+          const hitRadius = Math.max(36, Math.min(w, h) * 0.085);
+          // Check 4 corners first
+          let bestIdx = -1;
+          let bestDist = hitRadius;
+          for (let i = 0; i < 4; i++) {
+            const d = Math.hypot(pt.x - state.corners[i].x * w, pt.y - state.corners[i].y * h);
+            if (d < bestDist) {
+              bestDist = d;
+              bestIdx = i;
+            }
+          }
+          if (bestIdx >= 0) {
+            state.dragType = 'corner';
+            state.dragIndex = bestIdx;
+            state.userAdjustedBorders = true;
+            renderCanvas();
+            return;
+          }
+
+          // Check 4 edge midpoints
+          let bestEdge = -1;
+          let bestEdgeDist = hitRadius;
+          for (let i = 0; i < 4; i++) {
+            const a = state.corners[i];
+            const b = state.corners[(i + 1) % 4];
+            const mx = ((a.x + b.x) / 2) * w;
+            const my = ((a.y + b.y) / 2) * h;
+            const d = Math.hypot(pt.x - mx, pt.y - my);
+            if (d < bestEdgeDist) {
+              bestEdgeDist = d;
+              bestEdge = i;
+            }
+          }
+          if (bestEdge >= 0) {
+            state.dragType = 'edge';
+            state.dragIndex = bestEdge;
+            state.dragPointerCanvas = pt;
+            state.userAdjustedBorders = true;
+            renderCanvas();
+          }
+        } else {
+          // Stamp mode: tap anywhere to move stamp immediately, and drag smoothly
+          if (!state.stampEnabled || !state.calcResult) return;
+          const m = getStampMetrics(w, h);
+          if (m && pt.x >= m.x - 16 && pt.x <= m.x + m.boxW + 16 && pt.y >= m.y - 16 && pt.y <= m.y + m.boxH + 16) {
+            state.stampDragOffset = { x: m.cx - pt.x, y: m.cy - pt.y };
+          } else {
+            state.stampDragOffset = { x: 0, y: 0 };
+            state.stampPos = { x: pt.nx, y: pt.ny };
+          }
+          state.dragType = 'stamp';
+          renderCanvas();
+        }
+      }
+
+      function onCanvasPointerMove(e) {
+        if (!state.dragType) return;
+        e.preventDefault();
+        const pt = getCanvasPointFromEvent(e);
+        const w = els.receiptCanvas.width;
+        const h = els.receiptCanvas.height;
+
+        if (state.dragType === 'corner' && state.dragIndex >= 0) {
+          state.corners[state.dragIndex] = {
+            x: Math.max(0.005, Math.min(0.995, pt.nx)),
+            y: Math.max(0.005, Math.min(0.995, pt.ny))
+          };
+          renderCanvas();
+        } else if (state.dragType === 'edge' && state.dragIndex >= 0 && state.dragPointerCanvas) {
+          const dx = pt.nx - state.dragPointerCanvas.nx;
+          const dy = pt.ny - state.dragPointerCanvas.ny;
+          const i1 = state.dragIndex;
+          const i2 = (state.dragIndex + 1) % 4;
+          state.corners[i1] = {
+            x: Math.max(0.005, Math.min(0.995, state.corners[i1].x + dx)),
+            y: Math.max(0.005, Math.min(0.995, state.corners[i1].y + dy))
+          };
+          state.corners[i2] = {
+            x: Math.max(0.005, Math.min(0.995, state.corners[i2].x + dx)),
+            y: Math.max(0.005, Math.min(0.995, state.corners[i2].y + dy))
+          };
+          state.dragPointerCanvas = pt;
+          renderCanvas();
+        } else if (state.dragType === 'stamp') {
+          const cx = Math.max(0, Math.min(w, pt.x + state.stampDragOffset.x));
+          const cy = Math.max(0, Math.min(h, pt.y + state.stampDragOffset.y));
+          state.stampPos = { x: cx / w, y: cy / h };
+          renderCanvas();
+        }
+      }
+
+      function onCanvasPointerUp() {
+        if (!state.dragType) return;
+        state.dragType = null;
+        state.dragIndex = -1;
+        state.dragPointerCanvas = null;
+        renderCanvas();
+      }
+
+      // =========================================================================
+      // 10. GEMINI VISION AI ENGINE (AQ. & AIza KEY SUPPORT + AUTO-FALLBACK)
+      // =========================================================================
+
+      function extractTextFromGeminiResponse(data) {
+        const candidates = data && data.candidates;
+        if (!Array.isArray(candidates) || !candidates.length) return '';
+        const parts = candidates[0] && candidates[0].content && candidates[0].content.parts;
+        if (!Array.isArray(parts)) return '';
+        // Skip internal model thought parts so JSON parsing stays clean
+        const nonThought = parts.filter((p) => p && typeof p.text === 'string' && !p.thought).map((p) => p.text);
+        if (nonThought.length) return nonThought.join('\n').trim();
+        return parts.filter((p) => p && typeof p.text === 'string').map((p) => p.text).join('\n').trim();
+      }
+
+      function parseGeminiJson(rawText) {
+        const cleaned = String(rawText || '').replace(/```json/gi, '').replace(/```/g, '').trim();
+        try {
+          return JSON.parse(cleaned);
+        } catch (err) {
+          const firstBrace = cleaned.indexOf('{');
+          const lastBrace = cleaned.lastIndexOf('}');
+          if (firstBrace >= 0 && lastBrace > firstBrace) {
+            return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
+          }
+          throw new Error('Could not parse AI JSON output.');
+        }
+      }
+
       async function callGeminiVision(modelId, promptText, base64Data, apiKey) {
         const cleanKey = String(apiKey || '').trim().replace(/^["']|["']$/g, '');
         const modelMeta = AI_MODELS[modelId] || {};
@@ -638,6 +2155,10 @@
           {
             url: `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent`,
             headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cleanKey }
+          },
+          {
+            url: `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(cleanKey)}`,
+            headers: { 'Content-Type': 'application/json' }
           }
         ];
 
@@ -669,11 +2190,9 @@
                 } catch (e) {}
                 const err = new Error(errMsg);
                 err.status = response.status;
-                if (i === 0) primaryErr = err;
-                // If thinkingConfig triggered a 400 error, retry once without thinkingConfig
+                if (!primaryErr) primaryErr = err;
                 if (response.status === 400 && useThinking) continue;
-                if (i === 0 && (response.status === 401 || response.status === 403 || response.status === 404)) break;
-                throw err;
+                break;
               }
 
               const data = await response.json();
@@ -682,7 +2201,7 @@
               if (!base64Data) return { ok: true, text: rawText };
               return parseGeminiJson(rawText);
             } catch (err) {
-              if (i === 0) primaryErr = err;
+              if (!primaryErr) primaryErr = err;
               if (useThinking && err && err.status === 400) continue;
               break;
             }
@@ -692,41 +2211,443 @@
       }
 
       function normalizeAiDate(rawDate) {
-// ... existing code ... -->
-        els.historyListContainer.innerHTML = list.map((item) => {
-          const dt = new Date(item.timestampUtc);
-          const timeStr = isNaN(dt.getTime())
-            ? ''
-            : `${String(dt.getUTCHours()).padStart(2, '0')}:${String(dt.getUTCMinutes()).padStart(2, '0')}Z`;
-          const safeSubject = escapeHtml(item.subject);
-          const safeStation = escapeHtml(item.station);
-          const safeKgText = escapeHtml(item.kgText);
-          const safeAction = escapeHtml(item.action);
-          return `
-            <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                  <span class="font-mono font-bold text-sm text-slate-900">${safeSubject}</span>
-                  ${safeStation ? `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">${safeStation}</span>` : ''}
-                </div>
-                <p class="text-[11px] text-slate-500 mt-0.5">${safeKgText} &bull; ${safeAction} &bull; ${timeStr}</p>
-              </div>
-              <button type="button" data-copy-subject="${safeSubject}" class="history-copy-btn shrink-0 px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700 cursor-pointer">
-                Copy
-              </button>
-            </div>
-          `;
-        }).join('');
-// ... existing code ... -->
+        if (!rawDate) return '';
+        const upper = String(rawDate).toUpperCase().trim();
+        const directMatch = upper.match(/^(\d{1,2})\s*[-/ ]?\s*([A-Z]{3})\s*[-/ ]?\s*(\d{2,4})$/);
+        if (directMatch && MONTH_NAMES.includes(directMatch[2])) {
+          const dd = directMatch[1].padStart(2, '0');
+          const mmm = directMatch[2];
+          const yy = directMatch[3].slice(-2);
+          return `${dd}${mmm}${yy}`;
+        }
+        const isoMatch = upper.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+        if (isoMatch) {
+          const mIdx = parseInt(isoMatch[2], 10) - 1;
+          if (mIdx >= 0 && mIdx < 12) {
+            return `${isoMatch[3].padStart(2, '0')}${MONTH_NAMES[mIdx]}${isoMatch[1].slice(-2)}`;
+          }
+        }
+        return cleanUtcDate(upper);
+      }
+
+      async function analyzeReceiptWithGemini() {
+        if (!state.sourceBase64) return;
+        if (!settings.apiKey) {
+          showToast('Add your Gemini API key first.', 'warning');
+          return;
+        }
+        if (state.isScanning) return;
+
+        state.isScanning = true;
+        els.scanningOverlay.classList.remove('hidden');
+
+        const selectedModel = settings.aiModel || 'gemini-helium';
+        const meta = AI_MODELS[selectedModel] || AI_MODELS['gemini-helium'];
+        const modelQueue = [selectedModel].concat(meta.fallbacks || []);
+
+        setAiStatusBanner('info', `Scanning with ${meta.label}...`, 'Extracting Flight #, UTC date, volume, SG, and receipt borders.', false);
+
+        const prompt = [
+          'You are an aviation fuel receipt parser for Gulf Air (GFA / GF). Receipts may come from any country, language, or thermal printer layout.',
+          'Return ONLY valid JSON with these exact keys:',
+          '{',
+          '  "flightNumber": "digits only preserving leading zeros e.g. 013 or 7078, or empty string if unreadable",',
+          '  "dateUtc": "UTC date in exact DDMMMYY uppercase format e.g. 24DEC26, or empty string if unreadable",',
+          '  "stationIata": "3-letter airport IATA or 4-letter ICAO code if visible, else empty string",',
+          '  "volume": number or null (net fuel uplift quantity, NOT cumulative meter reading; convert European decimal commas to dots),',
+          '  "volumeUnit": "L" or "USG" or null,',
+          '  "sg": number or null (actual density/specific gravity e.g. 0.795 or 795; prefer actual/observed density over 15C if both shown),',
+          '  "kgPrintedOnReceipt": boolean (true ONLY if total fuel mass in KG is explicitly printed on the receipt),',
+          '  "printedKg": number or null,',
+          '  "stampPosition": { "x": 0.0-1.0, "y": 0.0-1.0 } (normalized coordinates of an empty blank area ON the receipt paper for writing a KG calculation stamp),',
+          '  "documentCorners": [ {"x":0.0-1.0,"y":0.0-1.0}, {"x":0.0-1.0,"y":0.0-1.0}, {"x":0.0-1.0,"y":0.0-1.0}, {"x":0.0-1.0,"y":0.0-1.0} ] (clockwise [TL, TR, BR, BL] corners of the paper receipt in the image, or null if full-frame)',
+          '}'
+        ].join('\n');
+
+        let parsed = null;
+        let usedModel = selectedModel;
+        let lastErr = null;
+
+        for (const modelId of modelQueue) {
+          try {
+            const mInfo = AI_MODELS[modelId] || { label: modelId };
+            els.scanningModelLabel.textContent = `Reading Receipt with ${mInfo.label}...`;
+            parsed = await callGeminiVision(modelId, prompt, state.sourceBase64, settings.apiKey);
+            usedModel = modelId;
+            break;
+          } catch (err) {
+            lastErr = err;
+          }
+        }
+
+        state.isScanning = false;
+        els.scanningOverlay.classList.add('hidden');
+
+        if (!parsed) {
+          const msg = lastErr && lastErr.message ? lastErr.message : 'Unable to reach Gemini API.';
+          setAiStatusBanner('error', 'AI Scan Failed — Check API Key', msg, true);
+          showToast('AI scan failed. Tap Settings -> Test Key.', 'error');
+          return;
+        }
+
+        // Populate Flight # (keep leading zeros)
+        if (parsed.flightNumber) {
+          els.flightNumberInput.value = cleanFlightNumber(parsed.flightNumber);
+        }
+
+        // Populate UTC Date
+        const normDate = normalizeAiDate(parsed.dateUtc);
+        if (normDate) {
+          els.dateUtcInput.value = normDate;
+        }
+
+        // Populate Station Badge
+        if (parsed.stationIata) {
+          state.station = String(parsed.stationIata).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+          if (state.station) {
+            els.stationBadge.textContent = state.station;
+            els.stationBadge.classList.remove('hidden');
+          }
+        }
+
+        // Populate Volume, Unit & SG
+        if (parsed.volume !== null && parsed.volume !== undefined && isFinite(Number(parsed.volume))) {
+          els.volumeInput.value = String(parsed.volume);
+        }
+        if (parsed.volumeUnit === 'USG' || parsed.volumeUnit === 'L') {
+          setUnit(parsed.volumeUnit);
+        }
+        if (parsed.sg !== null && parsed.sg !== undefined && isFinite(Number(parsed.sg))) {
+          els.sgInput.value = String(parsed.sg);
+        }
+
+        // Stamp visibility guidance based on whether KG is already on receipt
+        if (parsed.kgPrintedOnReceipt === true) {
+          const kgTxt = parsed.printedKg ? ` (${formatNumber(Number(parsed.printedKg), 0)} kg)` : '';
+          els.kgDetectionNote.textContent = `KG already printed on receipt${kgTxt} — stamp optional`;
+          state.stampEnabled = false;
+          els.stampEnabledToggle.checked = false;
+        } else {
+          els.kgDetectionNote.textContent = 'KG missing on receipt — auto-calculation stamp enabled';
+          state.stampEnabled = true;
+          els.stampEnabledToggle.checked = true;
+        }
+
+        // AI-suggested empty space for stamp
+        if (
+          parsed.stampPosition &&
+          isFinite(Number(parsed.stampPosition.x)) &&
+          isFinite(Number(parsed.stampPosition.y))
+        ) {
+          state.stampPos = {
+            x: Math.max(0.15, Math.min(0.85, Number(parsed.stampPosition.x))),
+            y: Math.max(0.12, Math.min(0.90, Number(parsed.stampPosition.y)))
+          };
+        }
+
+        // AI document corner fallback if on-device detector was unsure & user hasn't dragged manually
+        if (
+          !state.edgeAutoConfident &&
+          !state.userAdjustedBorders &&
+          Array.isArray(parsed.documentCorners) &&
+          parsed.documentCorners.length === 4
+        ) {
+          const aiPts = parsed.documentCorners.map((pt) => ({
+            x: Math.max(0.005, Math.min(0.995, Number(pt.x))),
+            y: Math.max(0.005, Math.min(0.995, Number(pt.y)))
+          }));
+          if (aiPts.every((p) => isFinite(p.x) && isFinite(p.y))) {
+            const ordered = orderQuadCorners(aiPts);
+            const area = polygonArea(ordered);
+            if (isQuadConvex(ordered) && area >= 0.14 && area <= 0.96) {
+              state.corners = ordered;
+              state.edgeAutoConfident = true;
+              state.croppedCanvas = buildPerspectiveCroppedCanvas(state.rotatedCanvas, state.corners);
+              updateEdgeStatusPill('Receipt borders detected by AI & cropped', 'Adjust', true);
+              setEditorMode('stamp');
+            }
+          }
+        }
+
+        updateSubjectAndSummaryUi();
+        recalculateFuelKg();
+
+        const usedLabel = (AI_MODELS[usedModel] && AI_MODELS[usedModel].shortLabel) || usedModel;
+        const summaryParts = [getEmailSubject()];
+        if (state.calcResult) summaryParts.push(state.calcResult.summaryText);
+        setAiStatusBanner(
+          'success',
+          `Scanned with ${usedLabel}`,
+          `Extracted: ${summaryParts.join(' • ')}. Verify details below before sending.`,
+          true
+        );
+      }
+
+      // =========================================================================
+      // 11. FINAL EXPORT & ONE-CLICK OUTLOOK HANDOFF (ZERO EXTERNAL APPS)
+      // =========================================================================
+
+      function buildFinalExportCanvas() {
+        if (!state.rotatedCanvas) return null;
+        // Always export the clean cropped document (never border overlay handles)
+        const base = buildPerspectiveCroppedCanvas(state.rotatedCanvas, state.corners);
+        const out = document.createElement('canvas');
+        out.width = base.width;
+        out.height = base.height;
+        const octx = out.getContext('2d');
+        octx.drawImage(base, 0, 0);
+        drawStampOnContext(octx, out.width, out.height, false);
+        return out;
+      }
+
+      function canvasToBlobPromise(canvas, mimeType, quality) {
+        return new Promise((resolve, reject) => {
+          canvas.toBlob((blob) => {
+            if (blob) resolve(blob);
+            else reject(new Error('Could not generate image blob.'));
+          }, mimeType, quality);
+        });
+      }
+
+      function triggerDownloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+      }
+
+      function openOutlookCompose(to, subject) {
+        const encodedTo = encodeURIComponent(to);
+        const encodedSubject = encodeURIComponent(subject);
+        // No body parameter -> email body stays 100% blank per Gulf Air SOP
+        const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const outlookDeepLink = `ms-outlook://compose?to=${encodedTo}&subject=${encodedSubject}`;
+        const mailtoLink = `mailto:${encodedTo}?subject=${encodedSubject}`;
+
+        if (isIos) {
+          window.location.href = outlookDeepLink;
+        } else {
+          window.location.href = mailtoLink;
+        }
+      }
+
+      async function handleOneClickOutlook() {
+        if (!state.rotatedCanvas) {
+          showToast('Please take or choose a receipt photo first.', 'warning');
+          return;
+        }
+
+        const flt = cleanFlightNumber(els.flightNumberInput.value);
+        const dt = cleanUtcDate(els.dateUtcInput.value);
+        if (!flt || !dt) {
+          showToast('Please check Flight # and UTC Date before opening Outlook.', 'warning');
+          return;
+        }
+
+        const subject = getEmailSubject();
+        const to = settings.recipientEmail;
+        const finalCanvas = buildFinalExportCanvas();
+        if (!finalCanvas) return;
+
+        els.oneTapOutlookBtn.disabled = true;
+        els.oneTapOutlookBtnLabel.textContent = 'Copying Picture & Opening Outlook...';
+
+        let imageCopied = false;
+        try {
+          // CRITICAL FOR iOS SAFARI: pass a Promise directly into ClipboardItem synchronously
+          // inside the click event so Safari preserves the user activation gesture.
+          if (navigator.clipboard && typeof window.ClipboardItem === 'function' && navigator.clipboard.write) {
+            const pngPromise = canvasToBlobPromise(finalCanvas, 'image/png');
+            await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': pngPromise })]);
+            imageCopied = true;
+          }
+        } catch (err) {
+          imageCopied = false;
+        }
+
+        // Save to local receipt log
+        saveHistoryEntry({
+          subject,
+          station: state.station,
+          kgText: state.calcResult ? state.calcResult.summaryText : 'Receipt JPG',
+          action: imageCopied ? 'Outlook + Picture Copied' : 'Outlook Opened',
+          timestampUtc: new Date().toISOString()
+        });
+
+        if (imageCopied) {
+          showToast('Picture copied! Opening Outlook — tap Paste then Send.', 'success');
+        } else {
+          // If clipboard image copy is blocked (e.g. inside sandboxed Preview), download JPG as backup
+          try {
+            const jpgBlob = await canvasToBlobPromise(finalCanvas, 'image/jpeg', 0.92);
+            triggerDownloadBlob(jpgBlob, getSafeFileName());
+            showToast('JPG saved & opening Outlook with To + Subject.', 'info');
+          } catch (e) {}
+        }
+
+        setTimeout(() => {
+          openOutlookCompose(to, subject);
+          els.oneTapOutlookBtn.disabled = false;
+          els.oneTapOutlookBtnLabel.textContent = 'Open Outlook (To + Subject + Picture)';
+        }, 180);
+      }
+
+      async function handleSaveJpgFile() {
+        if (!state.rotatedCanvas) {
+          showToast('Please take or choose a receipt photo first.', 'warning');
+          return;
+        }
+        try {
+          const finalCanvas = buildFinalExportCanvas();
+          const blob = await canvasToBlobPromise(finalCanvas, 'image/jpeg', 0.92);
+          const fileName = getSafeFileName();
+
+          // On iPhone, native share sheet makes saving to Photos / Files effortless
+          if (navigator.canShare && typeof File === 'function') {
+            const file = new File([blob], fileName, { type: 'image/jpeg' });
+            if (navigator.canShare({ files: [file] })) {
+              try {
+                await navigator.share({ files: [file] });
+                saveHistoryEntry({
+                  subject: getEmailSubject(),
+                  station: state.station,
+                  kgText: state.calcResult ? state.calcResult.summaryText : 'Receipt JPG',
+                  action: 'Saved JPG',
+                  timestampUtc: new Date().toISOString()
+                });
+                return;
+              } catch (shareErr) {
+                if (shareErr && shareErr.name === 'AbortError') return;
+              }
+            }
+          }
+
+          triggerDownloadBlob(blob, fileName);
+          showToast(`Saved ${fileName}`, 'success');
+          saveHistoryEntry({
+            subject: getEmailSubject(),
+            station: state.station,
+            kgText: state.calcResult ? state.calcResult.summaryText : 'Receipt JPG',
+            action: 'Saved JPG',
+            timestampUtc: new Date().toISOString()
+          });
+        } catch (err) {
+          showToast('Could not save JPG file.', 'error');
+        }
+      }
+
+      // =========================================================================
+      // 12. MODALS & RESET
+      // =========================================================================
+
+      function openSettingsModal() {
+        els.settingRecipient.value = settings.recipientEmail;
+        els.settingSender.value = settings.senderEmail;
+        els.settingUsgFactor.value = String(settings.usgToLiterFactor);
+        els.settingAiModel.value = settings.aiModel;
+        els.settingApiKey.value = settings.apiKey;
+        els.settingApiKey.type = 'password';
+        els.toggleApiKeyVisBtn.textContent = 'Show';
+        els.apiKeyTestResult.classList.add('hidden');
+        els.settingsModal.classList.remove('hidden');
+      }
+
+      function closeSettingsModal() {
+        els.settingsModal.classList.add('hidden');
+      }
+
+      async function handleTestApiKey() {
+        const key = els.settingApiKey.value.trim().replace(/^["']|["']$/g, '');
+        const model = els.settingAiModel.value || 'gemini-helium';
+        if (!key) {
+          els.apiKeyTestResult.textContent = 'Please paste your Gemini API key first.';
+          els.apiKeyTestResult.className = 'mt-1.5 text-xs font-medium rounded-lg px-2.5 py-1.5 border bg-amber-50 border-amber-200 text-amber-900';
+          return;
+        }
+
+        els.testApiKeyBtn.disabled = true;
+        els.apiKeyTestResult.textContent = 'Testing connection...';
+        els.apiKeyTestResult.className = 'mt-1.5 text-xs font-medium rounded-lg px-2.5 py-1.5 border bg-slate-50 border-slate-200 text-slate-700';
+
+        const meta = AI_MODELS[model] || AI_MODELS['gemini-helium'];
+        const queue = [model].concat(meta.fallbacks || []);
+        let lastErr = null;
+        let workedModel = null;
+
+        for (const mId of queue) {
+          try {
+            await callGeminiVision(mId, 'Reply with OK', '', key);
+            workedModel = mId;
+            break;
+          } catch (err) {
+            lastErr = err;
+          }
+        }
+
+        els.testApiKeyBtn.disabled = false;
+        if (workedModel) {
+          const label = (AI_MODELS[workedModel] && AI_MODELS[workedModel].label) || workedModel;
+          els.apiKeyTestResult.textContent = `Connected! Verified with ${label}.`;
+          els.apiKeyTestResult.className = 'mt-1.5 text-xs font-medium rounded-lg px-2.5 py-1.5 border bg-emerald-50 border-emerald-200 text-emerald-900';
+        } else {
+          const msg = lastErr && lastErr.message ? lastErr.message : 'Connection failed.';
+          els.apiKeyTestResult.textContent = `Key failed: ${msg}`;
+          els.apiKeyTestResult.className = 'mt-1.5 text-xs font-medium rounded-lg px-2.5 py-1.5 border bg-rose-50 border-rose-200 text-rose-900';
+        }
+      }
+
+      function resetReceiptState() {
+        state.baseCanvas = null;
+        state.rotatedCanvas = null;
+        state.croppedCanvas = null;
+        state.rotationDeg = 0;
+        state.userAdjustedBorders = false;
+        state.edgeAutoConfident = false;
+        state.sourceBase64 = '';
+        state.station = '';
+        state.calcResult = null;
+        state.stampEnabled = true;
+
+        els.flightNumberInput.value = '';
+        els.dateUtcInput.value = formatUtcDate();
+        els.volumeInput.value = '';
+        els.sgInput.value = '';
+        els.stampEnabledToggle.checked = true;
+        els.stationBadge.classList.add('hidden');
+        els.aiStatusBanner.classList.add('hidden');
+        els.edgeStatusPill.classList.add('hidden');
+        els.resetAllBtn.classList.add('hidden');
+        els.receiptCanvas.classList.add('hidden');
+        els.canvasEmptyState.classList.remove('hidden');
+
+        els.autoDetectEdgesBtn.disabled = true;
+        els.rotateBtn.disabled = true;
+        els.applyCropBtn.disabled = true;
+        els.fullPhotoBorderBtn.disabled = true;
+
+        setUnit('L');
+        setEditorMode('crop');
+        updateSubjectAndSummaryUi();
+        showToast('Ready for next fuel receipt.', 'info');
+      }
+
+      // =========================================================================
+      // 13. EVENT LISTENERS
+      // =========================================================================
+
       // Quick API Key Save Bar
       const saveQuickApiKey = () => {
-        const val = els.quickApiKeyInput.value.trim();
+        const val = els.quickApiKeyInput.value.trim().replace(/^["']|["']$/g, '');
         if (!val) {
           showToast('Please paste your Gemini API key first.', 'warning');
           return;
         }
-        settings.apiKey = val;
-        saveSettings(settings);
+        saveSettings(Object.assign({}, settings, { apiKey: val }));
         els.quickApiKeyInput.value = '';
         syncSettingsToUi();
         showToast('API key saved on your iPhone!', 'success');
@@ -737,7 +2658,7 @@
         if (e.key === 'Enter') saveQuickApiKey();
       });
 
-      // Photo Capture & Upload (Clear value BEFORE picker opens so iOS never invalidates the File on change)
+      // Photo Capture & Upload (Clear value BEFORE picker opens so iOS never revokes picked File)
       [els.cameraInput, els.galleryInput, els.emptyStateInput].forEach((inputEl) => {
         if (!inputEl) return;
         inputEl.addEventListener('click', (e) => {
@@ -745,15 +2666,147 @@
         });
         inputEl.addEventListener('change', (e) => {
           const file = e.target.files && e.target.files[0];
-          if (file) {
-            handleFileSelected(file);
-          }
+          if (file) handleFileSelected(file);
         });
       });
 
+      // Drag & Drop support onto preview area
       ['dragenter', 'dragover'].forEach((evt) => {
-// ... existing code ... -->
-      // Step 4: One-Click Outlook + Subtle Save JPG Link + Tap-to-Copy Rows
+        els.canvasWrapper.addEventListener(evt, (e) => {
+          e.preventDefault();
+          els.canvasWrapper.classList.add('border-amber-400', 'bg-amber-50/40');
+        });
+      });
+      ['dragleave', 'drop'].forEach((evt) => {
+        els.canvasWrapper.addEventListener(evt, (e) => {
+          e.preventDefault();
+          els.canvasWrapper.classList.remove('border-amber-400', 'bg-amber-50/40');
+        });
+      });
+      els.canvasWrapper.addEventListener('drop', (e) => {
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file && file.type && file.type.startsWith('image/')) {
+          handleFileSelected(file);
+        }
+      });
+
+      // Step 1 Buttons
+      els.activeModelBadge.addEventListener('click', openSettingsModal);
+      els.resetAllBtn.addEventListener('click', resetReceiptState);
+      els.rescanAiBtn.addEventListener('click', () => {
+        if (state.sourceBase64) analyzeReceiptWithGemini();
+      });
+
+      // Step 2 Inputs
+      els.flightNumberInput.addEventListener('input', () => {
+        updateSubjectAndSummaryUi();
+      });
+      els.dateUtcInput.addEventListener('input', () => {
+        updateSubjectAndSummaryUi();
+      });
+      els.setTodayUtcBtn.addEventListener('click', () => {
+        els.dateUtcInput.value = formatUtcDate();
+        updateSubjectAndSummaryUi();
+      });
+      els.volumeInput.addEventListener('input', recalculateFuelKg);
+      els.sgInput.addEventListener('input', recalculateFuelKg);
+      els.unitBtns.forEach((btn) => {
+        btn.addEventListener('click', () => setUnit(btn.getAttribute('data-unit')));
+      });
+      els.stampEnabledToggle.addEventListener('change', () => {
+        state.stampEnabled = els.stampEnabledToggle.checked;
+        renderCanvas();
+      });
+
+      // Step 3 Editor Controls
+      els.editorModeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!state.rotatedCanvas) return;
+          setEditorMode(btn.getAttribute('data-editor-mode'));
+        });
+      });
+      els.autoDetectEdgesBtn.addEventListener('click', () => {
+        if (!state.rotatedCanvas) return;
+        state.userAdjustedBorders = false;
+        const det = detectDocumentCornersOnDevice(state.rotatedCanvas);
+        state.corners = det.corners;
+        state.edgeAutoConfident = det.confident;
+        state.croppedCanvas = buildPerspectiveCroppedCanvas(state.rotatedCanvas, state.corners);
+        if (det.confident) {
+          updateEdgeStatusPill('Receipt borders auto-detected', 'Adjust', true);
+          showToast('Receipt edges detected!', 'success');
+        } else {
+          updateEdgeStatusPill('Low contrast — drag corners onto receipt', 'Apply Crop', false);
+          showToast('Drag the 4 corners onto the receipt edges.', 'info');
+        }
+        renderCanvas();
+      });
+      els.rotateBtn.addEventListener('click', () => {
+        if (!state.baseCanvas) return;
+        state.rotationDeg = (state.rotationDeg + 90) % 360;
+        state.userAdjustedBorders = false;
+        rebuildRotatedAndAutoCrop(false);
+        state.sourceBase64 = createCompressedBase64FromCanvas(state.rotatedCanvas, 1280, 0.84);
+      });
+      els.applyCropBtn.addEventListener('click', () => {
+        if (!state.rotatedCanvas) return;
+        state.croppedCanvas = buildPerspectiveCroppedCanvas(state.rotatedCanvas, state.corners);
+        updateEdgeStatusPill('Cropped document ready', 'Adjust', true);
+        setEditorMode('stamp');
+      });
+      els.fullPhotoBorderBtn.addEventListener('click', () => {
+        if (!state.rotatedCanvas) return;
+        state.corners = [
+          { x: 0.005, y: 0.005 },
+          { x: 0.995, y: 0.005 },
+          { x: 0.995, y: 0.995 },
+          { x: 0.005, y: 0.995 }
+        ];
+        state.userAdjustedBorders = true;
+        renderCanvas();
+      });
+      els.edgeStatusActionBtn.addEventListener('click', () => {
+        if (!state.rotatedCanvas) return;
+        if (state.editorMode === 'crop') {
+          state.croppedCanvas = buildPerspectiveCroppedCanvas(state.rotatedCanvas, state.corners);
+          updateEdgeStatusPill('Cropped document ready', 'Adjust', true);
+          setEditorMode('stamp');
+        } else {
+          setEditorMode('crop');
+        }
+      });
+
+      // Stamp Styling Controls
+      els.stampSizeSlider.addEventListener('input', () => {
+        state.stampScale = parseFloat(els.stampSizeSlider.value) || 1.0;
+        els.stampSizeLabel.textContent = `${Math.round(state.stampScale * 100)}%`;
+        renderCanvas();
+      });
+      els.inkBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.stampColor = btn.getAttribute('data-color') || '#1e3a8a';
+          els.inkBtns.forEach((b) => {
+            b.classList.remove('ring-2', 'ring-amber-500');
+          });
+          btn.classList.add('ring-2', 'ring-amber-500');
+          renderCanvas();
+        });
+      });
+      els.stampBackdropToggle.addEventListener('change', () => {
+        state.stampBackdrop = els.stampBackdropToggle.checked;
+        renderCanvas();
+      });
+
+      // Canvas Pointer & Touch Events
+      els.receiptCanvas.addEventListener('mousedown', onCanvasPointerDown);
+      window.addEventListener('mousemove', onCanvasPointerMove);
+      window.addEventListener('mouseup', onCanvasPointerUp);
+      els.receiptCanvas.addEventListener('touchstart', onCanvasPointerDown, { passive: false });
+      window.addEventListener('touchmove', onCanvasPointerMove, { passive: false });
+      window.addEventListener('touchend', onCanvasPointerUp);
+      window.addEventListener('touchcancel', onCanvasPointerUp);
+
+      // Step 4: One-Click Outlook + Save JPG + Tap-to-Copy Rows
       els.summaryToRow.addEventListener('click', () => copyTextToClipboard(settings.recipientEmail, 'Recipient Email'));
       els.summaryToRow.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -770,7 +2823,84 @@
       });
       els.oneTapOutlookBtn.addEventListener('click', handleOneClickOutlook);
       els.saveJpgLinkBtn.addEventListener('click', handleSaveJpgFile);
-// ... existing code ... -->
+
+      // Settings Modal Events
+      els.openSettingsBtn.addEventListener('click', openSettingsModal);
+      els.closeSettingsBtn.addEventListener('click', closeSettingsModal);
+      els.settingsModal.addEventListener('click', (e) => {
+        if (e.target === els.settingsModal) closeSettingsModal();
+      });
+      els.toggleApiKeyVisBtn.addEventListener('click', () => {
+        const isHidden = els.settingApiKey.type === 'password';
+        els.settingApiKey.type = isHidden ? 'text' : 'password';
+        els.toggleApiKeyVisBtn.textContent = isHidden ? 'Hide' : 'Show';
+      });
+      els.testApiKeyBtn.addEventListener('click', handleTestApiKey);
+      els.saveSettingsBtn.addEventListener('click', () => {
+        saveSettings({
+          recipientEmail: els.settingRecipient.value,
+          senderEmail: els.settingSender.value,
+          usgToLiterFactor: els.settingUsgFactor.value,
+          aiModel: els.settingAiModel.value,
+          apiKey: els.settingApiKey.value
+        });
+        syncSettingsToUi();
+        closeSettingsModal();
+        showToast('Settings saved!', 'success');
+        if (state.sourceBase64 && settings.apiKey && !cleanFlightNumber(els.flightNumberInput.value)) {
+          analyzeReceiptWithGemini();
+        }
+      });
+
+      // History Modal Events
+      els.openHistoryBtn.addEventListener('click', () => {
+        renderHistoryModal();
+        els.historyModal.classList.remove('hidden');
+      });
+      els.closeHistoryBtn.addEventListener('click', () => els.historyModal.classList.add('hidden'));
+      els.closeHistoryFooterBtn.addEventListener('click', () => els.historyModal.classList.add('hidden'));
+      els.historyModal.addEventListener('click', (e) => {
+        if (e.target === els.historyModal) els.historyModal.classList.add('hidden');
+      });
+      els.clearHistoryBtn.addEventListener('click', () => {
+        try { localStorage.removeItem(STORAGE_KEYS.HISTORY); } catch (e) {}
+        renderHistoryBadge();
+        renderHistoryModal();
+        showToast('Receipt log cleared.', 'info');
+      });
+
+      // =========================================================================
+      // 14. APP STARTUP & HOME SCREEN ICON
+      // =========================================================================
+
+      function injectHomeScreenIconIfStandaloneHost() {
+        try {
+          if (window.self !== window.top) return; // Skip inside Preview iframe
+          const iconCanvas = document.createElement('canvas');
+          iconCanvas.width = 180;
+          iconCanvas.height = 180;
+          const ictx = iconCanvas.getContext('2d');
+          ictx.fillStyle = '#0f172a';
+          ictx.fillRect(0, 0, 180, 180);
+          ictx.fillStyle = '#f59e0b';
+          ictx.fillRect(0, 146, 180, 34);
+          ictx.fillStyle = '#fbbf24';
+          ictx.font = '800 54px -apple-system, BlinkMacSystemFont, sans-serif';
+          ictx.textAlign = 'center';
+          ictx.textBaseline = 'middle';
+          ictx.fillText('GFA', 90, 74);
+          ictx.fillStyle = '#0f172a';
+          ictx.font = '800 22px -apple-system, BlinkMacSystemFont, sans-serif';
+          ictx.fillText('FUEL', 90, 163);
+          const link = document.createElement('link');
+          link.rel = 'apple-touch-icon';
+          link.href = iconCanvas.toDataURL('image/png');
+          document.head.appendChild(link);
+        } catch (err) {
+          // Non-critical
+        }
+      }
+
       function initApp() {
         try {
           if (els.appVersionBadge) els.appVersionBadge.textContent = APP_VERSION;
@@ -780,10 +2910,14 @@
           setInterval(updateUtcClock, 15000);
           syncSettingsToUi();
           renderHistoryBadge();
+          injectHomeScreenIconIfStandaloneHost();
         } catch (err) {
-          // Safe fallback
+          showToast('Startup error: ' + (err && err.message ? err.message : 'Unknown'), 'error');
         }
       }
 
       initApp();
-// ... existing code ... -->
+    })();
+  </script>
+</body>
+</html>
