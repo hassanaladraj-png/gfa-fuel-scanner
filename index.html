@@ -140,26 +140,24 @@
         </button>
       </div>
 
-      <!-- Accessible Native iOS File Inputs -->
-      <input id="cameraInput" type="file" accept="image/*" capture="environment" class="sr-only">
-      <input id="galleryInput" type="file" accept="image/*" class="sr-only">
-
-      <!-- Clean Two-Button Capture Row -->
+      <!-- Clean Two-Button Capture Row (Native iOS-Direct File Inputs Covering Full Tap Area) -->
       <div class="grid grid-cols-2 gap-2.5">
-        <label id="takePhotoBtn" for="cameraInput" role="button" tabindex="0" class="w-full py-3.5 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 active:scale-[0.98] text-slate-950 font-bold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-2 transition cursor-pointer select-none">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <div id="takePhotoBtn" class="relative overflow-hidden w-full py-3.5 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 active:scale-[0.98] text-slate-950 font-bold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-2 transition select-none">
+          <input id="cameraInput" type="file" accept="image/*" capture="environment" aria-label="Take Photo" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+          <svg class="w-4 h-4 shrink-0 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
           </svg>
-          <span>Take Photo</span>
-        </label>
+          <span class="pointer-events-none">Take Photo</span>
+        </div>
 
-        <label id="uploadPhotoBtn" for="galleryInput" role="button" tabindex="0" class="w-full py-3.5 px-3 rounded-xl bg-cockpit-900 hover:bg-slate-800 active:scale-[0.98] text-white font-semibold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-2 transition cursor-pointer select-none">
-          <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <div id="uploadPhotoBtn" class="relative overflow-hidden w-full py-3.5 px-3 rounded-xl bg-cockpit-900 hover:bg-slate-800 active:scale-[0.98] text-white font-semibold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-2 transition select-none">
+          <input id="galleryInput" type="file" accept="image/*" aria-label="Choose Photo" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+          <svg class="w-4 h-4 text-amber-400 shrink-0 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
           </svg>
-          <span>Choose Photo</span>
-        </label>
+          <span class="pointer-events-none">Choose Photo</span>
+        </div>
       </div>
 
       <!-- AI Scanning Status Banner -->
@@ -303,14 +301,15 @@
 
       <!-- Canvas Workspace -->
       <div id="canvasWrapper" class="relative w-full rounded-xl bg-slate-200/75 border-2 border-dashed border-slate-300 overflow-hidden min-h-[220px] flex items-center justify-center">
-        <div id="canvasEmptyState" class="text-center p-6 space-y-1.5">
-          <div class="w-12 h-12 rounded-2xl bg-slate-300/70 text-slate-500 mx-auto flex items-center justify-center">
+        <div id="canvasEmptyState" class="relative w-full h-full min-h-[220px] flex flex-col items-center justify-center text-center p-6 space-y-1.5 hover:bg-slate-200/60 transition">
+          <input id="emptyStateInput" type="file" accept="image/*" aria-label="Upload Receipt Photo" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+          <div class="w-12 h-12 rounded-2xl bg-slate-300/70 text-slate-500 mx-auto flex items-center justify-center pointer-events-none">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
             </svg>
           </div>
-          <p class="text-xs font-bold text-slate-600">No Receipt Loaded</p>
-          <p class="text-[11px] text-slate-500">Tap <strong>Take Photo</strong> or <strong>Choose Photo</strong> above</p>
+          <p class="text-xs font-bold text-slate-600 pointer-events-none">No Receipt Loaded</p>
+          <p class="text-[11px] text-slate-500 pointer-events-none">Tap here, <strong>Take Photo</strong>, or <strong>Choose Photo</strong></p>
         </div>
 
         <canvas id="receiptCanvas" class="hidden w-full h-auto block cursor-crosshair"></canvas>
@@ -715,6 +714,7 @@
         resetAllBtn: document.getElementById('resetAllBtn'),
         cameraInput: document.getElementById('cameraInput'),
         galleryInput: document.getElementById('galleryInput'),
+        emptyStateInput: document.getElementById('emptyStateInput'),
         takePhotoBtn: document.getElementById('takePhotoBtn'),
         uploadPhotoBtn: document.getElementById('uploadPhotoBtn'),
 
@@ -1819,40 +1819,102 @@
       function handleFileSelected(file) {
         if (!file) return;
 
-        const onImageReady = (img, revokeUrl) => {
-          if (revokeUrl) setTimeout(() => URL.revokeObjectURL(revokeUrl), 5000);
-          state.sourceImage = img;
-          state.rotationDeg = 0;
-          state.rotatedDirty = true;
-          state.croppedDirty = true;
-          state.userAdjustedBorders = false;
-          state.aiDetectedCorners = null;
-          state.sourceBase64 = createCompressedBase64(img);
+        setAiBanner('loading', 'Loading receipt photo...', 'Preparing document edges & AI reader.', false);
 
-          els.resetAllBtn.classList.remove('hidden');
-          runAutoEdgeDetection(true, false);
-          analyzeReceiptWithGemini();
+        const finishWithDrawable = (img, revokeUrl) => {
+          try {
+            if (revokeUrl) setTimeout(() => URL.revokeObjectURL(revokeUrl), 15000);
+            state.sourceImage = img;
+            state.rotationDeg = 0;
+            state.rotatedDirty = true;
+            state.croppedDirty = true;
+            state.userAdjustedBorders = false;
+            state.aiDetectedCorners = null;
+            state.sourceBase64 = createCompressedBase64(img);
+
+            els.resetAllBtn.classList.remove('hidden');
+
+            try {
+              runAutoEdgeDetection(true, false);
+            } catch (edgeErr) {
+              state.cropCorners = getDefaultCropCorners();
+              setEditorMode('crop');
+              renderReceiptCanvas();
+            }
+
+            analyzeReceiptWithGemini();
+          } catch (err) {
+            setAiBanner('error', 'Could not display photo', err.message || 'Please try choosing the photo again.', false);
+            showToast('Error preparing photo. Please try again.', 'error');
+          }
+        };
+
+        const loadViaImageBitmap = () => {
+          if (typeof createImageBitmap !== 'function') {
+            setAiBanner('error', 'Unsupported image format', 'Please choose a JPG or PNG photo of the receipt.', false);
+            showToast('Could not read that image format.', 'error');
+            return;
+          }
+          createImageBitmap(file)
+            .then((bitmap) => {
+              const tempCanvas = document.createElement('canvas');
+              tempCanvas.width = bitmap.width;
+              tempCanvas.height = bitmap.height;
+              tempCanvas.getContext('2d').drawImage(bitmap, 0, 0);
+              if (typeof bitmap.close === 'function') bitmap.close();
+              const img = new Image();
+              img.onload = () => finishWithDrawable(img, null);
+              img.onerror = () => {
+                setAiBanner('error', 'Could not decode photo', 'Please try taking a new photo.', false);
+                showToast('Could not decode photo.', 'error');
+              };
+              img.src = tempCanvas.toDataURL('image/jpeg', 0.92);
+            })
+            .catch(() => {
+              setAiBanner('error', 'Could not read that image format', 'Try taking a photo directly or choosing a JPG/PNG image.', false);
+              showToast('Could not read that image format.', 'error');
+            });
+        };
+
+        const loadViaFileReader = () => {
+          try {
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+              const fallbackImg = new Image();
+              fallbackImg.onload = () => {
+                if (typeof fallbackImg.decode === 'function') {
+                  fallbackImg.decode().catch(() => {}).finally(() => finishWithDrawable(fallbackImg, null));
+                } else {
+                  finishWithDrawable(fallbackImg, null);
+                }
+              };
+              fallbackImg.onerror = loadViaImageBitmap;
+              fallbackImg.src = ev.target.result;
+            };
+            reader.onerror = loadViaImageBitmap;
+            reader.readAsDataURL(file);
+          } catch (err) {
+            loadViaImageBitmap();
+          }
         };
 
         try {
           const objectUrl = URL.createObjectURL(file);
           const img = new Image();
-          img.onload = () => onImageReady(img, objectUrl);
+          img.onload = () => {
+            if (typeof img.decode === 'function') {
+              img.decode().catch(() => {}).finally(() => finishWithDrawable(img, objectUrl));
+            } else {
+              finishWithDrawable(img, objectUrl);
+            }
+          };
           img.onerror = () => {
             URL.revokeObjectURL(objectUrl);
-            const reader = new FileReader();
-            reader.onload = (ev) => {
-              const fallbackImg = new Image();
-              fallbackImg.onload = () => onImageReady(fallbackImg, null);
-              fallbackImg.onerror = () => showToast('Could not read that image format.', 'error');
-              fallbackImg.src = ev.target.result;
-            };
-            reader.onerror = () => showToast('Could not load selected photo.', 'error');
-            reader.readAsDataURL(file);
+            loadViaFileReader();
           };
           img.src = objectUrl;
         } catch (err) {
-          showToast('Error loading photo. Please try again.', 'error');
+          loadViaFileReader();
         }
       }
 
@@ -2400,6 +2462,7 @@ Analyze this aviation fuel uplift receipt from any country/supplier and return O
 
         els.cameraInput.value = '';
         els.galleryInput.value = '';
+        if (els.emptyStateInput) els.emptyStateInput.value = '';
         els.flightNumberInput.value = '';
         els.dateUtcInput.value = formatUtcDate();
         els.volumeInput.value = '';
@@ -2448,16 +2511,16 @@ Analyze this aviation fuel uplift receipt from any country/supplier and return O
         const file = e.target.files && e.target.files[0];
         if (file) {
           handleFileSelected(file);
+      // Photo Capture & Upload (Clear value BEFORE picker opens so iOS never invalidates the File on change)
+      [els.cameraInput, els.galleryInput, els.emptyStateInput].forEach((inputEl) => {
+        if (!inputEl) return;
+        inputEl.addEventListener('click', (e) => {
           e.target.value = '';
-        }
-      });
-
-      [els.takePhotoBtn, els.uploadPhotoBtn].forEach((lbl) => {
-        lbl.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            const input = document.getElementById(lbl.getAttribute('for'));
-            if (input) input.click();
+        });
+        inputEl.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (file) {
+            handleFileSelected(file);
           }
         });
       });
@@ -2722,4 +2785,4 @@ Analyze this aviation fuel uplift receipt from any country/supplier and return O
     })();
   </script>
 </body>
-</html> 
+</html>
